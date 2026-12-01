@@ -1,0 +1,77 @@
+/* CJ SUITE v.1 - Identidad visual oficial (Movil, Desktop, Smart TV) */
+:root {
+  --bg: #0c1018;
+  --surface: #151b28;
+  --surface-alt: #1b2233;
+  --text: #f0f4fa;
+  --muted: #aeb9cc;
+  --gold: #dfb863;
+  --border: #2a3449;
+  --focus: #ffe08a;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(16px, 1.3vw, 21px); scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", Arial, sans-serif;
+  background: radial-gradient(circle at top right, #182135 0%, var(--bg) 55%);
+  color: var(--text);
+  line-height: 1.65;
+  padding: clamp(0.9rem, 3vw, 2.4rem);
+}
+.wrap { max-width: 1020px; margin: 0 auto; }
+header, section, footer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  margin-bottom: 1.2rem;
+}
+.brand {
+  display: inline-block;
+  padding: 0.22rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: var(--surface-alt);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+h1 { color: var(--gold); font-size: 1.7rem; margin: 0.55rem 0 0.35rem; }
+h2 { color: var(--gold); font-size: 1.2rem; margin: 1.3rem 0 0.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+h3 { color: var(--text); font-size: 1.02rem; margin: 1rem 0 0.4rem; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); font-size: 0.92rem; }
+.nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+a.btn {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--text);
+  text-decoration: none;
+  border: 2px solid var(--border);
+  font-weight: 600;
+}
+a.btn.primary { border-color: var(--gold); color: var(--gold); }
+a.btn:hover, a.btn:focus, a:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(255, 224, 138, 0.35);
+}
+a { color: var(--gold); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin-top: 0.8rem; }
+.card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+.notice {
+  background: var(--surface-alt);
+  border-left: 4px solid var(--gold);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin: 0.9rem 0;
+}
+code { background: #0f1420; padding: 0.12rem 0.38rem; border-radius: 5px; font-size: 0.9em; color: #f6d98c; }
+@media (max-width: 600px) {
+  body { padding: 0.7rem; }
+  a.btn { width: 100%; text-align: center; }
+}

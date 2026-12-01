@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개인정보 처리방침 — CJ Suite v.1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">CJ SUITE v.1</span>
+    <h1>개인정보 처리방침 — CJ Suite v.1</h1>
+    <p class="muted">CJ XPlayer, CJ XRemote, CJ Voice SEN 및 CJ XAdmin (Android, Google TV, LG webOS, Samsung Tizen, Windows, macOS, iOS, Web 적용)</p>
+    <div class="nav">
+      <a class="btn" href="index.html">← 법률 목차</a>
+      <a class="btn" href="privacy-es.html">ES</a>
+      <a class="btn" href="privacy-en.html">EN</a>
+      <a class="btn" href="privacy-ko.html">KO</a>
+    </div>
+  </header>
+  <main>
+    
+    <div class="notice"><strong>중요 고지:</strong> CJ XPlayer는 순수 미디어 플레이어입니다. IPTV 콘텐츠나 채널 목록을 제공하지 않으며, 제3자 광고 목적으로 개인정보를 판매하거나 공유하지 않습니다.</div>
+    <h2>1. 개인정보 보호책임자</h2>
+    <ul>
+      <li><strong>소유자:</strong> Carlos Jaya C. (CJ Suite v.1)</li>
+      <li><strong>문의 이메일:</strong> <a href="mailto:carlosjaya@gmail.com">carlosjaya@gmail.com</a></li>
+      <li><strong>사업장 소재지:</strong> Quito, Pichincha, Ecuador</li>
+    </ul>
+    <h2>2. 처리하는 정보 항목</h2>
+    <ul>
+      <li><strong>사용자 IPTV 접속 정보:</strong> 사용자가 직접 입력한 서버 URL, 사용자 ID, 비밀번호, 프로필명, EPG 링크. Android에서는 <code>AndroidKeyStore</code> 기반 <code>AES/GCM/NoPadding</code>으로 기기 내부에 암호화 저장되며, 저장을 선택하지 않으면 임시 메모리에만 유지됩니다.</li>
+      <li><strong>기기 식별자 및 라이선스:</strong> 앱 내부에서 무작위로 생성된 UUID(<code>cj_presence_identity_v1</code>) 및 로컬 ECDSA P-256 키를 무료 체험 및 라이선스 검증에 사용합니다. 하드웨어 IMEI나 MAC 주소는 수집하지 않습니다.</li>
+      <li><strong>재생 기록 및 즐겨찾기:</strong> 이어보기 및 환경설정을 위해 사용자 기기 내부(Android <code>SharedPreferences</code>, LG webOS/Samsung Tizen/Web <code>localStorage</code>)에만 저장됩니다.</li>
+      <li><strong>음성 인식 (CJ Voice SEN):</strong> 마이크 권한(<code>RECORD_AUDIO</code>)은 Vosk 및 Sherpa-ONNX 엔진을 통해 <strong>기기 내부 오프라인으로만</strong> 처리됩니다. 선택적 로컬 학습 기능은 정규화된 질의의 <code>SHA-256</code> 해시만 저장하며 음성 녹음 파일이나 비밀번호는 저장하지 않습니다.</li>
+      <li><strong>CJ XRemote:</strong> 동일 로컬 네트워크(LAN) 내 CJ 기기 간 <code>HMAC-SHA256</code> 인증 제어 통신만 수행합니다.</li>
+      <li><strong>CJ XAdmin:</strong> 소유자 전용 관리 앱으로 네트워크 및 생체인증 권한만 사용하며 음성 기능은 포함하지 않습니다.</li>
+    </ul>
+    <h2>3. 네트워크 통신 및 제3자 제공</h2>
+    <p>사용자가 직접 설정한 미디어 서버, 로컬 LAN 내 CJ XRemote 기기, 그리고 상용 라이선스 인증 시 공식 라이선스 서버와만 통신합니다. 제3자 광고·분석 SDK를 통한 개인정보 판매나 추적은 수행하지 않습니다.</p>
+    <h2>4. 보유 기간 및 파기</h2>
+    <p>기기 내 저장 데이터는 앱 내 프로필 삭제, 앱 데이터 초기화 또는 앱 삭제 시 즉시 파기됩니다. 상용 라이선스 관련 정보의 열람·정정·삭제는 개인정보 보호책임자 이메일로 요청하실 수 있습니다.</p>
+    <h2>5. 이용자의 권리</h2>
+    <p>대한민국 <strong>개인정보 보호법(PIPA)</strong>, <strong>GDPR</strong>, <strong>CCPA/CPRA</strong> 및 <strong>에콰도르 LOPDP</strong>에 따라 개인정보 열람, 정정, 삭제, 처리정지 및 이전을 요구할 권리가 있습니다.</p>
+    
+  </main>
+  <footer>
+    <p class="muted">최종 업데이트: 2026-12-01 · CJ Suite v.1</p>
+  </footer>
+</div>
+</body>
+</html>

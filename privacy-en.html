@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — CJ Suite v.1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">CJ SUITE v.1</span>
+    <h1>Privacy Policy — CJ Suite v.1</h1>
+    <p class="muted">Applies to CJ XPlayer, CJ XRemote, CJ Voice SEN, and CJ XAdmin across Android, Android TV, Google TV, Fire TV, LG webOS, Samsung Tizen, Windows, macOS, iOS, and Web</p>
+    <div class="nav">
+      <a class="btn" href="index.html">← Legal Index</a>
+      <a class="btn" href="privacy-es.html">ES</a>
+      <a class="btn" href="privacy-en.html">EN</a>
+      <a class="btn" href="privacy-ko.html">KO</a>
+    </div>
+  </header>
+  <main>
+    
+    <div class="notice"><strong>Core Statement:</strong> CJ XPlayer is strictly a media player. It does not provide IPTV content and does not sell, rent, or share personal data with third-party advertisers or data brokers.</div>
+    <h2>1. Data Controller</h2>
+    <ul>
+      <li><strong>Owner:</strong> Carlos Jaya C. (CJ Suite v.1)</li>
+      <li><strong>Privacy &amp; Support Email:</strong> <a href="mailto:carlosjaya@gmail.com">carlosjaya@gmail.com</a></li>
+      <li><strong>Business Location:</strong> Quito, Pichincha, Ecuador</li>
+    </ul>
+    <h2>2. Data Processed by Our Applications</h2>
+    <ul>
+      <li><strong>User IPTV Credentials:</strong> Server URL, username, password, profile name, and EPG URL entered voluntarily by the user. On Android, saved profiles are encrypted locally using <code>AES/GCM/NoPadding</code> backed by <code>AndroidKeyStore</code>, or kept solely in volatile memory when saving is disabled.</li>
+      <li><strong>Device Identifiers &amp; Licensing:</strong> A locally generated random UUID (<code>cj_presence_identity_v1</code>) and local ECDSA P-256 keys (AndroidKeyStore) are used for local trial management and license verification. Hardware IMEI and MAC addresses are not collected.</li>
+      <li><strong>Playback History, Favorites &amp; Preferences:</strong> Stored exclusively on the user's device (<code>SharedPreferences</code> on Android or <code>localStorage</code> on LG webOS, Samsung Tizen, and Web/Desktop) to support Resume Playback and user settings.</li>
+      <li><strong>Voice Recognition (CJ Voice SEN):</strong> Microphone permission (<code>RECORD_AUDIO</code>) is processed <strong>100% locally and offline on-device</strong> via Vosk and Sherpa-ONNX. Optional local voice learning stores only <code>SHA-256</code> hashes of normalized query scopes and never stores raw audio recordings, raw transcripts, or passwords.</li>
+      <li><strong>CJ XRemote (LAN Remote):</strong> Communicates solely between CJ devices on the user's local network using <code>HMAC-SHA256</code> authenticated messages.</li>
+      <li><strong>CJ XAdmin (Private Admin App):</strong> Uses only network access and OS biometric authentication for owner license management and encrypted backups; voice/microphone features are not included.</li>
+    </ul>
+    <h2>3. Network Communications</h2>
+    <p>Network requests are made strictly to: (a) IPTV/media servers configured by the user; (b) paired CJ devices on the local LAN for CJ XRemote; and (c) the official CJ Suite licensing server only when activating or syncing a commercial license.</p>
+    <h2>4. Retention and Deletion</h2>
+    <p>Local data remains on your device until you delete your profile/history within the app, clear app storage, or uninstall the app. Commercial license records may be removed upon request via the Data Controller email.</p>
+    <h2>5. Your Rights &amp; Applicable Laws</h2>
+    <p>In accordance with <strong>GDPR (EU)</strong>, <strong>CCPA/CPRA (California)</strong>, <strong>LOPDP (Ecuador)</strong>, and <strong>PIPA (South Korea)</strong>, you may request access, correction, deletion, restriction, objection, or portability of your data. We do not sell personal data or perform cross-app ad tracking.</p>
+    
+  </main>
+  <footer>
+    <p class="muted">Last updated: 2026-12-01 · CJ Suite v.1</p>
+  </footer>
+</div>
+</body>
+</html>

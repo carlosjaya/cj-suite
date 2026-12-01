@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de Privacidad — CJ Suite v.1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">CJ SUITE v.1</span>
+    <h1>Política de Privacidad — CJ Suite v.1</h1>
+    <p class="muted">Aplicable a CJ XPlayer, CJ XRemote, CJ Voice SEN y CJ XAdmin (Android, Android TV, Google TV, Fire TV, LG webOS, Samsung Tizen, Windows, macOS, iOS y Web)</p>
+    <div class="nav">
+      <a class="btn" href="index.html">← Índice Legal</a>
+      <a class="btn" href="privacy-es.html">ES</a>
+      <a class="btn" href="privacy-en.html">EN</a>
+      <a class="btn" href="privacy-ko.html">KO</a>
+    </div>
+  </header>
+  <main>
+    
+    <div class="notice"><strong>Declaración fundamental:</strong> CJ XPlayer es exclusivamente un reproductor multimedia. No proporciona contenidos IPTV ni vende, alquila o comparte datos personales con terceros con fines publicitarios.</div>
+    <h2>1. Responsable del Tratamiento</h2>
+    <ul>
+      <li><strong>Titular:</strong> Carlos Jaya C. (CJ Suite v.1)</li>
+      <li><strong>Correo de contacto y privacidad:</strong> <a href="mailto:carlosjaya@gmail.com">carlosjaya@gmail.com</a></li>
+      <li><strong>Domicilio comercial:</strong> Quito, Pichincha, Ecuador</li>
+    </ul>
+    <h2>2. Qué Datos Tratan Nuestras Aplicaciones</h2>
+    <ul>
+      <li><strong>Credenciales IPTV del usuario:</strong> URL del servidor, usuario, contraseña, nombre de perfil y enlace EPG introducidos voluntariamente por el usuario. En Android se cifran localmente mediante <code>AES/GCM/NoPadding</code> y <code>AndroidKeyStore</code> si el usuario elige guardar el perfil; de lo contrario permanecen solo en memoria temporal.</li>
+      <li><strong>Identificadores de dispositivo y licenciamiento:</strong> UUID aleatorio generado localmente por la aplicación (<code>cj_presence_identity_v1</code>) y par de claves criptográficas locales (ECDSA P-256 en AndroidKeyStore) para gestionar la prueba gratuita local (7 días) y validar licencias. No recopilamos IMEI ni dirección MAC física.</li>
+      <li><strong>Historial de reproducción, favoritos y ajustes:</strong> Se almacenan localmente en el dispositivo del usuario (<code>SharedPreferences</code> en Android o <code>localStorage</code> en LG webOS, Samsung Tizen y Web/Desktop) para funciones como Continuar viendo y última posición.</li>
+      <li><strong>Reconocimiento de voz (CJ Voice SEN):</strong> El permiso de micrófono (<code>RECORD_AUDIO</code>) se utiliza únicamente para procesar comandos de voz <strong>de forma local y offline en el dispositivo</strong> (motores Vosk y Sherpa-ONNX). Si el usuario habilita opcionalmente el aprendizaje local de voz, se guardan únicamente hashes <code>SHA-256</code> del alcance y consulta normalizada; no se almacenan grabaciones de audio, transcripciones crudas ni contraseñas.</li>
+      <li><strong>CJ XRemote (control remoto LAN):</strong> Envía comandos exclusivamente entre dispositivos CJ dentro de la red local del usuario mediante protocolo autenticado con <code>HMAC-SHA256</code>.</li>
+      <li><strong>CJ XAdmin (aplicación privada de administración):</strong> Utiliza exclusivamente acceso de red e identidad biométrica del sistema operativo para gestionar clientes, licencias y respaldos cifrados del propietario; no incorpora micrófono ni comandos de voz.</li>
+    </ul>
+    <h2>3. Comunicaciones de Red</h2>
+    <p>Las aplicaciones se comunican únicamente con: (a) los servidores IPTV o enlaces multimedia configurados directamente por el usuario; (b) otros dispositivos CJ en la misma red local cuando se usa CJ XRemote; y (c) el servidor oficial de licenciamiento y facturación de CJ Suite solo cuando el usuario activa o sincroniza una licencia comercial.</p>
+    <h2>4. Conservación y Eliminación de Datos</h2>
+    <p>Los datos locales permanecen en el dispositivo mientras el usuario conserve la aplicación o su perfil. El usuario puede eliminar sus cuentas IPTV, historial o aprendizaje de voz directamente desde los ajustes de la aplicación o desinstalándola / borrando los datos de la aplicación en el sistema operativo. Para datos asociados a licencias comerciales, puede solicitar su eliminación al correo de contacto del responsable.</p>
+    <h2>5. Derechos del Usuario y Normativa Aplicable</h2>
+    <p>De conformidad con la <strong>LOPDP (Ecuador)</strong>, el <strong>RGPD (Unión Europea)</strong>, la <strong>CCPA/CPRA (California)</strong> y la <strong>PIPA (Corea del Sur)</strong>, usted tiene derecho a acceder, rectificar, actualizar, suprimir, limitar u oponerse al tratamiento de sus datos y a solicitar su portabilidad. No vendemos datos personales ni realizamos rastreo publicitario entre aplicaciones.</p>
+    
+  </main>
+  <footer>
+    <p class="muted">Última actualización: 2026-12-01 · CJ Suite v.1 · Todos los derechos reservados</p>
+  </footer>
+</div>
+</body>
+</html>
