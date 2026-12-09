@@ -1,7 +1,10 @@
 {
     "version":  "v.1",
-    "android_version_code":  128,
+    "android_version_code":  130,
+    "desktop_build_code":  130,
+    "tv_build_code":  130,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
-    "changelog":  "Nuevo botón Actualizar app en Inicio junto a Actualizar catálogo, Multipantalla simultánea fluida, traducción completa, foco del control remoto en Ver ahora y carpetas organizadas.",
-    "updated_at":  "2026-12-09T09:05:11Z"
+    "descargas_url":  "https://carlosjaya.github.io/cj-suite/descargas/",
+    "changelog":  "Inicio TV rediseñado con iconos vectoriales modernos y vista directa del catálogo, Multipantalla fluida sin cámara lenta y búsqueda con control TV + CJ XRemote, enfoque dorado de alto contraste, menú lateral TV más limpio, códigos de 6 dígitos en licencias y transferencias claras.",
+    "updated_at":  "2026-12-09T13:15:31Z"
 }
