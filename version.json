@@ -1,10 +1,10 @@
 {
     "version":  "v.1",
-    "android_version_code":  131,
+    "android_version_code":  132,
     "desktop_build_code":  130,
     "tv_build_code":  130,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "descargas_url":  "https://carlosjaya.github.io/cj-suite/descargas/",
-    "changelog":  "Botón Actualizar contenido e iconos vectoriales modernos uniformes en Inicio y Configuración, Multipantalla fluida, enfoque dorado de alto contraste y licencias/transferencias con códigos de 6 dígitos.",
-    "updated_at":  "2026-12-09T13:23:27Z"
+    "changelog":  "Detección automática de actualizaciones en segundo plano (con aviso instantáneo en TV y celular sin esperar caché), botón Actualizar contenido e iconos vectoriales modernos uniformes.",
+    "updated_at":  "2026-12-09T13:30:51Z"
 }
