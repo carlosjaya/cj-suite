@@ -432,7 +432,7 @@
     }
 
     const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $6.99]';
-    const taggedName=(tag+' '+name).slice(0,80);
+    const taggedName=(tag+' '+name+(docRaw?' | CI: '+docRaw:'')).slice(0,110);
 
     if(deviceId.length>=6){
       try{
@@ -469,7 +469,7 @@
       '🔑 Código TV: '+code+'\n'+
       '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')'+langNote+'\n'+
       extra+'\n\n'+
-      '⚡ Validar y activar en CJ XAdmin:\n'+adminLink;
+      '⚡ Validar y activar en CJ XAdmin:\n\n'+adminLink+'\n';
 
     lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waText);
     $('directWaBtn').style.display='block';
