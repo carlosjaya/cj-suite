@@ -309,9 +309,9 @@
     $('submitBtn').textContent=isFounderActive
       ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
       :T[lang].submit;
-    $('betaNote').textContent=lang==='en'
-      ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ Fully functional apps are available today on Android and Windows PC; other platforms will be rolled out progressively.'
-      :'🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC; las demás plataformas se irán perfeccionando progresivamente.';
+    $('betaNote').innerHTML=lang==='en'
+      ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% functional apps today on Android & Windows PC.<br>⬇️ Official downloads: <a href="https://carlosjaya.github.io/cj-suite/descargas/" style="color:#7ddcf5;font-weight:700">carlosjaya.github.io/cj-suite/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>'
+      :'🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC.<br>⬇️ Descargas oficiales: <a href="https://carlosjaya.github.io/cj-suite/descargas/" style="color:#7ddcf5;font-weight:700">carlosjaya.github.io/cj-suite/descargas/</a> · Código Downloader TV: <b style="color:#ffe29b">9289580</b>';
   }
 
   function setKind(k){
