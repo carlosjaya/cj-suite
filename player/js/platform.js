@@ -1,0 +1,1 @@
+(function(g){'use strict';g.XtreamPlatform={url:function(url,rawList){return (g.XtreamDesktop&&g.XtreamDesktop.proxy)|| (location.hostname==='127.0.0.1' && /^\/[0-9a-f]{48}\/$/.test(location.pathname))?new URL('proxy?url='+encodeURIComponent(url)+(rawList?'&rawList=1':''),document.baseURI).href:url;}};})(window);

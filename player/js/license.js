@@ -1,0 +1,1 @@
+(function(g){'use strict';g.CJ_WEB_FREE=true;g.CJLicense=Object.freeze({status:async function(){return {allowed:true,message:'Web Player gratuito · sin licencia ni período de prueba'};},whatsapp:function(){return 'https://wa.me/593985797412?text='+encodeURIComponent('Hola, solicito soporte técnico para CJ XTREAM PLAYER Web.');}});})(window);

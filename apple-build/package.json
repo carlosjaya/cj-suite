@@ -1,0 +1,65 @@
+{
+  "name": "cj-xtream-player",
+  "version": "1.0.0",
+  "description": "CJ XTREAM PLAYER multi-platform player",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "preview": "npm run build:web && node scripts/preview.cjs",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
+    "ios:add": "npm run build && cap add ios && node scripts/ios-icon.cjs && cap sync ios",
+    "ios:sync": "npm run build && node scripts/ios-icon.cjs && cap sync ios",
+    "ios:open": "cap open ios",
+    "test": "node tests/gateway.test.cjs",
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb",
+    "web:local": "npm run build:web && node scripts/local.cjs",
+    "build:web": "node scripts/build.cjs --web-free"
+  },
+  "dependencies": {
+    "hls.js": "^1.6.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.27.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.cjxtream.player",
+    "productName": "CJ XTREAM PLAYER",
+    "publish": null,
+    "files": [
+      "desktop/**",
+      "dist/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "installers"
+    },
+    "win": {
+      "icon": "web/assets/icon512.png",
+      "target": "nsis"
+    },
+    "mac": {
+      "icon": "web/assets/icon512.png",
+      "target": "dmg",
+      "category": "public.app-category.entertainment"
+    },
+    "linux": {
+      "icon": "web/assets/icon512.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

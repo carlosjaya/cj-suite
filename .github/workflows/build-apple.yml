@@ -1,0 +1,82 @@
+name: Build Apple (macOS & iOS) - CJ XPlayer v.1
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'apple-build/**'
+      - '.github/workflows/build-apple.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build macOS DMG (iMac & MacBook)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies & test
+        working-directory: apple-build
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Build macOS DMG (Apple Silicon arm64 & Intel x64)
+        working-directory: apple-build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --mac dmg --arm64 --x64
+      - name: Rename and collect DMG installers
+        working-directory: apple-build
+        run: |
+          mkdir -p out-dmg
+          ls -la installers/
+          cp installers/*.dmg out-dmg/
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CJ_XPlayer_macOS_v1_DMG
+          path: apple-build/out-dmg/*.dmg
+
+  build-ios:
+    name: Build iOS Project & App (iPhone & iPad)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies & sync Capacitor iOS
+        working-directory: apple-build
+        run: |
+          npm ci
+          npm run build
+          npx cap add ios || true
+          node scripts/ios-icon.cjs || true
+          npx cap sync ios
+      - name: Build unsigned iOS app (Xcode verification)
+        working-directory: apple-build/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build SYMROOT="$PWD/build" || \
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build SYMROOT="$PWD/build"
+      - name: Package unsigned IPA (for AltStore / Sideloadly / Xcode)
+        working-directory: apple-build/ios/App
+        run: |
+          mkdir -p out-ios/Payload
+          APP_DIR=$(find build -name "*.app" -maxdepth 4 | head -n 1)
+          if [ -n "$APP_DIR" ]; then
+            cp -R "$APP_DIR" out-ios/Payload/
+            (cd out-ios && zip -r CJ_XPlayer_iOS_v1_unsigned.ipa Payload)
+          fi
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CJ_XPlayer_iOS_v1
+          path: |
+            apple-build/ios/App/out-ios/*.ipa
+            apple-build/ios/App/App.xcodeproj
