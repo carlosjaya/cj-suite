@@ -77,6 +77,12 @@
       <input id="manualCode" inputmode="numeric" maxlength="6" placeholder="Ej: 182683">
     </div>
 
+    <div id="founderBanner" style="display:none;background:linear-gradient(135deg,#2a210c,#15253e);border:2px solid #f2c66e;border-radius:14px;padding:12px 14px;margin-bottom:14px;text-align:center;">
+      <div id="founderTitle" style="font-size:15px;font-weight:900;color:#ffe29b;">🏆 PROMOCIÓN LANZAMIENTO MUNDIAL</div>
+      <div id="founderCount" style="font-size:20px;font-weight:900;color:#7ddcf5;margin:4px 0;">Quedan -- de 50 licencias permanentes GRATIS</div>
+      <div id="founderDesc" style="font-size:12.5px;color:#dce8f7;line-height:1.4;">Completa tu nombre y WhatsApp (sin pago ni comprobante) para activar este equipo de por vida al instante.</div>
+    </div>
+
     <label id="kindLbl">¿Qué deseas solicitar? *</label>
     <div class="tabs">
       <button type="button" class="tab active" id="tabAct">💳 Activación ($6.99)</button>
@@ -127,6 +133,9 @@
   <div class="foot" id="footTxt">
     Al enviarlo, tus datos llegan directo al panel de <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>
     Cuando se apruebe, tu TV se activará automáticamente por Internet.
+  </div>
+  <div class="foot" id="betaNote" style="margin-top:8px;opacity:.85;font-size:11.5px;">
+    🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC; las demás plataformas se irán perfeccionando progresivamente.
   </div>
 </div>
 
@@ -257,18 +266,56 @@
     $('manualCodeWrap').style.display='block';
   }
 
+  let founderInfo={active:false,eligible:false,remaining:0,max_slots:50};
+  async function loadFounderStatus(){
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_status',{
+        method:'POST',
+        headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({p_platform:platform})
+      });
+      if(r.ok){
+        const j=await r.json();
+        founderInfo=j||founderInfo;
+      }
+    }catch(_){}
+    renderFounderUi();
+  }
+  function renderFounderUi(){
+    const isFounderActive=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    $('founderBanner').style.display=(founderInfo&&founderInfo.active&&founderInfo.remaining>0)?'block':'none';
+    if(founderInfo&&founderInfo.active&&founderInfo.remaining>0){
+      $('founderTitle').textContent=lang==='en'?'🏆 GLOBAL LAUNCH PROMOTION':'🏆 PROMOCIÓN LANZAMIENTO MUNDIAL';
+      $('founderCount').textContent=lang==='en'
+        ?('Only '+founderInfo.remaining+' of '+founderInfo.max_slots+' FREE lifetime licenses left!')
+        :('¡Quedan '+founderInfo.remaining+' de '+founderInfo.max_slots+' licencias permanentes GRATIS!');
+      $('founderDesc').textContent=lang==='en'
+        ?'Enter your name and WhatsApp (no payment required) to activate this device permanently right now.'
+        :'Ingresa tu nombre y WhatsApp (sin pago ni comprobante) para activar este equipo de por vida al instante. Licencia protegida (no revocable).';
+    }
+    $('bankBox').style.display=(kind==='activation'&&!isFounderActive)?'block':'none';
+    $('receiptWrap').style.display=isFounderActive?'none':'block';
+    $('submitBtn').textContent=isFounderActive
+      ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
+      :T[lang].submit;
+    $('betaNote').textContent=lang==='en'
+      ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ Fully functional apps are available today on Android and Windows PC; other platforms will be rolled out progressively.'
+      :'🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC; las demás plataformas se irán perfeccionando progresivamente.';
+  }
+
   function setKind(k){
     kind=k;
     $('tabAct').classList.toggle('active',k==='activation');
     $('tabCort').classList.toggle('active',k==='courtesy');
-    $('bankBox').style.display=k==='activation'?'block':'none';
     $('receiptLabel').textContent=k==='courtesy'?T[lang].recCort:T[lang].recAct;
+    renderFounderUi();
   }
   $('tabAct').onclick=()=>setKind('activation');
   $('tabCort').onclick=()=>setKind('courtesy');
-  $('langToggle').onclick=()=>{lang=lang==='es'?'en':'es';applyLang();};
+  $('langToggle').onclick=()=>{lang=lang==='es'?'en':'es';applyLang();renderFounderUi();};
   setKind(kind);
   applyLang();
+  loadFounderStatus();
 
   $('attachBtn').onclick=()=>$('receiptFile').click();
   $('attachBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('receiptFile').click();}};
@@ -306,15 +353,59 @@
     const phoneRaw=($('clientPhone').value||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
+    const isFounderFlow=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
     if(code.length!==6){showMsg(L.errCode,'err');return;}
     if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
     if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
-    if(kind==='activation'&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(kind==='activation'&&!isFounderFlow&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
 
     const btn=$('submitBtn');
     btn.disabled=true;
     btn.textContent=L.sending;
     showMsg(L.regOk,'ok');
+
+    if(isFounderFlow&&deviceId.length>=6){
+      try{
+        const fr=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_claim',{
+          method:'POST',
+          headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({
+            p_short_code:code,
+            p_device_id:deviceId,
+            p_product:'cj_xplayer',
+            p_platform:platform,
+            p_device_model:model,
+            p_client_name:name,
+            p_client_phone:phoneRaw
+          })
+        });
+        const fj=fr.ok?await fr.json():null;
+        if(fj&&fj.ok&&fj.founder_slot){
+          founderInfo.remaining=typeof fj.remaining==='number'?fj.remaining:Math.max(0,founderInfo.remaining-1);
+          founderInfo.active=founderInfo.remaining>0;
+          renderFounderUi();
+          const okMsg=lang==='en'
+            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||50)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically over the Internet!')
+            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||50)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE por Internet.');
+          showMsg(okMsg,'ok');
+          const waFounder='🏆 FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||50)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
+            '👤 Nombre: '+name+'\n'+
+            '📱 WhatsApp: '+phoneRaw+'\n'+
+            '🔑 Código equipo: '+code+'\n'+
+            '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
+            '✅ Licencia permanente protegida (quedan '+founderInfo.remaining+' cupos).';
+          lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waFounder);
+          $('directWaBtn').style.display='block';
+          btn.disabled=false;
+          return;
+        }
+        if(fj&&fj.status==='sold_out'){
+          founderInfo.active=false;founderInfo.remaining=0;renderFounderUi();
+          showMsg(lang==='en'?'The 50 free Founder slots were just claimed. Please continue with standard $6.99 activation.':'Los 50 cupos Fundadores se acaban de agotar. Continúa con la activación normal ($6.99).','err');
+          btn.disabled=false;return;
+        }
+      }catch(_){}
+    }
 
     const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $6.99]';
     const taggedName=(tag+' '+name).slice(0,80);
