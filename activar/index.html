@@ -88,11 +88,12 @@
         <strong id="bankTitle">🏦 Cuenta para depósito / transferencia</strong>
         <span class="bank-price" id="bankPrice">USD 6,99 · Pago único</span>
       </div>
-      <div class="bank-row"><span id="bLblBank">Banco</span><b>Banco del Pacífico (Ecuador)</b></div>
-      <div class="bank-row"><span id="bLblHolder">Titular</span><b>Celi Ochoa Sandra Lizeth</b></div>
-      <div class="bank-row"><span id="bLblAcct">Cuenta de Ahorros</span><span><b>1070831707</b><button type="button" class="cp-mini" data-cp="1070831707">📋</button></span></div>
-      <div class="bank-row"><span id="bLblId">Cédula</span><span><b>0705616415</b><button type="button" class="cp-mini" data-cp="0705616415">📋</button></span></div>
-      <div class="bank-row"><span id="bLblSwift">SWIFT (Exterior)</span><span><b>PACIECEG100</b><button type="button" class="cp-mini" data-cp="PACIECEG100">📋</button></span></div>
+      <div class="bank-row"><span id="bLblBank">Banco</span><span><b>Banco del Pacífico</b><button type="button" class="cp-mini" data-cp="Banco del Pacífico">📋 Copiar</button></span></div>
+      <div class="bank-row"><span id="bLblHolder">Titular</span><span><b>Celi Ochoa Sandra Lizeth</b><button type="button" class="cp-mini" data-cp="Celi Ochoa Sandra Lizeth">📋 Copiar</button></span></div>
+      <div class="bank-row"><span id="bLblAcct">Cuenta de Ahorros</span><span><b>1070831707</b><button type="button" class="cp-mini" data-cp="1070831707">📋 Copiar</button></span></div>
+      <div class="bank-row"><span id="bLblId">Cédula</span><span><b>0705616415</b><button type="button" class="cp-mini" data-cp="0705616415">📋 Copiar</button></span></div>
+      <div class="bank-row"><span id="bLblSwift">SWIFT (Exterior)</span><span><b>PACIECEG100</b><button type="button" class="cp-mini" data-cp="PACIECEG100">📋 Copiar</button></span></div>
+      <div class="bank-row"><span id="bLblAmt">Valor</span><span><b>6.99</b><button type="button" class="cp-mini" data-cp="6.99">📋 Copiar</button></span></div>
       <button type="button" class="cp-all" id="copyAllBank">📋 Copiar todos los datos bancarios</button>
     </div>
 
@@ -152,8 +153,8 @@
       manualCodeLbl:'Código corto de 6 dígitos del TV *',kindLbl:'¿Qué deseas solicitar? *',
       tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Solicitar Cortesía',
       bankTitle:'🏦 Cuenta para depósito / transferencia',bankPrice:'USD 6,99 · Pago único',
-      bBank:'Banco',bHolder:'Titular',bAcct:'Cuenta de Ahorros',bId:'Cédula',bSwift:'SWIFT (Exterior)',
-      cpAll:'📋 Copiar todos los datos bancarios',copied:'✅ Copiado correctamente',
+      bBank:'Banco',bHolder:'Titular',bAcct:'Cuenta de Ahorros',bId:'Cédula',bSwift:'SWIFT (Exterior)',bAmt:'Valor (USD)',
+      cpMini:'📋 Copiar',cpDone:'✅ Copiado',cpAll:'📋 Copiar todos los datos bancarios',copied:'✅ Copiado correctamente',
       nameLbl:'Tus nombres y apellidos *',namePh:'Ej: Juan Carlos Pérez',
       phoneLbl:'Tu número de WhatsApp *',phonePh:'Ej: +593 99 123 4567',
       phoneHint:'Usa el mismo número desde el cual enviarás tu mensaje o comprobante.',
@@ -175,8 +176,8 @@
       manualCodeLbl:'6-digit TV short code *',kindLbl:'What would you like to request? *',
       tabAct:'💳 Activation ($6.99)',tabCort:'🎁 Request Courtesy',
       bankTitle:'🏦 Bank Deposit / Wire Details',bankPrice:'USD $6.99 · One-time',
-      bBank:'Bank',bHolder:'Account Holder',bAcct:'Savings Account',bId:'National ID',bSwift:'SWIFT (International)',
-      cpAll:'📋 Copy all bank details',copied:'✅ Copied to clipboard',
+      bBank:'Bank',bHolder:'Account Holder',bAcct:'Savings Account',bId:'National ID',bSwift:'SWIFT (International)',bAmt:'Amount (USD)',
+      cpMini:'📋 Copy',cpDone:'✅ Copied',cpAll:'📋 Copy all bank details',copied:'✅ Copied to clipboard',
       nameLbl:'Your full name *',namePh:'e.g. John Smith',
       phoneLbl:'Your WhatsApp number *',phonePh:'e.g. +1 555 123 4567',
       phoneHint:'Use the same number you will send your message or receipt from.',
@@ -199,11 +200,22 @@
     const b=$('msgBox');b.textContent=text;b.className='msg '+type;
   }
 
-  async function copyText(val){
-    try{await navigator.clipboard.writeText(val);showMsg(T[lang].copied+': '+val.split('\n')[0],'ok');}catch(_){}
+  async function copyText(val,btn){
+    let ok=false;
+    try{await navigator.clipboard.writeText(val);ok=true;}catch(_){
+      try{const ta=document.createElement('textarea');ta.value=val;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(__){}
+    }
+    if(ok){
+      showMsg(T[lang].copied+': '+val.split('\n')[0],'ok');
+      if(btn){
+        const prev=btn.textContent;
+        btn.textContent=T[lang].cpDone;
+        setTimeout(()=>{btn.textContent=(btn.id==='copyAllBank')?T[lang].cpAll:T[lang].cpMini;},1600);
+      }
+    }
   }
-  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp));
-  $('copyAllBank').onclick=()=>copyText(BANK_ALL);
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b));
+  $('copyAllBank').onclick=()=>copyText(BANK_ALL,$('copyAllBank'));
 
   function applyLang(){
     const L=T[lang];
@@ -222,6 +234,8 @@
     $('bLblAcct').textContent=L.bAcct;
     $('bLblId').textContent=L.bId;
     $('bLblSwift').textContent=L.bSwift;
+    $('bLblAmt').textContent=L.bAmt;
+    document.querySelectorAll('[data-cp]').forEach(b=>b.textContent=L.cpMini);
     $('copyAllBank').textContent=L.cpAll;
     $('nameLbl').textContent=L.nameLbl;
     $('clientName').placeholder=L.namePh;
