@@ -107,15 +107,15 @@
 
     <form id="reqForm" novalidate>
       <label for="clientName" id="nameLbl">Tus nombres y apellidos *</label>
-      <input id="clientName" type="text" autocomplete="name" maxlength="70" placeholder="Ej: Juan Carlos Pérez" required>
+      <input id="clientName" type="text" autocomplete="off" maxlength="70" placeholder="Ej: Juan Carlos Pérez" required>
 
       <label for="clientPhone" id="phoneLbl">Tu número de WhatsApp *</label>
-      <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
+      <input id="clientPhone" type="tel" autocomplete="off" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
       <div class="hint" id="phoneHint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
       <div id="founderDocWrap">
         <label for="clientDoc" id="docLbl">Tu número de cédula o documento *</label>
-        <input id="clientDoc" type="text" maxlength="25" placeholder="Ej: 0701234567" required>
+        <input id="clientDoc" type="text" autocomplete="off" maxlength="25" placeholder="Ej: 0701234567" required>
         <div class="hint" id="docHint">🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).</div>
       </div>
 
