@@ -1,10 +1,10 @@
 {
     "version_label":  "v.1",
-    "android_version_code":  117,
+    "android_version_code":  118,
     "desktop_build_code":  117,
     "tv_build_code":  117,
-    "updated_at":  "2026-12-09T06:39:17Z",
-    "changelog":  "• 15 días de prueba gratis con ID único persistente\n• Activación rápida por QR + WhatsApp automática por Internet\n• Transferencia guiada a otro equipo con código de 6 dígitos\n• Avisos de actualización oficial dentro del reproductor\n• Voz SEN mejorada (abre carpetas) y CJ Radio siempre gratis",
+    "updated_at":  "2026-12-09T06:49:59Z",
+    "changelog":  "• APK Android 60 MB más ligero (117 MB) y descarga más rápida en TV/Fire TV\n• 15 días de prueba gratis con ID único persistente\n• Activación rápida QR + WhatsApp y transferencias guiadas\n• Voz SEN mejorada (abre carpetas) y CJ Radio siempre gratis",
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
