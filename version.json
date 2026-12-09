@@ -1,10 +1,10 @@
 {
     "version":  "v.1",
-    "android_version_code":  132,
-    "desktop_build_code":  130,
+    "android_version_code":  133,
+    "desktop_build_code":  133,
     "tv_build_code":  130,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "descargas_url":  "https://carlosjaya.github.io/cj-suite/descargas/",
-    "changelog":  "Detección automática de actualizaciones en segundo plano (con aviso instantáneo en TV y celular sin esperar caché), botón Actualizar contenido e iconos vectoriales modernos uniformes.",
-    "updated_at":  "2026-12-09T13:30:51Z"
+    "changelog":  "Lanzamiento Mundial 50 Fundadores (licencia permanente automática del reproductor por QR, máx. 3/persona con cédula y teléfono, no transferible), banner global en todos los dispositivos, aviso transparente de SEN Voice en pruebas y opción de cancelar descarga de actualización con control remoto TV.",
+    "updated_at":  "2026-12-09T14:27:11Z"
 }
