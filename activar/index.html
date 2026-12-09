@@ -113,10 +113,10 @@
       <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
       <div class="hint" id="phoneHint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
-      <div id="founderDocWrap" style="display:none">
+      <div id="founderDocWrap">
         <label for="clientDoc" id="docLbl">Tu número de cédula o documento *</label>
-        <input id="clientDoc" type="text" maxlength="25" placeholder="Ej: 0701234567">
-        <div class="hint" id="docHint">🔒 Licencia exclusiva de este equipo (no transferible) · Máximo 3 licencias de Fundador por persona (mismos nombres y teléfono).</div>
+        <input id="clientDoc" type="text" maxlength="25" placeholder="Ej: 0701234567" required>
+        <div class="hint" id="docHint">🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).</div>
       </div>
 
       <div id="receiptWrap">
@@ -301,9 +301,9 @@
         ?'Automatic instant activation (no payment required). Player app license ONLY — does NOT include media content or IPTV playlists. Non-transferable (this device only) · Max 3 per person (same name & phone).'
         :'Activación automática al instante (sin pago ni comprobante). Licencia exclusiva del reproductor (NO incluye contenido multimedia ni listas IPTV). No transferible (solo este equipo) · Máx. 3 por persona (mismos nombres y teléfono).';
     }
-    $('founderDocWrap').style.display=isFounderActive?'block':'none';
+    $('founderDocWrap').style.display='block';
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
-    if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Non-transferable (this device only) · Max 3 Founder licenses per person (same name & phone).':'🔒 No transferible (solo este equipo) · Máximo 3 licencias de Fundador por persona (mismos nombres y teléfono).';
+    if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Official device owner record · For 100 Free Founders: non-transferable, max 3 per person (same name & phone).':'🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).';
     $('bankBox').style.display=(kind==='activation'&&!isFounderActive)?'block':'none';
     $('receiptWrap').style.display=isFounderActive?'none':'block';
     $('submitBtn').textContent=isFounderActive
@@ -370,7 +370,7 @@
     if(code.length!==6){showMsg(L.errCode,'err');return;}
     if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
     if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
-    if(isFounderFlow&&docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula o documento de identidad (mínimo 5 dígitos).','err');$('clientDoc').focus();return;}
+    if(docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula o documento de identidad (mínimo 5 dígitos).','err');$('clientDoc').focus();return;}
     if(kind==='activation'&&!isFounderFlow&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
 
     const btn=$('submitBtn');
@@ -464,6 +464,7 @@
 
     const waText=header+'\n'+
       '👤 Nombre: '+name+'\n'+
+      '🪪 Cédula/Doc: '+docRaw+'\n'+
       '📱 WhatsApp: '+phoneRaw+'\n'+
       '🔑 Código TV: '+code+'\n'+
       '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')'+langNote+'\n'+
