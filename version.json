@@ -1,10 +1,10 @@
 {
     "version_label":  "v.1",
-    "android_version_code":  118,
+    "android_version_code":  119,
     "desktop_build_code":  117,
     "tv_build_code":  117,
-    "updated_at":  "2026-12-09T06:49:59Z",
-    "changelog":  "• APK Android 60 MB más ligero (117 MB) y descarga más rápida en TV/Fire TV\n• 15 días de prueba gratis con ID único persistente\n• Activación rápida QR + WhatsApp y transferencias guiadas\n• Voz SEN mejorada (abre carpetas) y CJ Radio siempre gratis",
+    "updated_at":  "2026-12-09T07:02:48Z",
+    "changelog":  "• Botón visible 🔑 Cuentas IPTV y ⚙️ Ajustes en el inicio del TV\n• Panel táctil CJ XRemote mucho más grande y cómodo\n• MultiView (2-3 pantallas en el mismo TV) cuenta como 1 solo usuario\n• APK 60 MB más ligero (117 MB) + 15 días gratis + ID persistente",
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
