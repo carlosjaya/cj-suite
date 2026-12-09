@@ -1,7 +1,7 @@
 {
     "version":  "v.1",
-    "android_version_code":  127,
+    "android_version_code":  128,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
-    "changelog":  "Multipantalla simultánea fluida sin recargas al cambiar de pantalla, traducción completa en Licencias/Suscripción/Configuración/Menú TV, enfoque del control remoto en Ver ahora y carpetas organizadas sin duplicidad, código de respaldo de 6 dígitos y botón Actualizar catálogo en Inicio.",
-    "updated_at":  "2026-12-09T08:50:50Z"
+    "changelog":  "Nuevo botón Actualizar app en Inicio junto a Actualizar catálogo, Multipantalla simultánea fluida, traducción completa, foco del control remoto en Ver ahora y carpetas organizadas.",
+    "updated_at":  "2026-12-09T09:05:11Z"
 }
