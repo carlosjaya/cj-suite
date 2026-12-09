@@ -1,8 +1,8 @@
 {
     "version":  "v.1",
-    "android_version_code":  122,
+    "android_version_code":  123,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "windows_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-    "updated_at":  "2026-12-09T07:48:34Z",
-    "changelog":  "Formulario inteligente de activacion y cortesia con enlace directo al panel, pantalla de licencia mas limpia, foco dorado TV, caratula HD completa y Multipantalla TV optimizada."
+    "updated_at":  "2026-12-09T07:53:40Z",
+    "changelog":  "Multipantalla TV fluida por hardware (sin camara lenta), cambio entre pantallas con control remoto fisico del TV, carga de catalogo 10x mas rapida, conteo exacto de 1 usuario y formulario /activar integrado al panel."
 }
