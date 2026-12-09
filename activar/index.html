@@ -100,6 +100,8 @@
       <div class="bank-row"><span id="bLblId">Cédula</span><span><b>0705616415</b><button type="button" class="cp-mini" data-cp="0705616415">📋 Copiar</button></span></div>
       <div class="bank-row"><span id="bLblSwift">SWIFT (Exterior)</span><span><b>PACIECEG100</b><button type="button" class="cp-mini" data-cp="PACIECEG100">📋 Copiar</button></span></div>
       <div class="bank-row"><span id="bLblAmt">Valor</span><span><b>6.99</b><button type="button" class="cp-mini" data-cp="6.99">📋 Copiar</button></span></div>
+      <div class="bank-row" style="border-top:1px dashed #f2c66e;padding-top:8px;margin-top:4px;"><span id="bLblMemo" style="color:#ffe29b;font-weight:700;">Concepto OBLIGATORIO en transferencia</span><span><b style="color:#ffe29b;">Pago de reproductor multimedia</b><button type="button" class="cp-mini" data-cp="Pago de reproductor multimedia">📋 Copiar</button></span></div>
+      <div id="bankLegalNote" style="font-size:11.5px;color:#ffe29b;margin:6px 0 8px 0;line-height:1.35;">⚠️ <b>OBLIGATORIO:</b> Al hacer tu transferencia, escribe en el concepto/detalle: <b>"Pago de reproductor multimedia"</b>. La licencia corresponde exclusivamente al software reproductor (no incluye contenido multimedia).</div>
       <button type="button" class="cp-all" id="copyAllBank">📋 Copiar todos los datos bancarios</button>
     </div>
 
@@ -161,7 +163,7 @@
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
-  const BANK_ALL='Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nValor: USD 6.99 (pago único permanente)';
+  const BANK_ALL='Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nValor: USD 6.99 (pago único permanente)\nConcepto OBLIGATORIO en transferencia: Pago de reproductor multimedia';
   const T={
     es:{
       subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
@@ -296,8 +298,8 @@
         ?('Only '+founderInfo.remaining+' of '+founderInfo.max_slots+' FREE lifetime licenses left!')
         :('¡Quedan '+founderInfo.remaining+' de '+founderInfo.max_slots+' licencias permanentes GRATIS!');
       $('founderDesc').textContent=lang==='en'
-        ?'Automatic instant activation (no payment required). Non-transferable (tied to this device) · Max 3 licenses per person (same ID & phone).'
-        :'Activación automática al instante (sin pago ni comprobante). No transferible (solo este equipo) · Máximo 3 licencias por persona (misma cédula y teléfono).';
+        ?'Automatic instant activation (no payment required). Player app license ONLY — does NOT include media content or IPTV playlists. Non-transferable (this device only) · Max 3 per person (same ID & phone).'
+        :'Activación automática al instante (sin pago ni comprobante). Licencia exclusiva del reproductor (NO incluye contenido multimedia ni listas IPTV). No transferible (solo este equipo) · Máx. 3 por persona (misma cédula y teléfono).';
     }
     $('founderDocWrap').style.display=isFounderActive?'block':'none';
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
@@ -453,8 +455,8 @@
     // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL
     const adminLink='https://carlosjaya.github.io/cj-suite/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
-      ?'Hola Carlos Jaya C., solicito una CORTESÍA de CJ XPlayer v.1.'
-      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) de CJ XPlayer v.1.';
+      ?'Hola Carlos Jaya C., solicito una CORTESÍA del reproductor CJ XPlayer v.1.'
+      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) del reproductor CJ XPlayer v.1.\n📝 Concepto en comprobante: Pago de reproductor multimedia (licencia exclusiva del reproductor; no incluye contenido multimedia).';
     const extra=selectedFile
       ?'📎 Comprobante adjunto: '+selectedFile.name
       :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');
