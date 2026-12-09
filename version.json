@@ -1,10 +1,10 @@
 {
     "version":  "v.1",
-    "android_version_code":  141,
-    "desktop_build_code":  142,
-    "tv_build_code":  140,
+    "android_version_code":  143,
+    "desktop_build_code":  143,
+    "tv_build_code":  143,
     "apk_url":  "https://cj-suite.pages.dev/apk",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "Vinculación automática de control remoto en TV y PC sin botón en la barra del receptor: al tocar el equipo desde tu celular aparece automáticamente el QR y PIN de 6 dígitos en pantalla.",
-    "updated_at":  "2026-12-09T21:29:27Z"
+    "changelog":  "Audio automático inmediato en celulares Android (FFmpeg integrado), botón Buscar actualización y detección automática en todas las plataformas (Android, Windows, macOS, iOS, LG y Samsung), y botón Recibir control + popup automático QR/PIN en TV y PC.",
+    "updated_at":  "2026-12-09T22:07:40Z"
 }
