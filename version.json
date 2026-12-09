@@ -1,8 +1,8 @@
 {
     "version":  "v.1",
-    "android_version_code":  124,
+    "android_version_code":  125,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "windows_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-    "updated_at":  "2026-12-09T08:21:01Z",
-    "changelog":  "Modo TV Fluido automatico en Multipantalla (cero camara lenta por aceleracion hardware), barra superior controlable con el control remoto fisico del TV y soporte bilingue Ingles/Espanol completo."
+    "updated_at":  "2026-12-09T08:29:02Z",
+    "changelog":  "Pantalla de licencia 100% automatizada (sin codigo manual), botones claros de Transferir e Ingresar codigo de 6 digitos, Modo TV Fluido en Multipantalla, barra superior TV remoto y soporte bilingue EN/ES."
 }
