@@ -22,6 +22,16 @@
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .tab{border:1.5px solid var(--line);background:#0c1727;color:var(--white);border-radius:13px;padding:11px 8px;font-weight:700;font-size:13.5px;cursor:pointer;text-align:center}
   .tab.active{background:linear-gradient(145deg,#3e3015,#1b283b);border-color:var(--gold);color:#ffebb8}
+  .bank-card{background:linear-gradient(150deg,#0c1e33,#081423);border:1.5px solid rgba(103,216,245,.45);border-radius:15px;padding:13px 14px;margin:12px 0 4px}
+  .bank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .bank-head strong{font-size:13.5px;color:var(--cyan)}
+  .bank-price{background:rgba(240,196,107,.18);border:1px solid rgba(240,196,107,.55);color:#ffe49e;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .bank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+  .bank-row:last-of-type{border-bottom:0}
+  .bank-row span{color:var(--muted)}
+  .bank-row b{color:#fff;font-weight:700;text-align:right}
+  .cp-mini{background:#152a43;border:1px solid #2f4d70;color:#e6f2ff;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:6px}
+  .cp-all{width:100%;margin-top:9px;padding:9px;border-radius:10px;border:1px solid #2e4c6d;background:#112338;color:#dbeafe;font-size:12.5px;font-weight:700;cursor:pointer}
   label{display:block;font-size:13px;font-weight:600;color:#cfe0f2;margin:12px 0 6px}
   input[type=text],input[type=tel],input[inputmode=numeric]{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #2e4866;background:#08121f;color:var(--white);font-size:15px;outline:none}
   input:focus{border-color:var(--gold)}
@@ -73,6 +83,19 @@
       <button type="button" class="tab" id="tabCort">🎁 Solicitar Cortesía</button>
     </div>
 
+    <div class="bank-card" id="bankBox">
+      <div class="bank-head">
+        <strong id="bankTitle">🏦 Cuenta para depósito / transferencia</strong>
+        <span class="bank-price" id="bankPrice">USD 6,99 · Pago único</span>
+      </div>
+      <div class="bank-row"><span id="bLblBank">Banco</span><b>Banco del Pacífico (Ecuador)</b></div>
+      <div class="bank-row"><span id="bLblHolder">Titular</span><b>Celi Ochoa Sandra Lizeth</b></div>
+      <div class="bank-row"><span id="bLblAcct">Cuenta de Ahorros</span><span><b>1070831707</b><button type="button" class="cp-mini" data-cp="1070831707">📋</button></span></div>
+      <div class="bank-row"><span id="bLblId">Cédula</span><span><b>0705616415</b><button type="button" class="cp-mini" data-cp="0705616415">📋</button></span></div>
+      <div class="bank-row"><span id="bLblSwift">SWIFT (Exterior)</span><span><b>PACIECEG100</b><button type="button" class="cp-mini" data-cp="PACIECEG100">📋</button></span></div>
+      <button type="button" class="cp-all" id="copyAllBank">📋 Copiar todos los datos bancarios</button>
+    </div>
+
     <form id="reqForm" novalidate>
       <label for="clientName" id="nameLbl">Tus nombres y apellidos *</label>
       <input id="clientName" type="text" autocomplete="name" maxlength="70" placeholder="Ej: Juan Carlos Pérez" required>
@@ -122,11 +145,15 @@
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
+  const BANK_ALL='Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nValor: USD 6.99 (pago único permanente)';
   const T={
     es:{
       subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
       manualCodeLbl:'Código corto de 6 dígitos del TV *',kindLbl:'¿Qué deseas solicitar? *',
       tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Solicitar Cortesía',
+      bankTitle:'🏦 Cuenta para depósito / transferencia',bankPrice:'USD 6,99 · Pago único',
+      bBank:'Banco',bHolder:'Titular',bAcct:'Cuenta de Ahorros',bId:'Cédula',bSwift:'SWIFT (Exterior)',
+      cpAll:'📋 Copiar todos los datos bancarios',copied:'✅ Copiado correctamente',
       nameLbl:'Tus nombres y apellidos *',namePh:'Ej: Juan Carlos Pérez',
       phoneLbl:'Tu número de WhatsApp *',phonePh:'Ej: +593 99 123 4567',
       phoneHint:'Usa el mismo número desde el cual enviarás tu mensaje o comprobante.',
@@ -147,6 +174,9 @@
       subBrand:'Activation & Courtesy Registration',langBtn:'ES',autoTitle:'Device detected automatically',
       manualCodeLbl:'6-digit TV short code *',kindLbl:'What would you like to request? *',
       tabAct:'💳 Activation ($6.99)',tabCort:'🎁 Request Courtesy',
+      bankTitle:'🏦 Bank Deposit / Wire Details',bankPrice:'USD $6.99 · One-time',
+      bBank:'Bank',bHolder:'Account Holder',bAcct:'Savings Account',bId:'National ID',bSwift:'SWIFT (International)',
+      cpAll:'📋 Copy all bank details',copied:'✅ Copied to clipboard',
       nameLbl:'Your full name *',namePh:'e.g. John Smith',
       phoneLbl:'Your WhatsApp number *',phonePh:'e.g. +1 555 123 4567',
       phoneHint:'Use the same number you will send your message or receipt from.',
@@ -165,6 +195,16 @@
     }
   };
 
+  function showMsg(text,type){
+    const b=$('msgBox');b.textContent=text;b.className='msg '+type;
+  }
+
+  async function copyText(val){
+    try{await navigator.clipboard.writeText(val);showMsg(T[lang].copied+': '+val.split('\n')[0],'ok');}catch(_){}
+  }
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp));
+  $('copyAllBank').onclick=()=>copyText(BANK_ALL);
+
   function applyLang(){
     const L=T[lang];
     document.documentElement.lang=lang;
@@ -175,6 +215,14 @@
     $('kindLbl').textContent=L.kindLbl;
     $('tabAct').textContent=L.tabAct;
     $('tabCort').textContent=L.tabCort;
+    $('bankTitle').textContent=L.bankTitle;
+    $('bankPrice').textContent=L.bankPrice;
+    $('bLblBank').textContent=L.bBank;
+    $('bLblHolder').textContent=L.bHolder;
+    $('bLblAcct').textContent=L.bAcct;
+    $('bLblId').textContent=L.bId;
+    $('bLblSwift').textContent=L.bSwift;
+    $('copyAllBank').textContent=L.cpAll;
     $('nameLbl').textContent=L.nameLbl;
     $('clientName').placeholder=L.namePh;
     $('phoneLbl').textContent=L.phoneLbl;
@@ -199,6 +247,7 @@
     kind=k;
     $('tabAct').classList.toggle('active',k==='activation');
     $('tabCort').classList.toggle('active',k==='courtesy');
+    $('bankBox').style.display=k==='activation'?'block':'none';
     $('receiptLabel').textContent=k==='courtesy'?T[lang].recCort:T[lang].recAct;
   }
   $('tabAct').onclick=()=>setKind('activation');
@@ -232,10 +281,6 @@
       img.style.display='none';
     }
   };
-
-  function showMsg(text,type){
-    const b=$('msgBox');b.textContent=text;b.className='msg '+type;
-  }
 
   $('directWaBtn').onclick=()=>{if(lastWaUrl)location.href=lastWaUrl;};
 
@@ -278,7 +323,7 @@
       }catch(_){}
     }
 
-    // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL (sin importar el idioma elegido por el cliente)
+    // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL
     const adminLink='https://carlosjaya.github.io/cj-suite/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
       ?'Hola Carlos Jaya C., solicito una CORTESÍA de CJ XPlayer v.1.'
