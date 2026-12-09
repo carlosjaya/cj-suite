@@ -16,15 +16,23 @@
   .card{background:linear-gradient(155deg,#132338,#0c1726);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
   .devbox{background:#091321;border:1px solid rgba(240,196,107,.45);border-radius:14px;padding:12px 14px;margin-bottom:14px}
   .devcode{font-size:24px;font-weight:900;color:var(--gold);letter-spacing:2px}
-  .devmeta{font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+  .devmeta{font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-all;white-space:pre-line}
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .tab{border:1.5px solid var(--line);background:#0c1727;color:var(--white);border-radius:13px;padding:11px 8px;font-weight:700;font-size:13.5px;cursor:pointer;text-align:center}
   .tab.active{background:linear-gradient(145deg,#3e3015,#1b283b);border-color:var(--gold);color:#ffebb8}
   label{display:block;font-size:13px;font-weight:600;color:#cfe0f2;margin:12px 0 6px}
-  input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #2e4866;background:#08121f;color:var(--white);font-size:15px;outline:none}
+  input[type=text],input[type=tel],input[inputmode=numeric]{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #2e4866;background:#08121f;color:var(--white);font-size:15px;outline:none}
   input:focus{border-color:var(--gold)}
   .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .attach-box{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:14px;border:1.5px dashed #3e6087;background:#091525;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+  .attach-box:hover,.attach-box.has-file{border-color:var(--gold);border-style:solid;background:#102236}
+  .attach-ico{width:40px;height:40px;border-radius:11px;background:rgba(240,196,107,.16);border:1px solid rgba(240,196,107,.5);display:grid;place-items:center;font-size:20px;flex:none}
+  .attach-txt{flex:1;min-width:0}
+  .attach-txt strong{display:block;font-size:13.5px;color:#fff7e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .attach-txt span{display:block;font-size:12px;color:var(--muted)}
+  .preview-img{width:100%;max-height:170px;object-fit:contain;border-radius:12px;margin-top:8px;border:1px solid var(--line);background:#060d18;display:none}
   .btn{width:100%;margin-top:16px;padding:15px;border-radius:14px;border:1px solid #fae0a2;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#17110a;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(240,196,107,.22)}
+  .btn-sec{width:100%;margin-top:9px;padding:12px;border-radius:12px;border:1px solid #2e4866;background:#122236;color:var(--white);font-size:14px;font-weight:700;cursor:pointer;display:none}
   .btn:disabled{opacity:.6;cursor:wait}
   .msg{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:11px;display:none}
   .msg.err{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
@@ -68,7 +76,21 @@
       <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
       <div class="hint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
-      <button type="submit" class="btn" id="submitBtn">📲 Registrar y continuar a WhatsApp</button>
+      <div id="receiptWrap">
+        <label for="receiptFile" id="receiptLabel">Comprobante de pago (Foto, captura o PDF) *</label>
+        <input id="receiptFile" type="file" accept="image/*,.pdf,application/pdf,.webp,.heic,.heif" style="display:none">
+        <div class="attach-box" id="attachBtn" role="button" tabindex="0">
+          <div class="attach-ico">📎</div>
+          <div class="attach-txt">
+            <strong id="attachTitle">Toca aquí para adjuntar comprobante</strong>
+            <span id="attachSub">Foto, captura de pantalla o archivo PDF</span>
+          </div>
+        </div>
+        <img id="previewImg" class="preview-img" alt="Vista previa del comprobante">
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">📲 Registrar y enviar por WhatsApp</button>
+      <button type="button" class="btn-sec" id="directWaBtn">💬 Abrir chat directo de WhatsApp (+593 98 579 7412)</button>
       <div class="msg" id="msgBox"></div>
     </form>
   </div>
@@ -90,6 +112,7 @@
   const platform=(qp.get('p')||'android_tv').trim().slice(0,40);
   const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
+  let selectedFile=null,lastWaUrl='';
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
@@ -106,14 +129,45 @@
     kind=k;
     $('tabAct').classList.toggle('active',k==='activation');
     $('tabCort').classList.toggle('active',k==='courtesy');
+    $('receiptLabel').textContent=k==='courtesy'
+      ?'Adjuntar foto o archivo (opcional para cortesía)'
+      :'Comprobante de pago (Foto, captura o PDF) *';
   }
   $('tabAct').onclick=()=>setKind('activation');
   $('tabCort').onclick=()=>setKind('courtesy');
   setKind(kind);
 
+  $('attachBtn').onclick=()=>$('receiptFile').click();
+  $('attachBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('receiptFile').click();}};
+  $('receiptFile').onchange=function(){
+    const f=this.files&&this.files[0];
+    selectedFile=f||null;
+    const box=$('attachBtn'),img=$('previewImg');
+    if(!f){
+      box.classList.remove('has-file');
+      $('attachTitle').textContent='Toca aquí para adjuntar comprobante';
+      $('attachSub').textContent='Foto, captura de pantalla o archivo PDF';
+      img.style.display='none';
+      return;
+    }
+    box.classList.add('has-file');
+    const kb=Math.max(1,Math.round(f.size/1024));
+    $('attachTitle').textContent='✅ '+f.name;
+    $('attachSub').textContent=(f.type||'Archivo')+' · '+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB')+' · Toca para cambiar';
+    if((f.type||'').startsWith('image/')){
+      const reader=new FileReader();
+      reader.onload=ev=>{img.src=ev.target.result;img.style.display='block';};
+      reader.readAsDataURL(f);
+    }else{
+      img.style.display='none';
+    }
+  };
+
   function showMsg(text,type){
     const b=$('msgBox');b.textContent=text;b.className='msg '+type;
   }
+
+  $('directWaBtn').onclick=()=>{if(lastWaUrl)location.href=lastWaUrl;};
 
   $('reqForm').onsubmit=async function(e){
     e.preventDefault();
@@ -125,6 +179,7 @@
     if(code.length!==6){showMsg('Ingresa el código de 6 dígitos que aparece en tu TV.','err');return;}
     if(name.length<3){showMsg('Por favor ingresa tus nombres y apellidos completos.','err');$('clientName').focus();return;}
     if(phoneDigits.length<8){showMsg('Por favor ingresa un número de WhatsApp válido (incluye código de país, ej. +593...).','err');$('clientPhone').focus();return;}
+    if(kind==='activation'&&!selectedFile){showMsg('Adjunta primero la foto o PDF de tu comprobante de pago (botón 📎).','err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
 
     const btn=$('submitBtn');
     btn.disabled=true;
@@ -156,9 +211,9 @@
     const header=kind==='courtesy'
       ?'Hola Carlos Jaya C., solicito una CORTESÍA de CJ XPlayer v.1.'
       :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) de CJ XPlayer v.1.';
-    const extra=kind==='courtesy'
-      ?'Quedo atento a tu aprobación de cortesía.'
-      :'Adjunto mi comprobante de pago.';
+    const extra=selectedFile
+      ?'📎 Comprobante adjunto: '+selectedFile.name
+      :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');
 
     const waText=header+'\n'+
       '👤 Nombre: '+name+'\n'+
@@ -168,10 +223,23 @@
       extra+'\n\n'+
       '⚡ Validar y activar en CJ XAdmin:\n'+adminLink;
 
-    const waUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waText);
+    lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waText);
+    $('directWaBtn').style.display='block';
+    try{await navigator.clipboard.writeText(waText);}catch(_){}
+
+    if(selectedFile&&navigator.canShare&&navigator.canShare({files:[selectedFile]})){
+      try{
+        showMsg('✅ Datos enviados al panel. Elige WhatsApp → Carlos Jaya C. (+593 98 579 7412) para enviar tu comprobante + datos juntos.','ok');
+        await navigator.share({files:[selectedFile],title:'Solicitud CJ XPlayer v.1 · '+code,text:waText});
+        btn.disabled=false;
+        btn.textContent='📲 Reenviar comprobante por WhatsApp';
+        return;
+      }catch(_){}
+    }
+
     btn.textContent='✅ Listo · Abriendo WhatsApp…';
-    showMsg('✅ Datos enviados al panel correctamente. Abriendo WhatsApp…','ok');
-    location.href=waUrl;
+    showMsg(selectedFile?'✅ Datos enviados al panel. En el chat de WhatsApp toca 📎 para adjuntar tu comprobante ('+selectedFile.name+').':'✅ Datos enviados al panel correctamente. Abriendo WhatsApp…','ok');
+    location.href=lastWaUrl;
     setTimeout(()=>{btn.disabled=false;btn.textContent='📲 Abrir WhatsApp nuevamente';},2500);
   };
 })();
