@@ -1,10 +1,10 @@
 {
     "version":  "v.1",
-    "android_version_code":  138,
+    "android_version_code":  139,
     "desktop_build_code":  138,
     "tv_build_code":  138,
     "apk_url":  "https://cj-suite.pages.dev/apk",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "Nuevo portal oficial ultrarrápido sin bloqueos (https://cj-suite.pages.dev), respuesta instantánea del botón Actualizar app, cancelación inmediata de descargas, Campaña 100 Fundadores por QR y sección Configuración \u003e Información y enlaces de descarga.",
-    "updated_at":  "2026-12-09T20:05:17Z"
+    "changelog":  "Botón \u0027🏆 Reclamar Cortesía Permanente GRATIS (Quedan X/100)\u0027 directo en Licencia, aviso automático al agotarse (y retiro automático tras 5 días), y botón/auto-popup de PIN de \u0027Recibir control\u0027 en TV.",
+    "updated_at":  "2026-12-09T20:32:22Z"
 }
