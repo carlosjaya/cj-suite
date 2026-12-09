@@ -1,8 +1,8 @@
 {
     "version":  "v.1",
-    "android_version_code":  121,
+    "android_version_code":  122,
     "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
     "windows_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-    "updated_at":  "2026-12-09T07:32:16Z",
-    "changelog":  "Caratula destacada completa en HD sin recortes ni pixelado, foco dorado de alto contraste y control remoto fisico TV 100% activo, boton Solicitar Cortesia + Activacion, Multipantalla TV TextureView (1 usuario), Configuracion visible en TV, teclado automatico y cursor sin retraso."
+    "updated_at":  "2026-12-09T07:48:34Z",
+    "changelog":  "Formulario inteligente de activacion y cortesia con enlace directo al panel, pantalla de licencia mas limpia, foco dorado TV, caratula HD completa y Multipantalla TV optimizada."
 }

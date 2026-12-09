@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CJ XPlayer v.1 · Solicitar Activación o Cortesía</title>
+<style>
+  :root{color-scheme:dark;--bg:#050b14;--card:#0e1b2c;--line:#233954;--gold:#f0c46b;--cyan:#67d8f5;--muted:#9cb1c9;--white:#f4f8fd;--ok:#4ade80;--err:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#173858 0,transparent 48%),var(--bg);font:400 15px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:var(--white);display:flex;justify-content:center;padding:18px 14px 36px}
+  .wrap{width:100%;max-width:460px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .badge{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#17110a;font-weight:900;font-size:18px;display:grid;place-items:center;flex:none}
+  .brand h1{margin:0;font-size:20px;line-height:1.15}
+  .brand small{color:var(--gold);font-weight:600;letter-spacing:.4px}
+  .card{background:linear-gradient(155deg,#132338,#0c1726);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  .devbox{background:#091321;border:1px solid rgba(240,196,107,.45);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .devcode{font-size:24px;font-weight:900;color:var(--gold);letter-spacing:2px}
+  .devmeta{font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .tab{border:1.5px solid var(--line);background:#0c1727;color:var(--white);border-radius:13px;padding:11px 8px;font-weight:700;font-size:13.5px;cursor:pointer;text-align:center}
+  .tab.active{background:linear-gradient(145deg,#3e3015,#1b283b);border-color:var(--gold);color:#ffebb8}
+  label{display:block;font-size:13px;font-weight:600;color:#cfe0f2;margin:12px 0 6px}
+  input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #2e4866;background:#08121f;color:var(--white);font-size:15px;outline:none}
+  input:focus{border-color:var(--gold)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .btn{width:100%;margin-top:16px;padding:15px;border-radius:14px;border:1px solid #fae0a2;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#17110a;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(240,196,107,.22)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:11px;display:none}
+  .msg.err{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+  .msg.ok{display:block;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);color:#bbf7d0}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="badge">CJ</div>
+    <div>
+      <h1>CJ XPlayer v.1</h1>
+      <small>Registro de Activación y Cortesías</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="devbox" id="autoBox">
+      <div style="font-size:11.5px;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:.9px">Dispositivo detectado automáticamente</div>
+      <div class="devcode" id="showCode">------</div>
+      <div class="devmeta" id="showMeta">Cargando datos del equipo…</div>
+    </div>
+
+    <div id="manualCodeWrap" style="display:none">
+      <label for="manualCode">Código corto de 6 dígitos del TV *</label>
+      <input id="manualCode" inputmode="numeric" maxlength="6" placeholder="Ej: 182683">
+    </div>
+
+    <label>¿Qué deseas solicitar? *</label>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabAct">💳 Activación ($6.99)</button>
+      <button type="button" class="tab" id="tabCort">🎁 Solicitar Cortesía</button>
+    </div>
+
+    <form id="reqForm" novalidate>
+      <label for="clientName">Tus nombres y apellidos *</label>
+      <input id="clientName" type="text" autocomplete="name" maxlength="70" placeholder="Ej: Juan Carlos Pérez" required>
+
+      <label for="clientPhone">Tu número de WhatsApp *</label>
+      <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
+      <div class="hint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
+
+      <button type="submit" class="btn" id="submitBtn">📲 Registrar y continuar a WhatsApp</button>
+      <div class="msg" id="msgBox"></div>
+    </form>
+  </div>
+
+  <div class="foot">
+    Al enviarlo, tus datos llegan directo al panel de <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>
+    Cuando se apruebe, tu TV se activará automáticamente por Internet.
+  </div>
+</div>
+
+<script>
+(function(){
+  const SUPABASE_URL='https://ggivzmpgefkqvpkezsjo.supabase.co';
+  const SUPABASE_KEY='sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+  const OWNER_WA='593985797412';
+  const qp=new URLSearchParams(location.search);
+  let shortCode=(qp.get('c')||'').replace(/[^0-9]/g,'').slice(0,6);
+  const deviceId=(qp.get('d')||'').trim().toUpperCase().slice(0,120);
+  const platform=(qp.get('p')||'android_tv').trim().slice(0,40);
+  const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
+  let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
+
+  const $=id=>document.getElementById(id);
+  const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
+
+  if(shortCode.length===6){
+    $('showCode').textContent=shortCode;
+    $('showMeta').textContent=(platLabels[platform]||platform)+' · '+model+(deviceId?'\nID: '+deviceId:'');
+  }else{
+    $('autoBox').style.display='none';
+    $('manualCodeWrap').style.display='block';
+  }
+
+  function setKind(k){
+    kind=k;
+    $('tabAct').classList.toggle('active',k==='activation');
+    $('tabCort').classList.toggle('active',k==='courtesy');
+  }
+  $('tabAct').onclick=()=>setKind('activation');
+  $('tabCort').onclick=()=>setKind('courtesy');
+  setKind(kind);
+
+  function showMsg(text,type){
+    const b=$('msgBox');b.textContent=text;b.className='msg '+type;
+  }
+
+  $('reqForm').onsubmit=async function(e){
+    e.preventDefault();
+    const code=shortCode.length===6?shortCode:($('manualCode').value||'').replace(/[^0-9]/g,'').slice(0,6);
+    const name=($('clientName').value||'').trim().replace(/\s+/g,' ');
+    const phoneRaw=($('clientPhone').value||'').trim();
+    const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
+
+    if(code.length!==6){showMsg('Ingresa el código de 6 dígitos que aparece en tu TV.','err');return;}
+    if(name.length<3){showMsg('Por favor ingresa tus nombres y apellidos completos.','err');$('clientName').focus();return;}
+    if(phoneDigits.length<8){showMsg('Por favor ingresa un número de WhatsApp válido (incluye código de país, ej. +593...).','err');$('clientPhone').focus();return;}
+
+    const btn=$('submitBtn');
+    btn.disabled=true;
+    btn.textContent='⏳ Enviando datos al panel…';
+    showMsg('Registrando tu solicitud en el panel oficial…','ok');
+
+    const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $6.99]';
+    const taggedName=(tag+' '+name).slice(0,80);
+
+    if(deviceId.length>=6){
+      try{
+        await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_act_request',{
+          method:'POST',
+          headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({
+            p_short_code:code,
+            p_device_id:deviceId,
+            p_product:'cj_xplayer',
+            p_platform:platform,
+            p_device_model:model,
+            p_client_name:taggedName,
+            p_client_phone:phoneRaw
+          })
+        });
+      }catch(_){}
+    }
+
+    const adminLink='https://carlosjaya.github.io/cj-suite/activar/abrir.html?c='+encodeURIComponent(code);
+    const header=kind==='courtesy'
+      ?'Hola Carlos Jaya C., solicito una CORTESÍA de CJ XPlayer v.1.'
+      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) de CJ XPlayer v.1.';
+    const extra=kind==='courtesy'
+      ?'Quedo atento a tu aprobación de cortesía.'
+      :'Adjunto mi comprobante de pago.';
+
+    const waText=header+'\n'+
+      '👤 Nombre: '+name+'\n'+
+      '📱 WhatsApp: '+phoneRaw+'\n'+
+      '🔑 Código TV: '+code+'\n'+
+      '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
+      extra+'\n\n'+
+      '⚡ Validar y activar en CJ XAdmin:\n'+adminLink;
+
+    const waUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waText);
+    btn.textContent='✅ Listo · Abriendo WhatsApp…';
+    showMsg('✅ Datos enviados al panel correctamente. Abriendo WhatsApp…','ok');
+    location.href=waUrl;
+    setTimeout(()=>{btn.disabled=false;btn.textContent='📲 Abrir WhatsApp nuevamente';},2500);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrir en CJ XAdmin v.1</title>
+<style>
+  body{margin:0;min-height:100vh;background:#050b14;color:#f4f8fd;font:400 15px/1.5 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+  .box{width:100%;max-width:420px;background:linear-gradient(155deg,#132338,#0c1726);border:1.5px solid #2c4768;border-radius:20px;padding:22px;text-align:center}
+  h1{margin:0 0 6px;font-size:20px;color:#f0c46b}
+  .code{font-size:32px;font-weight:900;letter-spacing:3px;color:#fff;margin:10px 0}
+  p{color:#9cb1c9;font-size:13.5px;margin:0 0 16px}
+  a.btn,button.btn{display:block;width:100%;padding:14px;border-radius:14px;text-decoration:none;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer;box-sizing:border-box}
+  .gold{background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#17110a;border:1px solid #fae0a2}
+  .sec{background:#16263a;color:#f4f8fd;border:1px solid #2e4866}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>⚡ CJ XAdmin v.1</h1>
+  <div class="code" id="codeShow">------</div>
+  <p id="statusTxt">Abriendo solicitud verificada directamente en tu Panel Administrador…</p>
+  <a class="btn gold" id="openApp" href="#">⚡ Abrir directo en CJ XAdmin</a>
+  <button class="btn sec" id="copyBtn" type="button">📋 Copiar código</button>
+</div>
+<script>
+(function(){
+  const qp=new URLSearchParams(location.search);
+  const code=(qp.get('c')||qp.get('code')||'').replace(/[^0-9]/g,'').slice(0,6);
+  const isAndroid=/android/i.test(navigator.userAgent||'');
+  const schemeUrl='cjxadmin://activar?code='+encodeURIComponent(code);
+  const androidIntent='intent://activar?code='+encodeURIComponent(code)+'#Intent;scheme=cjxadmin;package=com.cjxtream.admin;end';
+  document.getElementById('codeShow').textContent=code||'------';
+  const target=isAndroid?androidIntent:schemeUrl;
+  document.getElementById('openApp').href=target;
+  document.getElementById('copyBtn').onclick=async()=>{
+    try{await navigator.clipboard.writeText(code);document.getElementById('statusTxt').textContent='✅ Código '+code+' copiado. Pégalo en Dispositivos BD.';}catch{}
+  };
+  if(code.length===6){
+    setTimeout(()=>{window.location.href=target;},180);
+  }else{
+    document.getElementById('statusTxt').textContent='Código no encontrado en el enlace.';
+  }
+})();
+</script>
+</body>
+</html>
