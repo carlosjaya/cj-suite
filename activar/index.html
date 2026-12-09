@@ -79,7 +79,7 @@
 
     <div id="founderBanner" style="display:none;background:linear-gradient(135deg,#2a210c,#15253e);border:2px solid #f2c66e;border-radius:14px;padding:12px 14px;margin-bottom:14px;text-align:center;">
       <div id="founderTitle" style="font-size:15px;font-weight:900;color:#ffe29b;">🏆 PROMOCIÓN LANZAMIENTO MUNDIAL</div>
-      <div id="founderCount" style="font-size:20px;font-weight:900;color:#7ddcf5;margin:4px 0;">Quedan -- de 50 licencias permanentes GRATIS</div>
+      <div id="founderCount" style="font-size:20px;font-weight:900;color:#7ddcf5;margin:4px 0;">Quedan -- de 100 licencias permanentes GRATIS</div>
       <div id="founderDesc" style="font-size:12.5px;color:#dce8f7;line-height:1.4;">Completa tu nombre y WhatsApp (sin pago ni comprobante) para activar este equipo de por vida al instante.</div>
     </div>
 
@@ -274,7 +274,7 @@
     $('manualCodeWrap').style.display='block';
   }
 
-  let founderInfo={active:false,eligible:false,remaining:0,max_slots:50};
+  let founderInfo={active:false,eligible:false,remaining:0,max_slots:100};
   async function loadFounderStatus(){
     try{
       const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_status',{
@@ -400,10 +400,10 @@
           founderInfo.active=founderInfo.remaining>0;
           renderFounderUi();
           const okMsg=lang==='en'
-            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||50)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
-            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||50)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
+            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||100)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
+            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||100)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
           showMsg(okMsg,'ok');
-          const waFounder='🏆 FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||50)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
+          const waFounder='🏆 FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||100)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
             '👤 Nombre: '+name+'\n'+
             '🪪 Cédula: '+docRaw+'\n'+
             '📱 WhatsApp: '+phoneRaw+'\n'+
