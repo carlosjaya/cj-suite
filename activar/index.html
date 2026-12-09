@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CJ XPlayer v.1 · Solicitar Activación o Cortesía</title>
+<title>CJ XPlayer v.1 · Activación / Activation</title>
 <style>
   :root{color-scheme:dark;--bg:#050b14;--card:#0e1b2c;--line:#233954;--gold:#f0c46b;--cyan:#67d8f5;--muted:#9cb1c9;--white:#f4f8fd;--ok:#4ade80;--err:#f87171}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#173858 0,transparent 48%),var(--bg);font:400 15px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:var(--white);display:flex;justify-content:center;padding:18px 14px 36px}
   .wrap{width:100%;max-width:460px}
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px}
   .badge{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#17110a;font-weight:900;font-size:18px;display:grid;place-items:center;flex:none}
   .brand h1{margin:0;font-size:20px;line-height:1.15}
   .brand small{color:var(--gold);font-weight:600;letter-spacing:.4px}
+  .lang-btn{background:#122338;border:1px solid #2e4866;color:#f4f8fd;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
   .card{background:linear-gradient(155deg,#132338,#0c1726);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
   .devbox{background:#091321;border:1px solid rgba(240,196,107,.45);border-radius:14px;padding:12px 14px;margin-bottom:14px}
   .devcode{font-size:24px;font-weight:900;color:var(--gold);letter-spacing:2px}
@@ -42,39 +44,42 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">
-    <div class="badge">CJ</div>
-    <div>
-      <h1>CJ XPlayer v.1</h1>
-      <small>Registro de Activación y Cortesías</small>
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">CJ</div>
+      <div>
+        <h1>CJ XPlayer v.1</h1>
+        <small id="subBrand">Registro de Activación y Cortesías</small>
+      </div>
     </div>
+    <button type="button" class="lang-btn" id="langToggle">EN</button>
   </div>
 
   <div class="card">
     <div class="devbox" id="autoBox">
-      <div style="font-size:11.5px;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:.9px">Dispositivo detectado automáticamente</div>
+      <div id="autoTitle" style="font-size:11.5px;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:.9px">Dispositivo detectado automáticamente</div>
       <div class="devcode" id="showCode">------</div>
       <div class="devmeta" id="showMeta">Cargando datos del equipo…</div>
     </div>
 
     <div id="manualCodeWrap" style="display:none">
-      <label for="manualCode">Código corto de 6 dígitos del TV *</label>
+      <label for="manualCode" id="manualCodeLbl">Código corto de 6 dígitos del TV *</label>
       <input id="manualCode" inputmode="numeric" maxlength="6" placeholder="Ej: 182683">
     </div>
 
-    <label>¿Qué deseas solicitar? *</label>
+    <label id="kindLbl">¿Qué deseas solicitar? *</label>
     <div class="tabs">
       <button type="button" class="tab active" id="tabAct">💳 Activación ($6.99)</button>
       <button type="button" class="tab" id="tabCort">🎁 Solicitar Cortesía</button>
     </div>
 
     <form id="reqForm" novalidate>
-      <label for="clientName">Tus nombres y apellidos *</label>
+      <label for="clientName" id="nameLbl">Tus nombres y apellidos *</label>
       <input id="clientName" type="text" autocomplete="name" maxlength="70" placeholder="Ej: Juan Carlos Pérez" required>
 
-      <label for="clientPhone">Tu número de WhatsApp *</label>
+      <label for="clientPhone" id="phoneLbl">Tu número de WhatsApp *</label>
       <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
-      <div class="hint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
+      <div class="hint" id="phoneHint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
       <div id="receiptWrap">
         <label for="receiptFile" id="receiptLabel">Comprobante de pago (Foto, captura o PDF) *</label>
@@ -86,7 +91,7 @@
             <span id="attachSub">Foto, captura de pantalla o archivo PDF</span>
           </div>
         </div>
-        <img id="previewImg" class="preview-img" alt="Vista previa del comprobante">
+        <img id="previewImg" class="preview-img" alt="Preview">
       </div>
 
       <button type="submit" class="btn" id="submitBtn">📲 Registrar y enviar por WhatsApp</button>
@@ -95,7 +100,7 @@
     </form>
   </div>
 
-  <div class="foot">
+  <div class="foot" id="footTxt">
     Al enviarlo, tus datos llegan directo al panel de <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>
     Cuando se apruebe, tu TV se activará automáticamente por Internet.
   </div>
@@ -112,10 +117,75 @@
   const platform=(qp.get('p')||'android_tv').trim().slice(0,40);
   const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
+  let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
   let selectedFile=null,lastWaUrl='';
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
+  const T={
+    es:{
+      subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
+      manualCodeLbl:'Código corto de 6 dígitos del TV *',kindLbl:'¿Qué deseas solicitar? *',
+      tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Solicitar Cortesía',
+      nameLbl:'Tus nombres y apellidos *',namePh:'Ej: Juan Carlos Pérez',
+      phoneLbl:'Tu número de WhatsApp *',phonePh:'Ej: +593 99 123 4567',
+      phoneHint:'Usa el mismo número desde el cual enviarás tu mensaje o comprobante.',
+      recAct:'Comprobante de pago (Foto, captura o PDF) *',recCort:'Adjuntar foto o archivo (opcional para cortesía)',
+      attTitle:'Toca aquí para adjuntar comprobante',attSub:'Foto, captura de pantalla o archivo PDF',
+      submit:'📲 Registrar y enviar por WhatsApp',directWa:'💬 Abrir chat directo de WhatsApp (+593 98 579 7412)',
+      foot:'Al enviarlo, tus datos llegan directo al panel de <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>Cuando se apruebe, tu TV se activará automáticamente por Internet.',
+      errCode:'Ingresa el código de 6 dígitos que aparece en tu TV.',
+      errName:'Por favor ingresa tus nombres y apellidos completos.',
+      errPhone:'Por favor ingresa un número de WhatsApp válido (incluye código de país, ej. +593...).',
+      errRec:'Adjunta primero la foto o PDF de tu comprobante de pago (botón 📎).',
+      sending:'⏳ Enviando datos al panel…',regOk:'Registrando tu solicitud en el panel oficial…',
+      shareOk:'✅ Datos enviados al panel. Elige WhatsApp → Carlos Jaya C. (+593 98 579 7412) para enviar tu comprobante + datos juntos.',
+      waOpen:'✅ Datos enviados al panel correctamente. Abriendo WhatsApp…',
+      waAttachNote:'✅ Datos enviados al panel. En el chat de WhatsApp toca 📎 para adjuntar tu comprobante.'
+    },
+    en:{
+      subBrand:'Activation & Courtesy Registration',langBtn:'ES',autoTitle:'Device detected automatically',
+      manualCodeLbl:'6-digit TV short code *',kindLbl:'What would you like to request? *',
+      tabAct:'💳 Activation ($6.99)',tabCort:'🎁 Request Courtesy',
+      nameLbl:'Your full name *',namePh:'e.g. John Smith',
+      phoneLbl:'Your WhatsApp number *',phonePh:'e.g. +1 555 123 4567',
+      phoneHint:'Use the same number you will send your message or receipt from.',
+      recAct:'Payment receipt (Photo, screenshot, or PDF) *',recCort:'Attach photo or file (optional for courtesy)',
+      attTitle:'Tap here to attach payment receipt',attSub:'Photo, screenshot, or PDF file',
+      submit:'📲 Register & send via WhatsApp',directWa:'💬 Open direct WhatsApp chat (+593 98 579 7412)',
+      foot:'Your request goes directly to <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>Once approved, your TV activates automatically over the Internet.',
+      errCode:'Please enter the 6-digit code shown on your TV.',
+      errName:'Please enter your full name.',
+      errPhone:'Please enter a valid WhatsApp number with country code (e.g. +1... or +593...).',
+      errRec:'Please attach your payment receipt photo or PDF first (📎 button).',
+      sending:'⏳ Sending request to panel…',regOk:'Registering your request in the official panel…',
+      shareOk:'✅ Registered in panel. Select WhatsApp → Carlos Jaya C. (+593 98 579 7412) to send your receipt + details together.',
+      waOpen:'✅ Request registered successfully. Opening WhatsApp…',
+      waAttachNote:'✅ Registered in panel. In WhatsApp chat, tap 📎 to attach your receipt.'
+    }
+  };
+
+  function applyLang(){
+    const L=T[lang];
+    document.documentElement.lang=lang;
+    $('subBrand').textContent=L.subBrand;
+    $('langToggle').textContent=L.langBtn;
+    $('autoTitle').textContent=L.autoTitle;
+    $('manualCodeLbl').textContent=L.manualCodeLbl;
+    $('kindLbl').textContent=L.kindLbl;
+    $('tabAct').textContent=L.tabAct;
+    $('tabCort').textContent=L.tabCort;
+    $('nameLbl').textContent=L.nameLbl;
+    $('clientName').placeholder=L.namePh;
+    $('phoneLbl').textContent=L.phoneLbl;
+    $('clientPhone').placeholder=L.phonePh;
+    $('phoneHint').textContent=L.phoneHint;
+    $('receiptLabel').textContent=kind==='courtesy'?L.recCort:L.recAct;
+    if(!selectedFile){$('attachTitle').textContent=L.attTitle;$('attachSub').textContent=L.attSub;}
+    $('submitBtn').textContent=L.submit;
+    $('directWaBtn').textContent=L.directWa;
+    $('footTxt').innerHTML=L.foot;
+  }
 
   if(shortCode.length===6){
     $('showCode').textContent=shortCode;
@@ -129,13 +199,13 @@
     kind=k;
     $('tabAct').classList.toggle('active',k==='activation');
     $('tabCort').classList.toggle('active',k==='courtesy');
-    $('receiptLabel').textContent=k==='courtesy'
-      ?'Adjuntar foto o archivo (opcional para cortesía)'
-      :'Comprobante de pago (Foto, captura o PDF) *';
+    $('receiptLabel').textContent=k==='courtesy'?T[lang].recCort:T[lang].recAct;
   }
   $('tabAct').onclick=()=>setKind('activation');
   $('tabCort').onclick=()=>setKind('courtesy');
+  $('langToggle').onclick=()=>{lang=lang==='es'?'en':'es';applyLang();};
   setKind(kind);
+  applyLang();
 
   $('attachBtn').onclick=()=>$('receiptFile').click();
   $('attachBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('receiptFile').click();}};
@@ -145,15 +215,15 @@
     const box=$('attachBtn'),img=$('previewImg');
     if(!f){
       box.classList.remove('has-file');
-      $('attachTitle').textContent='Toca aquí para adjuntar comprobante';
-      $('attachSub').textContent='Foto, captura de pantalla o archivo PDF';
+      $('attachTitle').textContent=T[lang].attTitle;
+      $('attachSub').textContent=T[lang].attSub;
       img.style.display='none';
       return;
     }
     box.classList.add('has-file');
     const kb=Math.max(1,Math.round(f.size/1024));
     $('attachTitle').textContent='✅ '+f.name;
-    $('attachSub').textContent=(f.type||'Archivo')+' · '+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB')+' · Toca para cambiar';
+    $('attachSub').textContent=(f.type||'File')+' · '+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB');
     if((f.type||'').startsWith('image/')){
       const reader=new FileReader();
       reader.onload=ev=>{img.src=ev.target.result;img.style.display='block';};
@@ -171,20 +241,21 @@
 
   $('reqForm').onsubmit=async function(e){
     e.preventDefault();
+    const L=T[lang];
     const code=shortCode.length===6?shortCode:($('manualCode').value||'').replace(/[^0-9]/g,'').slice(0,6);
     const name=($('clientName').value||'').trim().replace(/\s+/g,' ');
     const phoneRaw=($('clientPhone').value||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
-    if(code.length!==6){showMsg('Ingresa el código de 6 dígitos que aparece en tu TV.','err');return;}
-    if(name.length<3){showMsg('Por favor ingresa tus nombres y apellidos completos.','err');$('clientName').focus();return;}
-    if(phoneDigits.length<8){showMsg('Por favor ingresa un número de WhatsApp válido (incluye código de país, ej. +593...).','err');$('clientPhone').focus();return;}
-    if(kind==='activation'&&!selectedFile){showMsg('Adjunta primero la foto o PDF de tu comprobante de pago (botón 📎).','err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(code.length!==6){showMsg(L.errCode,'err');return;}
+    if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
+    if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
+    if(kind==='activation'&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
 
     const btn=$('submitBtn');
     btn.disabled=true;
-    btn.textContent='⏳ Enviando datos al panel…';
-    showMsg('Registrando tu solicitud en el panel oficial…','ok');
+    btn.textContent=L.sending;
+    showMsg(L.regOk,'ok');
 
     const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $6.99]';
     const taggedName=(tag+' '+name).slice(0,80);
@@ -207,6 +278,7 @@
       }catch(_){}
     }
 
+    // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL (sin importar el idioma elegido por el cliente)
     const adminLink='https://carlosjaya.github.io/cj-suite/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
       ?'Hola Carlos Jaya C., solicito una CORTESÍA de CJ XPlayer v.1.'
@@ -214,12 +286,13 @@
     const extra=selectedFile
       ?'📎 Comprobante adjunto: '+selectedFile.name
       :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');
+    const langNote=lang==='en'?'\n🌐 Idioma del cliente: Inglés (EN)':'';
 
     const waText=header+'\n'+
       '👤 Nombre: '+name+'\n'+
       '📱 WhatsApp: '+phoneRaw+'\n'+
       '🔑 Código TV: '+code+'\n'+
-      '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
+      '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')'+langNote+'\n'+
       extra+'\n\n'+
       '⚡ Validar y activar en CJ XAdmin:\n'+adminLink;
 
@@ -229,18 +302,18 @@
 
     if(selectedFile&&navigator.canShare&&navigator.canShare({files:[selectedFile]})){
       try{
-        showMsg('✅ Datos enviados al panel. Elige WhatsApp → Carlos Jaya C. (+593 98 579 7412) para enviar tu comprobante + datos juntos.','ok');
+        showMsg(L.shareOk,'ok');
         await navigator.share({files:[selectedFile],title:'Solicitud CJ XPlayer v.1 · '+code,text:waText});
         btn.disabled=false;
-        btn.textContent='📲 Reenviar comprobante por WhatsApp';
+        btn.textContent=L.submit;
         return;
       }catch(_){}
     }
 
-    btn.textContent='✅ Listo · Abriendo WhatsApp…';
-    showMsg(selectedFile?'✅ Datos enviados al panel. En el chat de WhatsApp toca 📎 para adjuntar tu comprobante ('+selectedFile.name+').':'✅ Datos enviados al panel correctamente. Abriendo WhatsApp…','ok');
+    btn.textContent=L.submit;
+    showMsg(selectedFile?L.waAttachNote:L.waOpen,'ok');
     location.href=lastWaUrl;
-    setTimeout(()=>{btn.disabled=false;btn.textContent='📲 Abrir WhatsApp nuevamente';},2500);
+    setTimeout(()=>{btn.disabled=false;},2500);
   };
 })();
 </script>
