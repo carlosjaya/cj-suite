@@ -1,0 +1,13 @@
+{
+    "version_label":  "v.1",
+    "android_version_code":  117,
+    "desktop_build_code":  117,
+    "tv_build_code":  117,
+    "updated_at":  "2026-12-09T06:39:17Z",
+    "changelog":  "• 15 días de prueba gratis con ID único persistente\n• Activación rápida por QR + WhatsApp automática por Internet\n• Transferencia guiada a otro equipo con código de 6 dígitos\n• Avisos de actualización oficial dentro del reproductor\n• Voz SEN mejorada (abre carpetas) y CJ Radio siempre gratis",
+    "apk_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_v1.apk",
+    "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
+    "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
+    "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
+    "descargas_url":  "https://carlosjaya.github.io/cj-suite/descargas/"
+}
