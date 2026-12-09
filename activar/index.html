@@ -111,6 +111,12 @@
       <input id="clientPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej: +593 99 123 4567" value="+593 " required>
       <div class="hint" id="phoneHint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
+      <div id="founderDocWrap" style="display:none">
+        <label for="clientDoc" id="docLbl">Tu número de cédula o documento *</label>
+        <input id="clientDoc" type="text" maxlength="25" placeholder="Ej: 0701234567">
+        <div class="hint" id="docHint">🔒 Licencia exclusiva de este equipo (no transferible) · Máximo 3 licencias de Fundador por persona (misma cédula y teléfono).</div>
+      </div>
+
       <div id="receiptWrap">
         <label for="receiptFile" id="receiptLabel">Comprobante de pago (Foto, captura o PDF) *</label>
         <input id="receiptFile" type="file" accept="image/*,.pdf,application/pdf,.webp,.heic,.heif" style="display:none">
@@ -290,9 +296,12 @@
         ?('Only '+founderInfo.remaining+' of '+founderInfo.max_slots+' FREE lifetime licenses left!')
         :('¡Quedan '+founderInfo.remaining+' de '+founderInfo.max_slots+' licencias permanentes GRATIS!');
       $('founderDesc').textContent=lang==='en'
-        ?'Enter your name and WhatsApp (no payment required) to activate this device permanently right now.'
-        :'Ingresa tu nombre y WhatsApp (sin pago ni comprobante) para activar este equipo de por vida al instante. Licencia protegida (no revocable).';
+        ?'Automatic instant activation (no payment required). Non-transferable (tied to this device) · Max 3 licenses per person (same ID & phone).'
+        :'Activación automática al instante (sin pago ni comprobante). No transferible (solo este equipo) · Máximo 3 licencias por persona (misma cédula y teléfono).';
     }
+    $('founderDocWrap').style.display=isFounderActive?'block':'none';
+    if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
+    if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Non-transferable (this device only) · Max 3 Founder licenses per person (same ID & phone).':'🔒 No transferible (solo este equipo) · Máximo 3 licencias de Fundador por persona (misma cédula y teléfono).';
     $('bankBox').style.display=(kind==='activation'&&!isFounderActive)?'block':'none';
     $('receiptWrap').style.display=isFounderActive?'none':'block';
     $('submitBtn').textContent=isFounderActive
@@ -354,9 +363,12 @@
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
     const isFounderFlow=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    const docRaw=($('clientDoc')?.value||'').trim();
+    const docClean=docRaw.replace(/[^A-Za-z0-9]/g,'');
     if(code.length!==6){showMsg(L.errCode,'err');return;}
     if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
     if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
+    if(isFounderFlow&&docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula o documento de identidad (mínimo 5 dígitos).','err');$('clientDoc').focus();return;}
     if(kind==='activation'&&!isFounderFlow&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
 
     const btn=$('submitBtn');
@@ -370,13 +382,14 @@
           method:'POST',
           headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
           body:JSON.stringify({
-            p_short_code:code,
             p_device_id:deviceId,
+            p_short_code:code,
             p_product:'cj_xplayer',
             p_platform:platform,
-            p_device_model:model,
+            p_model:model,
             p_client_name:name,
-            p_client_phone:phoneRaw
+            p_client_phone:phoneRaw,
+            p_client_doc:docRaw
           })
         });
         const fj=fr.ok?await fr.json():null;
@@ -385,24 +398,33 @@
           founderInfo.active=founderInfo.remaining>0;
           renderFounderUi();
           const okMsg=lang==='en'
-            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||50)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically over the Internet!')
-            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||50)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE por Internet.');
+            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||50)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
+            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||50)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
           showMsg(okMsg,'ok');
           const waFounder='🏆 FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||50)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
             '👤 Nombre: '+name+'\n'+
+            '🪪 Cédula: '+docRaw+'\n'+
             '📱 WhatsApp: '+phoneRaw+'\n'+
             '🔑 Código equipo: '+code+'\n'+
             '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
-            '✅ Licencia permanente protegida (quedan '+founderInfo.remaining+' cupos).';
+            '🔒 Permanente · No transferible (quedan '+founderInfo.remaining+' cupos).';
           lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waFounder);
           $('directWaBtn').style.display='block';
           btn.disabled=false;
           return;
         }
-        if(fj&&fj.status==='sold_out'){
+        if(fj&&fj.limit_reached){
+          showMsg(fj.error||(lang==='en'?'Limit reached: maximum 3 free Founder licenses per person (same ID or phone).':'Límite alcanzado: máximo 3 licencias permanentes de Fundador por persona (misma cédula o teléfono).'),'err');
+          btn.disabled=false;renderFounderUi();return;
+        }
+        if(fj&&(fj.sold_out||fj.status==='sold_out')){
           founderInfo.active=false;founderInfo.remaining=0;renderFounderUi();
           showMsg(lang==='en'?'The 50 free Founder slots were just claimed. Please continue with standard $6.99 activation.':'Los 50 cupos Fundadores se acaban de agotar. Continúa con la activación normal ($6.99).','err');
           btn.disabled=false;return;
+        }
+        if(fj&&fj.error){
+          showMsg(fj.error,'err');
+          btn.disabled=false;renderFounderUi();return;
         }
       }catch(_){}
     }
