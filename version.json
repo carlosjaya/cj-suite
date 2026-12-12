@@ -1,12 +1,12 @@
 {
   "version": "v.1",
-  "android_version_code": 147,
-  "desktop_build_code": 147,
-  "tv_build_code": 147,
+  "android_version_code": 148,
+  "desktop_build_code": 148,
+  "tv_build_code": 148,
   "apk_url": "https://cj-suite.pages.dev/apk",
   "descargas_url": "https://cj-suite.pages.dev/descargas/",
   "mac_arm_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
   "win_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-  "changelog": "CJ XRemote estable en PC/TV (IP LAN real, sin desconexión por inactividad) con lista compacta y estado claro de controles, SEN Voice más rápido y natural con comprensión ampliada en comandos directos, y enlaces de descarga clicables y compartibles en celular.",
-  "updated_at": "2026-12-12T17:27:47Z"
+  "changelog": "Botón Configuración visible desde la pantalla inicial sin exigir IPTV (Windows, macOS, iOS, Web, LG, Samsung y Android), y un único botón de Ajustes/Configuración estético sin duplicados en Android TV y celulares.",
+  "updated_at": "2026-12-12T17:43:00Z"
 }
