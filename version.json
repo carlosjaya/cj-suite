@@ -1,12 +1,12 @@
 {
-    "version":  "v.1",
-    "android_version_code":  144,
-    "desktop_build_code":  144,
-    "tv_build_code":  144,
-    "apk_url":  "https://cj-suite.pages.dev/apk",
-    "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
-    "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-    "changelog":  "Fichas informativas tipo Netflix en Películas y Series antes de reproducir, campaña exacta de 100 cortesías con opción Pedir cortesía al finalizar, lectura nítida de carpetas, y correcciones de actualización/caché del catálogo en todas las plataformas (Android, Windows, macOS, iOS, LG y Samsung).",
-    "updated_at":  "2026-12-12T12:37:02Z"
+  "version": "v.1",
+  "android_version_code": 145,
+  "desktop_build_code": 145,
+  "tv_build_code": 145,
+  "apk_url": "https://cj-suite.pages.dev/apk",
+  "descargas_url": "https://cj-suite.pages.dev/descargas/",
+  "mac_arm_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
+  "win_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
+  "changelog": "Acceso inmediato a carpetas sin esperas al abrir Películas, Series y TV en vivo, cursor remoto más fluido y sin retraso en TV y PC, fichas informativas antes de reproducir y campaña exacta de 100 cortesías en todas las plataformas.",
+  "updated_at": "2026-12-12T12:56:42Z"
 }

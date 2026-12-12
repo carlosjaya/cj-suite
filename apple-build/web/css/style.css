@@ -36,8 +36,8 @@ header h1{font-size:1.15rem;color:#efc46e}
 #nav button{margin:0!important;padding:8px 12px;border-radius:10px;font-size:.95rem}
 .catalog{flex:1;min-height:0;height:auto!important;width:100%;padding:14px 20px;gap:16px}
 #channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;align-content:start}
-#channels button{position:relative;border-radius:12px;border:1px solid #263b58;background:linear-gradient(160deg,#15253c 0%,#0e1a2b 100%);padding:10px;transition:transform .12s ease,border-color .12s ease}
-#channels button:hover{border-color:#efc46e;transform:translateY(-1px)}
+#channels button{position:relative;border-radius:12px;border:1px solid #263b58;background:linear-gradient(160deg,#15253c 0%,#0e1a2b 100%);padding:10px}
+#channels button:hover{border-color:#efc46e}
 #channels button.cj-folder-card{min-height:142px;justify-content:flex-end;align-items:flex-start;text-align:left;padding:14px;background:linear-gradient(150deg,#234066 0%,#162a47 68%,#101f36 100%);border:1px solid rgba(239,196,110,.65);overflow:hidden}
 #channels button.cj-folder-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,32,.06) 0%,rgba(11,19,32,.26) 52%,rgba(11,19,32,.84) 100%);pointer-events:none;z-index:0}
 #channels button.cj-folder-card .cj-folder-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;margin:0;pointer-events:none}
