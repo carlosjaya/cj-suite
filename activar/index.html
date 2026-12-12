@@ -158,6 +158,7 @@
   const platform=(qp.get('p')||'android_tv').trim().slice(0,40);
   const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
+  const fromCampaign=(qp.get('k')||'').toLowerCase()==='campaign';
   let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
   let selectedFile=null,lastWaUrl='';
 
@@ -168,7 +169,7 @@
     es:{
       subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
       manualCodeLbl:'Código corto de 6 dígitos del TV *',kindLbl:'¿Qué deseas solicitar? *',
-      tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Solicitar Cortesía',
+      tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Pedir cortesía',
       bankTitle:'🏦 Cuenta para depósito / transferencia',bankPrice:'USD 6,99 · Pago único',
       bBank:'Banco',bHolder:'Titular',bAcct:'Cuenta de Ahorros',bId:'Cédula',bSwift:'SWIFT (Exterior)',bAmt:'Valor (USD)',
       cpMini:'📋 Copiar',cpDone:'✅ Copiado',cpAll:'📋 Copiar todos los datos bancarios',copied:'✅ Copiado correctamente',
@@ -291,15 +292,27 @@
   }
   function renderFounderUi(){
     const isFounderActive=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
-    $('founderBanner').style.display=(founderInfo&&founderInfo.active&&founderInfo.remaining>0)?'block':'none';
+    const maxSlots=Number((founderInfo&&founderInfo.max_slots)||100)||100;
+    const campKey='cj_camp_end_ack_'+(deviceId||'web')+'_'+(founderInfo&&founderInfo.campaign_id||'launch_android_win_50');
+    let endAcked=false;
+    try{endAcked=localStorage.getItem(campKey)==='1';}catch(_){}
     if(founderInfo&&founderInfo.active&&founderInfo.remaining>0){
-      $('founderTitle').textContent=lang==='en'?'🏆 GLOBAL LAUNCH PROMOTION':'🏆 PROMOCIÓN LANZAMIENTO MUNDIAL';
+      $('founderBanner').style.display='block';
+      $('founderTitle').textContent=lang==='en'?'🏆 100-COURTESY CAMPAIGN · FREE':'🏆 CAMPAÑA 100 CORTESÍAS · GRATIS';
       $('founderCount').textContent=lang==='en'
-        ?('Only '+founderInfo.remaining+' of '+founderInfo.max_slots+' FREE lifetime licenses left!')
-        :('¡Quedan '+founderInfo.remaining+' de '+founderInfo.max_slots+' licencias permanentes GRATIS!');
+        ?('Only '+founderInfo.remaining+' of '+maxSlots+' campaign courtesies left!')
+        :('¡Quedan '+founderInfo.remaining+' de '+maxSlots+' cortesías de campaña GRATIS!');
       $('founderDesc').textContent=lang==='en'
-        ?'Automatic instant activation (no payment required). Player app license ONLY — does NOT include media content or IPTV playlists. Non-transferable (this device only) · Max 3 per person (same name & phone).'
-        :'Activación automática al instante (sin pago ni comprobante). Licencia exclusiva del reproductor (NO incluye contenido multimedia ni listas IPTV). No transferible (solo este equipo) · Máx. 3 por persona (mismos nombres y teléfono).';
+        ?'Registered as Campaign Courtesy · Automatic instant activation (no payment required). Player app license ONLY — does NOT include media content or IPTV playlists. Non-transferable.'
+        :'Emisión identificada como Cortesía de Campaña · Activación automática sin pago. Licencia exclusiva del reproductor (NO incluye contenido multimedia ni listas IPTV). No transferible.';
+    }else if(founderInfo&&!founderInfo.active&&!endAcked&&(fromCampaign||founderInfo.sold_out_recent)){
+      $('founderBanner').style.display='block';
+      $('founderTitle').textContent=lang==='en'?'🏁 CAMPAIGN ENDED':'🏁 CAMPAÑA FINALIZADA';
+      $('founderCount').textContent=lang==='en'?('All '+maxSlots+' campaign courtesies have been claimed.'):('Las '+maxSlots+' cortesías de campaña ya se agotaron.');
+      $('founderDesc').innerHTML=(lang==='en'?'You can now tap «🎁 Request Courtesy» or continue with standard $6.99 activation. ':'Ya puedes usar «🎁 Pedir cortesía» o continuar con activación ($6.99). ')
+        +'<button type="button" onclick="try{localStorage.setItem(\''+campKey+'\',\'1\');document.getElementById(\'founderBanner\').style.display=\'none\';}catch(_){}" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:1px solid #f2c66e;background:#1e293b;color:#ffe29b;font-weight:700;cursor:pointer">'+(lang==='en'?'✓ Got it · Don\'t show again':'✓ Entendido · No volver a mostrar')+'</button>';
+    }else{
+      $('founderBanner').style.display='none';
     }
     $('founderDocWrap').style.display='block';
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
@@ -403,7 +416,8 @@
             ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||100)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
             :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||100)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
           showMsg(okMsg,'ok');
-          const waFounder='🏆 FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||100)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
+          const waFounder='🏆 CORTESÍA DE CAMPAÑA · FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||100)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
+            '🏷️ Tipo: Cortesía de campaña ('+(fj.max_slots||100)+' cupos)\n'+
             '👤 Nombre: '+name+'\n'+
             '🪪 Cédula: '+docRaw+'\n'+
             '📱 WhatsApp: '+phoneRaw+'\n'+
@@ -420,8 +434,8 @@
           btn.disabled=false;renderFounderUi();return;
         }
         if(fj&&(fj.sold_out||fj.status==='sold_out')){
-          founderInfo.active=false;founderInfo.remaining=0;renderFounderUi();
-          showMsg(lang==='en'?'The 50 free Founder slots were just claimed. Please continue with standard $6.99 activation.':'Los 50 cupos Fundadores se acaban de agotar. Continúa con la activación normal ($6.99).','err');
+          founderInfo.active=false;founderInfo.remaining=0;founderInfo.sold_out_recent=true;renderFounderUi();
+          showMsg(lang==='en'?'The 100 campaign courtesies were just claimed. You can now use "Request Courtesy" or continue with $6.99 activation.':'Las 100 cortesías de campaña se acaban de agotar. Ahora puedes usar «Pedir cortesía» o continuar con la activación ($6.99).','err');
           btn.disabled=false;return;
         }
         if(fj&&fj.error){

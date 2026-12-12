@@ -1,10 +1,12 @@
-{
+﻿{
+    "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
+    "updated_at":  "2026-12-12T12:33:29Z",
     "version":  "v.1",
-    "android_version_code":  143,
-    "desktop_build_code":  143,
-    "tv_build_code":  143,
+    "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
+    "android_version_code":  144,
     "apk_url":  "https://cj-suite.pages.dev/apk",
+    "tv_build_code":  144,
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "Audio automático inmediato en celulares Android (FFmpeg integrado), botón Buscar actualización y detección automática en todas las plataformas (Android, Windows, macOS, iOS, LG y Samsung), y botón Recibir control + popup automático QR/PIN en TV y PC.",
-    "updated_at":  "2026-12-09T22:07:40Z"
+    "desktop_build_code":  144,
+    "changelog":  "Fichas informativas tipo Netflix en Películas y Series antes de reproducir, campaña exacta de 100 cortesías con opción Pedir cortesía al finalizar, lectura nítida de carpetas, y correcciones de actualización/caché del catálogo en todas las plataformas (Android, Windows, macOS, iOS, LG y Samsung)."
 }

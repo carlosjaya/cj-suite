@@ -42,8 +42,15 @@ header h1{font-size:1.15rem;color:#efc46e}
 #channels button.cj-folder-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,32,.06) 0%,rgba(11,19,32,.26) 52%,rgba(11,19,32,.84) 100%);pointer-events:none;z-index:0}
 #channels button.cj-folder-card .cj-folder-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;margin:0;pointer-events:none}
 #channels button.cj-folder-card .cj-folder-ico{position:relative;z-index:1;font-size:1.45rem;margin-bottom:6px;color:#efc46e;text-shadow:0 2px 6px rgba(0,0,0,.85)}
-#channels button.cj-folder-card .cj-folder-name{position:relative;z-index:1;font-weight:700;font-size:.98rem;color:#ffffff;line-height:1.25;word-break:break-word;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#channels button.cj-folder-card .cj-folder-name{position:relative;z-index:1;font-weight:700;font-size:.94rem;color:#ffffff;line-height:1.25;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 6px rgba(0,0,0,.95)}
 #channels button.cj-folder-card .cj-folder-count{position:relative;z-index:1;font-size:.82rem;font-weight:700;color:#f4cd7c;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.cj-detail-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.cj-detail-poster{width:110px;height:160px;object-fit:cover;border-radius:10px;border:1px solid rgba(239,196,110,.6);background:#0c1522;flex-shrink:0}
+.cj-detail-meta{font-size:.86rem;color:#efc46e;font-weight:600;margin:4px 0}
+.cj-detail-plot{font-size:.9rem;color:#d7e2ee;line-height:1.45;margin:8px 0 12px}
+.cj-detail-seasons{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cj-detail-seasons button.active{background:#efc46e;color:#141008;font-weight:700}
+.cj-detail-ep{width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:8px;white-space:normal}
 .cj-rating-pill{position:absolute;top:8px;right:8px;z-index:2;background:rgba(10,18,31,.88);border:1px solid #efc46e;color:#f7d58d;font-weight:700;font-size:.76rem;padding:2px 7px;border-radius:999px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #efc46e;outline-offset:2px}
 @media(max-width:640px){html,body{font-size:15px!important}.screen.login{padding:10px}.login .panel{width:100%!important;padding:14px;border-radius:14px}header{padding:6px 10px}#nav{padding:6px 8px;gap:5px;overflow-x:auto}#nav button{font-size:.82rem;padding:7px 8px;white-space:nowrap}.catalog{padding:8px 10px}#channels{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}#channels button.cj-folder-card{min-height:118px;padding:11px}}
