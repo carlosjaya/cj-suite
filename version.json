@@ -1,12 +1,12 @@
 {
   "version": "v.1",
-  "android_version_code": 145,
-  "desktop_build_code": 145,
-  "tv_build_code": 145,
+  "android_version_code": 146,
+  "desktop_build_code": 146,
+  "tv_build_code": 146,
   "apk_url": "https://cj-suite.pages.dev/apk",
   "descargas_url": "https://cj-suite.pages.dev/descargas/",
   "mac_arm_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
   "win_url": "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
-  "changelog": "Acceso inmediato a carpetas sin esperas al abrir Películas, Series y TV en vivo, cursor remoto más fluido y sin retraso en TV y PC, fichas informativas antes de reproducir y campaña exacta de 100 cortesías en todas las plataformas.",
-  "updated_at": "2026-12-12T12:56:42Z"
+  "changelog": "Acceso inmediato al tocar carpetas (sin bloqueo de clics), diseño limpio de carpetas sin icono superior ni texto doble, ocultación de 15 días de prueba cuando hay cortesía o licencia permanente y cursor remoto fluido en TV/PC.",
+  "updated_at": "2026-12-12T13:23:35Z"
 }
