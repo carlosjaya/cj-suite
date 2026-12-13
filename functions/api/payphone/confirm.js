@@ -1,12 +1,12 @@
-﻿// Cloudflare Pages Function: POST /api/payphone/confirm
-// Verifica servidor-a-servidor con PayPhone V2/Confirm, calcula liquidaciÃ³n, genera Clave de Acceso + XML SRI Ecuador
-// y registra de forma idempotente en Supabase para activaciÃ³n automÃ¡tica en TODOS los dispositivos.
+// Cloudflare Pages Function: POST /api/payphone/confirm
+// Verifica servidor-a-servidor con PayPhone V2/Confirm, calcula liquidación, genera Clave de Acceso + XML SRI Ecuador
+// y registra de forma idempotente en Supabase para activación automática en TODOS los dispositivos.
 import {
   LICENSE_PRICE_CENTS,
   calcPayphoneSettlement,
   buildSriInvoiceXml,
   validateBillingPayload
-} from '../../lib/ecuador_sri.js';
+} from '../../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -36,24 +36,43 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 
+async function fetchActivePriceCents(sbUrl, sbKey) {
+  if (!sbKey) return LICENSE_PRICE_CENTS;
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/get_active_pricing`, {
+      method: 'POST',
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_product: 'cj_xplayer' })
+    });
+    if (!r.ok) return LICENSE_PRICE_CENTS;
+    const j = await r.json();
+    const cents = Number(j && j.price_cents);
+    if (Number.isInteger(cents) && cents >= 50 && cents <= 99900) return cents;
+  } catch {}
+  return LICENSE_PRICE_CENTS;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   let body;
   try {
     body = await request.json();
   } catch {
-    return json({ ok: false, error: 'Solicitud JSON invÃ¡lida.' }, 400);
+    return json({ ok: false, error: 'Solicitud JSON inválida.' }, 400);
   }
 
   const txId = String(body.id || '').trim();
   const clientTransactionId = String(body.clientTransactionId || '').trim();
   if (!txId || !clientTransactionId) {
-    return json({ ok: false, error: 'Faltan parÃ¡metros id y clientTransactionId.' }, 400);
+    return json({ ok: false, error: 'Faltan parámetros id y clientTransactionId.' }, 400);
   }
 
   const mode = String(env.PAYPHONE_MODE || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox';
   const hasProdToken = Boolean(env.PAYPHONE_TOKEN && env.PAYPHONE_STORE_ID);
   const effectiveMode = mode === 'production' && hasProdToken ? 'production' : 'sandbox';
+  const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
+  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
+  const activeCents = env.SKIP_SUPABASE === '1' ? LICENSE_PRICE_CENTS : await fetchActivePriceCents(sbUrl, sbKey);
 
   let ppResult;
   if (effectiveMode === 'production') {
@@ -66,7 +85,7 @@ export async function onRequestPost(context) {
       body: JSON.stringify({ id: Number(txId), clientTxId: clientTransactionId })
     });
     if (!ppRes.ok) {
-      return json({ ok: false, error: `PayPhone rechazÃ³ la verificaciÃ³n (HTTP ${ppRes.status}).` }, 502);
+      return json({ ok: false, error: `PayPhone rechazó la verificación (HTTP ${ppRes.status}).` }, 502);
     }
     ppResult = await ppRes.json();
     if (ppResult.statusCode !== 3 || String(ppResult.transactionStatus || '').toLowerCase() !== 'approved') {
@@ -76,8 +95,8 @@ export async function onRequestPost(context) {
         error: ppResult.message || 'El pago no fue aprobado por PayPhone.'
       }, 402);
     }
-    if (Number(ppResult.amount) !== LICENSE_PRICE_CENTS) {
-      return json({ ok: false, error: 'Monto confirmado no coincide con USD 6.99.' }, 400);
+    if (Number(ppResult.amount) !== activeCents) {
+      return json({ ok: false, error: `Monto confirmado no coincide con USD ${(activeCents / 100).toFixed(2)}.` }, 400);
     }
   } else {
     // Modo Sandbox controlado (0 cobros reales)
@@ -86,7 +105,7 @@ export async function onRequestPost(context) {
       clientTransactionId,
       statusCode: 3,
       transactionStatus: 'Approved',
-      amount: LICENSE_PRICE_CENTS,
+      amount: activeCents,
       currency: 'USD',
       cardBrand: body.cardBrand || 'VISA SANDBOX',
       authorizationCode: 'SBX' + String(Date.now()).slice(-6),
@@ -94,7 +113,7 @@ export async function onRequestPost(context) {
     };
   }
 
-  const settlement = calcPayphoneSettlement(LICENSE_PRICE_CENTS);
+  const settlement = calcPayphoneSettlement(activeCents);
   const buyerCheck = validateBillingPayload(body.billing || {});
   const buyer = buyerCheck.ok
     ? buyerCheck.data
@@ -122,14 +141,12 @@ export async function onRequestPost(context) {
     regime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
     secuencial: seq,
     buyer,
-    amountCents: LICENSE_PRICE_CENTS,
+    amountCents: activeCents,
     orderId: clientTransactionId,
     paymentMethodCode: '19'
   });
   const xmlHash = await sha256Hex(invoice.xml);
 
-  const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
-  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
   let dbConfirmation = { ok: true, idempotent: false };
 
   if (sbKey && env.SKIP_SUPABASE !== '1') {
@@ -182,4 +199,3 @@ export async function onRequestPost(context) {
     db: dbConfirmation
   });
 }
-

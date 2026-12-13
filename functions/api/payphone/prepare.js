@@ -1,6 +1,6 @@
-﻿// Cloudflare Pages Function: POST /api/payphone/prepare
-// Crea orden idempotente en Supabase y prepara los parÃ¡metros oficiales de PayPhone Cajita V2 (Sandbox o ProducciÃ³n)
-import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../lib/ecuador_sri.js';
+// Cloudflare Pages Function: POST /api/payphone/prepare
+// Crea orden idempotente en Supabase y prepara los parámetros oficiales de PayPhone Cajita V2 (Sandbox o Producción)
+import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -24,13 +24,37 @@ export async function onRequestOptions() {
   });
 }
 
+async function fetchActivePricing(sbUrl, sbKey) {
+  const fallback = { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo' };
+  if (!sbKey) return fallback;
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/get_active_pricing`, {
+      method: 'POST',
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_product: 'cj_xplayer' })
+    });
+    if (!r.ok) return fallback;
+    const j = await r.json();
+    const cents = Number(j && j.price_cents);
+    if (Number.isInteger(cents) && cents >= 50 && cents <= 99900) {
+      return {
+        priceCents: cents,
+        priceUsd: Number((cents / 100).toFixed(2)),
+        regularPriceUsd: j.regular_price_usd != null ? Number(j.regular_price_usd) : null,
+        promoLabel: String(j.promo_label || fallback.promoLabel)
+      };
+    }
+  } catch {}
+  return fallback;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   let body;
   try {
     body = await request.json();
   } catch {
-    return json({ ok: false, error: 'Solicitud JSON invÃ¡lida.' }, 400);
+    return json({ ok: false, error: 'Solicitud JSON inválida.' }, 400);
   }
 
   const v = validateBillingPayload(body);
@@ -46,10 +70,14 @@ export async function onRequestPost(context) {
 
   const ts = Date.now().toString(36).toUpperCase();
   const clientTransactionId = `CJ-${d.shortCode}-${ts}`.slice(0, 50);
-  const settlement = calcPayphoneSettlement(LICENSE_PRICE_CENTS);
 
   const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
   const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
+  const pricing = env.SKIP_SUPABASE === '1'
+    ? { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo' }
+    : await fetchActivePricing(sbUrl, sbKey);
+  const activeCents = pricing.priceCents;
+  const settlement = calcPayphoneSettlement(activeCents);
 
   // Registrar orden en Supabase si hay clave configurada (en local unit test se puede omitir con SKIP_SUPABASE=1)
   if (sbKey && env.SKIP_SUPABASE !== '1') {
@@ -68,7 +96,7 @@ export async function onRequestPost(context) {
           p_short_code: d.shortCode,
           p_platform: platform,
           p_device_model: model,
-          p_amount_cents: LICENSE_PRICE_CENTS,
+          p_amount_cents: activeCents,
           p_billing_name: d.name,
           p_billing_country: d.country,
           p_billing_id_type: d.idType,
@@ -92,7 +120,9 @@ export async function onRequestPost(context) {
     ok: true,
     mode: effectiveMode,
     clientTransactionId,
-    amountCents: LICENSE_PRICE_CENTS,
+    amountCents: activeCents,
+    priceUsd: pricing.priceUsd,
+    promoLabel: pricing.promoLabel,
     currency: 'USD',
     settlement,
     payphone: effectiveMode === 'production'
@@ -100,14 +130,14 @@ export async function onRequestPost(context) {
           token: env.PAYPHONE_PUBLIC_TOKEN || env.PAYPHONE_TOKEN,
           storeId,
           clientTransactionId,
-          amount: LICENSE_PRICE_CENTS,
-          amountWithoutTax: LICENSE_PRICE_CENTS,
+          amount: activeCents,
+          amountWithoutTax: activeCents,
           amountWithTax: 0,
           tax: 0,
           service: 0,
           tip: 0,
           currency: 'USD',
-          reference: `Pago de reproductor multimedia CJ XPlayer v.1 Â· ${d.shortCode}`,
+          reference: `Pago de reproductor multimedia CJ XPlayer v.1 · ${d.shortCode}`,
           email: d.email,
           phoneNumber: d.phone,
           documentId: d.doc,
@@ -116,9 +146,8 @@ export async function onRequestPost(context) {
       : {
           sandbox: true,
           clientTransactionId,
-          amount: LICENSE_PRICE_CENTS,
-          reference: `PRUEBA SANDBOX Â· CJ XPlayer v.1 Â· ${d.shortCode}`
+          amount: activeCents,
+          reference: `PRUEBA SANDBOX · CJ XPlayer v.1 · ${d.shortCode}`
         }
   });
 }
-
