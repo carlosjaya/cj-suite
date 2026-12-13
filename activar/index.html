@@ -222,7 +222,7 @@
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
   const fromCampaign=(qp.get('k')||'').toLowerCase()==='campaign';
   const testPayMode=(qp.get('test_pay')==='1'||qp.get('sandbox')==='1');
-  let payMethod='payphone';
+  let payMethod='choose';
   let pendingSandboxOrder=null;
   let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
   let selectedFile=null,lastWaUrl='',lastWaText='';
@@ -395,15 +395,19 @@
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
     if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Official device owner record · For 100 Free Founders: non-transferable, max 3 per person (same name & phone).':'🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).';
     const showPaidFlow=(kind==='activation'&&!isFounderActive);
-    $('payMethodWrap').style.display=showPaidFlow?'block':'none';
+    $('payMethodWrap').style.display=(showPaidFlow&&payMethod!=='choose')?'block':'none';
     $('ppInfoCard').style.display=(showPaidFlow&&payMethod==='payphone')?'block':'none';
     $('bankBox').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
-    $('receiptWrap').style.display=(isFounderActive||(showPaidFlow&&payMethod==='payphone'))?'none':'block';
+    $('receiptWrap').style.display=(isFounderActive||(showPaidFlow&&payMethod!=='bank'))?'none':'block';
     if($('bankTransferMetaWrap'))$('bankTransferMetaWrap').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
     $('submitBtn').textContent=isFounderActive
       ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
-      :(showPaidFlow&&payMethod==='payphone'
-        ?(testPayMode?'🧪 Pagar USD 6.99 con PayPhone (Simulación $0 reales)':'💳 Pagar USD 6.99 con PayPhone (Activación automática)')
+      :(showPaidFlow
+        ?(payMethod==='choose'
+          ?'💳 Continuar al Pago ($6.99)'
+          :(payMethod==='payphone'
+            ?(testPayMode?'🧪 Pagar USD 6.99 con PayPhone (Simulación $0 reales)':'💳 Pagar USD 6.99 con PayPhone (Automático)')
+            :'🏦 Enviar comprobante de transferencia para validar'))
         :T[lang].submit);
     $('betaNote').innerHTML=lang==='en'
       ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% functional apps today on Android & Windows PC.<br>⬇️ Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>'
@@ -528,6 +532,12 @@
     if(address.length<4||city.length<2){showMsg('Dirección y ciudad de facturación son obligatorias antes de procesar el pago.','err');$('billingAddress').focus();return;}
     const isPayphoneFlow=(kind==='activation'&&!isFounderFlow&&payMethod==='payphone');
     const isBankFlow=(kind==='activation'&&!isFounderFlow&&payMethod==='bank');
+    if(kind==='activation'&&!isFounderFlow&&payMethod==='choose'){
+      setPayMethod('payphone');
+      $('payMethodWrap').scrollIntoView({behavior:'smooth',block:'center'});
+      showMsg('✅ Datos de facturación SRI validados. Elige arriba cómo deseas pagar: PayPhone (automático) o Transferencia Banco del Pacífico.','ok');
+      return;
+    }
     const transferCode=($('transferCode')?.value||'').trim().replace(/\s+/g,' ');
     const transferReason=($('transferReason')?.value||'').trim().replace(/\s+/g,' ');
     if(isBankFlow&&transferCode.length<4){showMsg('Ingresa el código o número de referencia de tu transferencia bancaria (mínimo 4 caracteres).','err');$('transferCode').focus();return;}

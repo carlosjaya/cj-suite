@@ -118,7 +118,7 @@ export async function onRequestPost(context) {
     issuerRuc: String(env.SRI_ISSUER_RUC || '0705616415001'),
     issuerLegalName: String(env.SRI_ISSUER_NAME || 'CELI OCHOA SANDRA LIZETH'),
     issuerTradeName: String(env.SRI_TRADE_NAME || 'CJ SUITE SOFTWARE'),
-    issuerAddress: String(env.SRI_ISSUER_ADDRESS || 'Machala, El Oro, Ecuador'),
+    issuerAddress: String(env.SRI_ISSUER_ADDRESS || 'QUITO, POMASQUI, JULIAN ARBAIZA OE2-430 Y OE3F'),
     regime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
     secuencial: seq,
     buyer,

@@ -140,7 +140,7 @@ export function buildSriInvoiceXml({
   issuerRuc = '0705616415001',
   issuerLegalName = 'CELI OCHOA SANDRA LIZETH',
   issuerTradeName = 'CJ SUITE SOFTWARE',
-  issuerAddress = 'Machala, El Oro, Ecuador',
+  issuerAddress = 'QUITO, POMASQUI, JULIAN ARBAIZA OE2-430 Y OE3F',
   regime = 'rimpe_negocio_popular',
   estab = '001',
   ptoEmi = '001',
