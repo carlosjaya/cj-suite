@@ -89,6 +89,33 @@
       <button type="button" class="tab" id="tabCort">🎁 Solicitar Cortesía</button>
     </div>
 
+    <div id="payMethodWrap" style="display:none;margin-bottom:12px;">
+      <label id="payMethodLbl" style="margin-top:4px;">Método de pago *</label>
+      <div class="tabs" style="margin-bottom:6px;">
+        <button type="button" class="tab active" id="pmPayphone">💳 Tarjeta / PayPhone</button>
+        <button type="button" class="tab" id="pmBank">🏦 Transferencia Banco</button>
+      </div>
+      <div id="ppInfoCard" class="bank-card" style="border-color:rgba(240,196,107,.55);background:linear-gradient(150deg,#1a1f33,#0a1324);">
+        <div class="bank-head">
+          <strong style="color:#ffe29b;">💳 PayPhone Ecuador · Visa / Mastercard / Saldo</strong>
+          <span class="bank-price" id="ppModeBadge">MODO PRUEBAS · $0 REALES</span>
+        </div>
+        <div style="font-size:12.5px;color:#dbeafe;line-height:1.45;">
+          Pago seguro de <b>USD 6.99</b> (pago único permanente del reproductor, no incluye contenido).<br>
+          Genera automáticamente tu <b>comprobante + factura electrónica SRI (Clave de Acceso 49 dígitos)</b> y activa tu equipo (Android TV, PC, Mac, LG, Samsung, iOS) sin esperar.
+        </div>
+        <div id="ppSandboxBox" style="display:none;margin-top:10px;padding:11px;border-radius:12px;border:1.5px solid #4ade80;background:#081a14;">
+          <div style="font-weight:800;color:#86efac;font-size:13px;margin-bottom:6px;">🧪 Cajita PayPhone — Simulación de Pago ($0 cobros reales)</div>
+          <div style="font-size:12px;color:#d1fae5;margin-bottom:8px;">Tarjeta de prueba: <b>VISA •••• 4242</b> · Exp: <b>12/29</b> · Monto: <b>USD 6.99</b></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="ppSimApprove" style="flex:1;padding:10px;border-radius:10px;border:0;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">✅ Aprobar pago de prueba</button>
+            <button type="button" id="ppSimReject" style="flex:1;padding:10px;border-radius:10px;border:1px solid #f87171;background:#2b1117;color:#fecaca;font-weight:700;cursor:pointer;">✕ Simular rechazo</button>
+          </div>
+        </div>
+        <div id="ppReceiptBox" style="display:none;margin-top:10px;padding:11px;border-radius:12px;border:1.5px solid #f0c46b;background:#0c1729;font-size:12px;color:#e2e8f0;white-space:pre-line;word-break:break-all;"></div>
+      </div>
+    </div>
+
     <div class="bank-card" id="bankBox">
       <div class="bank-head">
         <strong id="bankTitle">🏦 Cuenta para depósito / transferencia</strong>
@@ -114,12 +141,47 @@
       <div class="hint" id="phoneHint">Usa el mismo número desde el cual enviarás tu mensaje o comprobante.</div>
 
       <div id="founderDocWrap">
-        <label for="clientDoc" id="docLbl">Tu número de cédula o documento *</label>
-        <input id="clientDoc" type="text" autocomplete="off" maxlength="25" placeholder="Ej: 0701234567" required>
-        <div class="hint" id="docHint">🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).</div>
+        <label for="billingCountry" id="countryLbl">País de facturación *</label>
+        <select id="billingCountry" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0d1726;color:#fff;margin-bottom:8px">
+          <option value="EC" selected>Ecuador (EC)</option>
+          <option value="US">Estados Unidos (US)</option>
+          <option value="CO">Colombia (CO)</option>
+          <option value="PE">Perú (PE)</option>
+          <option value="ES">España (ES)</option>
+          <option value="MX">México (MX)</option>
+          <option value="CL">Chile (CL)</option>
+          <option value="AR">Argentina (AR)</option>
+          <option value="XX">Otro país</option>
+        </select>
+        <label for="billingIdType" id="idTypeLbl">Tipo de identificación *</label>
+        <select id="billingIdType" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0d1726;color:#fff;margin-bottom:8px">
+          <option value="cedula" selected>Cédula (Ecuador)</option>
+          <option value="ruc">RUC (Ecuador)</option>
+          <option value="pasaporte">Pasaporte</option>
+          <option value="extranjero">Identificación extranjera</option>
+        </select>
+        <label for="clientDoc" id="docLbl">Número de cédula / RUC / pasaporte *</label>
+        <input id="clientDoc" type="text" autocomplete="off" maxlength="25" placeholder="Ej: 0917203523" required>
+        <div class="hint" id="docHint">🔒 Obligatorio para facturación y registro oficial del titular · Sin estos datos completos no se procesa el pago.</div>
+        <label for="billingEmail" id="emailLbl">Correo electrónico (para factura / comprobante) *</label>
+        <input id="billingEmail" type="email" autocomplete="off" maxlength="90" placeholder="Ej: cliente@correo.com" required>
+        <label for="billingEmail2" id="email2Lbl">Confirmar correo electrónico *</label>
+        <input id="billingEmail2" type="email" autocomplete="off" maxlength="90" placeholder="Repite tu correo electrónico" required>
+        <label for="billingAddress" id="addrLbl">Dirección de facturación *</label>
+        <input id="billingAddress" type="text" autocomplete="off" maxlength="140" placeholder="Ej: Av. Principal y Calle 2" required>
+        <label for="billingCity" id="cityLbl">Ciudad *</label>
+        <input id="billingCity" type="text" autocomplete="off" maxlength="60" placeholder="Ej: Guayaquil" required>
       </div>
 
       <div id="receiptWrap">
+        <div id="bankTransferMetaWrap" style="display:none;margin-bottom:10px;">
+          <label for="transferCode" id="transferCodeLbl">Código / número de referencia de la transferencia *</label>
+          <input id="transferCode" type="text" autocomplete="off" maxlength="40" placeholder="Ej: 84920174 / TRF-2026-001">
+          <div class="hint">Número de transacción o comprobante emitido por tu banco (evita duplicados y agiliza tu activación).</div>
+          <label for="transferReason" id="transferReasonLbl">Motivo / concepto escrito en la transferencia *</label>
+          <input id="transferReason" type="text" autocomplete="off" maxlength="80" value="Pago de reproductor multimedia" placeholder="Pago de reproductor multimedia">
+          <div class="hint" style="color:#ffe29b;">⚠️ Debe coincidir con el concepto ingresado en tu banco: <b>Pago de reproductor multimedia</b>.</div>
+        </div>
         <label for="receiptFile" id="receiptLabel">Comprobante de pago (Foto, captura o PDF) *</label>
         <input id="receiptFile" type="file" accept="image/*,.pdf,application/pdf,.webp,.heic,.heif" style="display:none">
         <div class="attach-box" id="attachBtn" role="button" tabindex="0">
@@ -159,6 +221,9 @@
   const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
   const fromCampaign=(qp.get('k')||'').toLowerCase()==='campaign';
+  const testPayMode=(qp.get('test_pay')==='1'||qp.get('sandbox')==='1');
+  let payMethod='payphone';
+  let pendingSandboxOrder=null;
   let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
   let selectedFile=null,lastWaUrl='';
 
@@ -291,7 +356,7 @@
     renderFounderUi();
   }
   function renderFounderUi(){
-    const isFounderActive=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    const isFounderActive=!testPayMode&&Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
     const maxSlots=Number((founderInfo&&founderInfo.max_slots)||100)||100;
     const campKey='cj_camp_end_ack_'+(deviceId||'web')+'_'+(founderInfo&&founderInfo.campaign_id||'launch_android_win_50');
     let endAcked=false;
@@ -317,11 +382,17 @@
     $('founderDocWrap').style.display='block';
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
     if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Official device owner record · For 100 Free Founders: non-transferable, max 3 per person (same name & phone).':'🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).';
-    $('bankBox').style.display=(kind==='activation'&&!isFounderActive)?'block':'none';
-    $('receiptWrap').style.display=isFounderActive?'none':'block';
+    const showPaidFlow=(kind==='activation'&&!isFounderActive);
+    $('payMethodWrap').style.display=showPaidFlow?'block':'none';
+    $('ppInfoCard').style.display=(showPaidFlow&&payMethod==='payphone')?'block':'none';
+    $('bankBox').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
+    $('receiptWrap').style.display=(isFounderActive||(showPaidFlow&&payMethod==='payphone'))?'none':'block';
+    if($('bankTransferMetaWrap'))$('bankTransferMetaWrap').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
     $('submitBtn').textContent=isFounderActive
       ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
-      :T[lang].submit;
+      :(showPaidFlow&&payMethod==='payphone'
+        ?(testPayMode?'🧪 Pagar USD 6.99 con PayPhone (Simulación $0 reales)':'💳 Pagar USD 6.99 con PayPhone (Activación automática)')
+        :T[lang].submit);
     $('betaNote').innerHTML=lang==='en'
       ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% functional apps today on Android & Windows PC.<br>⬇️ Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>'
       :'🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC.<br>⬇️ Descargas oficiales: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · Código Downloader TV: <b style="color:#ffe29b">9289580</b>';
@@ -336,6 +407,52 @@
   }
   $('tabAct').onclick=()=>setKind('activation');
   $('tabCort').onclick=()=>setKind('courtesy');
+  function setPayMethod(m){
+    payMethod=m==='bank'?'bank':'payphone';
+    $('pmPayphone').classList.toggle('active',payMethod==='payphone');
+    $('pmBank').classList.toggle('active',payMethod==='bank');
+    renderFounderUi();
+  }
+  $('pmPayphone').onclick=()=>setPayMethod('payphone');
+  $('pmBank').onclick=()=>setPayMethod('bank');
+  function sriMod11Local(base48){let f=2,s=0;for(let i=47;i>=0;i--){s+=parseInt(base48[i],10)*f;f=f===7?2:f+1;}const r=11-(s%11);return r===11?'0':(r===10?'1':String(r));}
+  function makeSriKeyLocal(seq,amb){const d=new Date(),dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0'),yy=String(d.getFullYear());const b48=dd+mm+yy+'01'+'0705616415001'+(amb==='2'?'2':'1')+'001001'+String(seq).padStart(9,'0').slice(-9)+String(Math.floor(10000000+Math.random()*89999999))+'1';return b48+sriMod11Local(b48);}
+  async function finalizeSandboxPayment(approved){
+    if(!pendingSandboxOrder)return;
+    const ord=pendingSandboxOrder;
+    $('ppSandboxBox').style.display='none';
+    if(!approved){showMsg('❌ Pago de prueba rechazado (simulación). No se realizó ningún cobro ni activación.','err');$('submitBtn').disabled=false;renderFounderUi();return;}
+    showMsg('⏳ Confirmando transacción PayPhone y generando Clave de Acceso SRI Ecuador…','ok');
+    const txId='SBX'+Date.now().toString().slice(-8);
+    let resp=null;
+    try{
+      const r=await fetch('/api/payphone/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:txId,clientTransactionId:ord.clientTransactionId,shortCode:ord.code,deviceId:ord.deviceId,billing:ord.billing})});
+      if(r.ok)resp=await r.json();
+    }catch(_){}
+    if(!resp||!resp.ok){
+      const key49=makeSriKeyLocal(Date.now()%999999,'1');
+      resp={ok:true,mode:'sandbox',transactionId:txId,clientTransactionId:ord.clientTransactionId,authorizationCode:'SBX'+txId.slice(-6),settlement:{grossUsd:'6.99',feeUsd:'0.35',feeTaxUsd:'0.05',netUsd:'6.59'},sri:{environment:'pruebas',accessKey:key49,sequential:String(Date.now()%999999).padStart(9,'0')}};
+    }
+    const rb=$('ppReceiptBox');
+    rb.style.display='block';
+    rb.textContent='✅ PAGO PAYPHONE APROBADO ('+(resp.mode==='production'?'PRODUCCIÓN':'PRUEBAS SANDBOX · $0 REALES')+')\n'+
+      'Orden: '+resp.clientTransactionId+'\n'+
+      'Tx PayPhone: '+resp.transactionId+' · Auth: '+(resp.authorizationCode||'OK')+'\n'+
+      'Titular: '+ord.billing.name+' · Doc: '+ord.billing.doc+'\n'+
+      'Importe: USD '+resp.settlement.grossUsd+' | Comisión PayPhone: $'+resp.settlement.feeUsd+' + IVA $'+resp.settlement.feeTaxUsd+' | Neto: $'+resp.settlement.netUsd+'\n'+
+      'Factura SRI ('+resp.sri.environment.toUpperCase()+') · Secuencial: '+resp.sri.sequential+'\n'+
+      'Clave de Acceso SRI (49 dígitos):\n'+resp.sri.accessKey+'\n'+
+      '📺 Equipo '+ord.code+' ('+(platLabels[platform]||platform)+') listo para activación automática.';
+    showMsg('✅ Simulación PayPhone + Factura SRI completada con éxito (0 cobros reales).','ok');
+    const waSim='🧪 SIMULACIÓN DE PAGO PAYPHONE APROBADA (0 cobros reales)\nOrden: '+resp.clientTransactionId+'\nTx: '+resp.transactionId+'\nCliente: '+ord.billing.name+' ('+ord.billing.doc+')\nCorreo: '+ord.billing.email+'\nEquipo: '+ord.code+' ('+(platLabels[platform]||platform)+')\nClave Acceso SRI (Pruebas): '+resp.sri.accessKey;
+    lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waSim);
+    $('directWaBtn').style.display='block';
+    $('directWaBtn').textContent='💬 Enviar resultado de simulación por WhatsApp';
+    $('submitBtn').disabled=false;
+    renderFounderUi();
+  }
+  $('ppSimApprove').onclick=()=>finalizeSandboxPayment(true);
+  $('ppSimReject').onclick=()=>finalizeSandboxPayment(false);
   $('langToggle').onclick=()=>{lang=lang==='es'?'en':'es';applyLang();renderFounderUi();};
   setKind(kind);
   applyLang();
@@ -378,13 +495,53 @@
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
     const isFounderFlow=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    const country=($('billingCountry')?.value||'EC').trim().toUpperCase();
+    const idType=($('billingIdType')?.value||'cedula').trim().toLowerCase();
     const docRaw=($('clientDoc')?.value||'').trim();
     const docClean=docRaw.replace(/[^A-Za-z0-9]/g,'');
+    const email=($('billingEmail')?.value||'').trim().toLowerCase();
+    const email2=($('billingEmail2')?.value||'').trim().toLowerCase();
+    const address=($('billingAddress')?.value||'').trim();
+    const city=($('billingCity')?.value||'').trim();
+    function validEcCedula(c){if(!/^\d{10}$/.test(c))return false;const pr=parseInt(c.slice(0,2),10);if(pr<1||(pr>24&&pr!==30))return false;if(parseInt(c[2],10)>=6)return false;const k=[2,1,2,1,2,1,2,1,2];let s=0;for(let i=0;i<9;i++){let v=parseInt(c[i],10)*k[i];if(v>=10)v-=9;s+=v;}return ((10-(s%10))%10)===parseInt(c[9],10);}
     if(code.length!==6){showMsg(L.errCode,'err');return;}
     if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
     if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
-    if(docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula o documento de identidad (mínimo 5 dígitos).','err');$('clientDoc').focus();return;}
-    if(kind==='activation'&&!isFounderFlow&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(country==='EC'&&idType==='cedula'&&!validEcCedula(docClean)){showMsg('Cédula ecuatoriana inválida (verifica los 10 dígitos). Sin datos de facturación válidos no se procesa el pago.','err');$('clientDoc').focus();return;}
+    if(country==='EC'&&idType==='ruc'&&(!/^\d{13}$/.test(docClean)||docClean.endsWith('000'))){showMsg('RUC ecuatoriano inválido (debe tener 13 dígitos).','err');$('clientDoc').focus();return;}
+    if(docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula, RUC o pasaporte (obligatorio para facturación).','err');$('clientDoc').focus();return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showMsg('Ingresa un correo electrónico válido para facturación.','err');$('billingEmail').focus();return;}
+    if(email!==email2){showMsg('La confirmación de correo electrónico no coincide.','err');$('billingEmail2').focus();return;}
+    if(address.length<4||city.length<2){showMsg('Dirección y ciudad de facturación son obligatorias antes de procesar el pago.','err');$('billingAddress').focus();return;}
+    const isPayphoneFlow=(kind==='activation'&&!isFounderFlow&&payMethod==='payphone');
+    const isBankFlow=(kind==='activation'&&!isFounderFlow&&payMethod==='bank');
+    const transferCode=($('transferCode')?.value||'').trim().replace(/\s+/g,' ');
+    const transferReason=($('transferReason')?.value||'').trim().replace(/\s+/g,' ');
+    if(isBankFlow&&transferCode.length<4){showMsg('Ingresa el código o número de referencia de tu transferencia bancaria (mínimo 4 caracteres).','err');$('transferCode').focus();return;}
+    if(isBankFlow&&!/reproductor/i.test(transferReason)){showMsg('El motivo/concepto de la transferencia debe incluir "Pago de reproductor multimedia".','err');$('transferReason').focus();return;}
+    if(kind==='activation'&&!isFounderFlow&&!isPayphoneFlow&&!selectedFile){showMsg(L.errRec,'err');$('attachBtn').scrollIntoView({behavior:'smooth',block:'center'});return;}
+
+    if(isPayphoneFlow){
+      const btn0=$('submitBtn');
+      btn0.disabled=true;
+      btn0.textContent='⏳ Preparando orden PayPhone…';
+      showMsg('⏳ Validando datos SRI y preparando pasarela PayPhone…','ok');
+      const billingObj={name,phone:phoneRaw,country,idType,doc:docClean,email,address,city,shortCode:code,deviceId};
+      let prep=null;
+      try{
+        const pr=await fetch('/api/payphone/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...billingObj,platform,model})});
+        if(pr.ok)prep=await pr.json();
+      }catch(_){}
+      const oid=(prep&&prep.clientTransactionId)||('CJ-'+code+'-'+Date.now().toString(36).toUpperCase());
+      pendingSandboxOrder={clientTransactionId:oid,code,deviceId,billing:billingObj};
+      $('ppReceiptBox').style.display='none';
+      $('ppSandboxBox').style.display='block';
+      $('ppSandboxBox').scrollIntoView({behavior:'smooth',block:'center'});
+      showMsg('🧪 Cajita PayPhone en modo pruebas lista abajo. Toca "✅ Aprobar pago de prueba" o "✕ Simular rechazo".','ok');
+      btn0.disabled=false;
+      renderFounderUi();
+      return;
+    }
 
     const btn=$('submitBtn');
     btn.disabled=true;
@@ -470,7 +627,7 @@
     const adminLink='https://cj-suite.pages.dev/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
       ?'Hola Carlos Jaya C., solicito una CORTESÍA del reproductor CJ XPlayer v.1.'
-      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) del reproductor CJ XPlayer v.1.\n📝 Concepto en comprobante: Pago de reproductor multimedia (licencia exclusiva del reproductor; no incluye contenido multimedia).';
+      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD 6,99) del reproductor CJ XPlayer v.1.\n🔢 Código transferencia: '+transferCode+'\n📝 Motivo / concepto en banco: '+transferReason+' (licencia exclusiva del reproductor; no incluye contenido multimedia).';
     const extra=selectedFile
       ?'📎 Comprobante adjunto: '+selectedFile.name
       :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');

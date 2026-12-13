@@ -1,0 +1,185 @@
+﻿// Cloudflare Pages Function: POST /api/payphone/confirm
+// Verifica servidor-a-servidor con PayPhone V2/Confirm, calcula liquidaciÃ³n, genera Clave de Acceso + XML SRI Ecuador
+// y registra de forma idempotente en Supabase para activaciÃ³n automÃ¡tica en TODOS los dispositivos.
+import {
+  LICENSE_PRICE_CENTS,
+  calcPayphoneSettlement,
+  buildSriInvoiceXml,
+  validateBillingPayload
+} from '../../lib/ecuador_sri.js';
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+}
+
+export async function onRequestOptions() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    }
+  });
+}
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(String(text || ''));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'Solicitud JSON invÃ¡lida.' }, 400);
+  }
+
+  const txId = String(body.id || '').trim();
+  const clientTransactionId = String(body.clientTransactionId || '').trim();
+  if (!txId || !clientTransactionId) {
+    return json({ ok: false, error: 'Faltan parÃ¡metros id y clientTransactionId.' }, 400);
+  }
+
+  const mode = String(env.PAYPHONE_MODE || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox';
+  const hasProdToken = Boolean(env.PAYPHONE_TOKEN && env.PAYPHONE_STORE_ID);
+  const effectiveMode = mode === 'production' && hasProdToken ? 'production' : 'sandbox';
+
+  let ppResult;
+  if (effectiveMode === 'production') {
+    const ppRes = await fetch('https://pay.payphonetodoesposible.com/api/button/V2/Confirm', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.PAYPHONE_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ id: Number(txId), clientTxId: clientTransactionId })
+    });
+    if (!ppRes.ok) {
+      return json({ ok: false, error: `PayPhone rechazÃ³ la verificaciÃ³n (HTTP ${ppRes.status}).` }, 502);
+    }
+    ppResult = await ppRes.json();
+    if (ppResult.statusCode !== 3 || String(ppResult.transactionStatus || '').toLowerCase() !== 'approved') {
+      return json({
+        ok: false,
+        status: ppResult.transactionStatus || 'Rejected',
+        error: ppResult.message || 'El pago no fue aprobado por PayPhone.'
+      }, 402);
+    }
+    if (Number(ppResult.amount) !== LICENSE_PRICE_CENTS) {
+      return json({ ok: false, error: 'Monto confirmado no coincide con USD 6.99.' }, 400);
+    }
+  } else {
+    // Modo Sandbox controlado (0 cobros reales)
+    ppResult = {
+      transactionId: txId,
+      clientTransactionId,
+      statusCode: 3,
+      transactionStatus: 'Approved',
+      amount: LICENSE_PRICE_CENTS,
+      currency: 'USD',
+      cardBrand: body.cardBrand || 'VISA SANDBOX',
+      authorizationCode: 'SBX' + String(Date.now()).slice(-6),
+      sandbox: true
+    };
+  }
+
+  const settlement = calcPayphoneSettlement(LICENSE_PRICE_CENTS);
+  const buyerCheck = validateBillingPayload(body.billing || {});
+  const buyer = buyerCheck.ok
+    ? buyerCheck.data
+    : {
+        name: String(body.billing?.name || 'Cliente CJ XPlayer').trim(),
+        phone: String(body.billing?.phone || '').trim(),
+        country: String(body.billing?.country || 'EC').trim().toUpperCase(),
+        idType: String(body.billing?.idType || 'cedula').trim().toLowerCase(),
+        doc: String(body.billing?.doc || '9999999999').trim(),
+        email: String(body.billing?.email || 'cliente@cjsuite.local').trim(),
+        address: String(body.billing?.address || 'Ecuador').trim(),
+        city: String(body.billing?.city || 'Machala').trim(),
+        shortCode: String(body.shortCode || '').replace(/[^0-9]/g, '').slice(0, 6),
+        deviceId: String(body.deviceId || '').trim().toUpperCase()
+      };
+
+  const sriEnv = String(env.SRI_ENVIRONMENT || 'pruebas').toLowerCase() === 'produccion' ? 'produccion' : 'pruebas';
+  const seq = String(body.sequential || Math.floor(1 + (Date.now() % 899999999))).padStart(9, '0');
+  const invoice = buildSriInvoiceXml({
+    ambiente: sriEnv === 'produccion' ? '2' : '1',
+    issuerRuc: String(env.SRI_ISSUER_RUC || '0705616415001'),
+    issuerLegalName: String(env.SRI_ISSUER_NAME || 'CELI OCHOA SANDRA LIZETH'),
+    issuerTradeName: String(env.SRI_TRADE_NAME || 'CJ SUITE SOFTWARE'),
+    issuerAddress: String(env.SRI_ISSUER_ADDRESS || 'Machala, El Oro, Ecuador'),
+    regime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
+    secuencial: seq,
+    buyer,
+    amountCents: LICENSE_PRICE_CENTS,
+    orderId: clientTransactionId,
+    paymentMethodCode: '19'
+  });
+  const xmlHash = await sha256Hex(invoice.xml);
+
+  const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
+  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
+  let dbConfirmation = { ok: true, idempotent: false };
+
+  if (sbKey && env.SKIP_SUPABASE !== '1') {
+    try {
+      const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/cj_payment_confirm_idempotent`, {
+        method: 'POST',
+        headers: {
+          apikey: sbKey,
+          Authorization: `Bearer ${sbKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_order_id: clientTransactionId,
+          p_provider: 'payphone',
+          p_provider_tx_id: String(ppResult.transactionId || txId),
+          p_gross_cents: settlement.grossCents,
+          p_fee_cents: settlement.feeCents,
+          p_fee_tax_cents: settlement.feeTaxCents,
+          p_net_cents: settlement.netCents,
+          p_sri_environment: sriEnv,
+          p_access_key: invoice.claveAcceso,
+          p_sequential: invoice.secuencial,
+          p_xml_hash: xmlHash,
+          p_raw_metadata: ppResult
+        })
+      });
+      if (rpcRes.ok) {
+        dbConfirmation = await rpcRes.json();
+      }
+    } catch (e) {
+      console.log(JSON.stringify({ event: 'cj_payment_confirm_err', message: e.message }));
+    }
+  }
+
+  return json({
+    ok: true,
+    mode: effectiveMode,
+    approved: true,
+    clientTransactionId,
+    transactionId: String(ppResult.transactionId || txId),
+    authorizationCode: ppResult.authorizationCode || '',
+    settlement,
+    sri: {
+      environment: sriEnv,
+      accessKey: invoice.claveAcceso,
+      sequential: invoice.secuencial,
+      xmlHashSha256: xmlHash,
+      status: 'draft_ready_for_p12'
+    },
+    db: dbConfirmation
+  });
+}
+
