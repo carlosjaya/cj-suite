@@ -225,7 +225,19 @@
   let payMethod='payphone';
   let pendingSandboxOrder=null;
   let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
-  let selectedFile=null,lastWaUrl='';
+  let selectedFile=null,lastWaUrl='',lastWaText='';
+  function openWhatsAppSafe(url,txt){
+    if(txt){lastWaText=txt;try{navigator.clipboard.writeText(txt);}catch(_){}}
+    if(!url)return;
+    const safeUrl=url.replace(/^https:\/\/wa\.me\/(\d+)\?text=/i,'https://api.whatsapp.com/send?phone=$1&text=');
+    try{
+      const a=document.createElement('a');
+      a.href=safeUrl;a.target='_blank';a.rel='noopener noreferrer';
+      document.body.appendChild(a);a.click();a.remove();
+    }catch(_){
+      try{window.open(safeUrl,'_blank','noopener,noreferrer');}catch(__){}
+    }
+  }
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
@@ -445,6 +457,7 @@
       '📺 Equipo '+ord.code+' ('+(platLabels[platform]||platform)+') listo para activación automática.';
     showMsg('✅ Simulación PayPhone + Factura SRI completada con éxito (0 cobros reales).','ok');
     const waSim='🧪 SIMULACIÓN DE PAGO PAYPHONE APROBADA (0 cobros reales)\nOrden: '+resp.clientTransactionId+'\nTx: '+resp.transactionId+'\nCliente: '+ord.billing.name+' ('+ord.billing.doc+')\nCorreo: '+ord.billing.email+'\nEquipo: '+ord.code+' ('+(platLabels[platform]||platform)+')\nClave Acceso SRI (Pruebas): '+resp.sri.accessKey;
+    lastWaText=waSim;
     lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waSim);
     $('directWaBtn').style.display='block';
     $('directWaBtn').textContent='💬 Enviar resultado de simulación por WhatsApp';
@@ -484,7 +497,7 @@
     }
   };
 
-  $('directWaBtn').onclick=()=>{if(lastWaUrl)location.href=lastWaUrl;};
+  $('directWaBtn').onclick=()=>{if(lastWaUrl)openWhatsAppSafe(lastWaUrl,lastWaText);};
 
   $('reqForm').onsubmit=async function(e){
     e.preventDefault();
@@ -642,6 +655,7 @@
       extra+'\n\n'+
       '⚡ Validar y activar en CJ XAdmin:\n\n'+adminLink+'\n';
 
+    lastWaText=waText;
     lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waText);
     $('directWaBtn').style.display='block';
     try{await navigator.clipboard.writeText(waText);}catch(_){}
@@ -657,9 +671,9 @@
     }
 
     btn.textContent=L.submit;
-    showMsg(selectedFile?L.waAttachNote:L.waOpen,'ok');
-    location.href=lastWaUrl;
-    setTimeout(()=>{btn.disabled=false;},2500);
+    showMsg((selectedFile?L.waAttachNote:L.waOpen)+' (Texto ya copiado al portapapeles; si estás en un visor interno, ábrelo en Chrome o pega el mensaje en WhatsApp).','ok');
+    openWhatsAppSafe(lastWaUrl,waText);
+    setTimeout(()=>{btn.disabled=false;},1800);
   };
 })();
 </script>
