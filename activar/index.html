@@ -590,7 +590,7 @@
     const phoneRaw=($('clientPhone').value||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
-    const isFounderFlow=Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    const isFounderFlow=!testPayMode&&Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
     const country=($('billingCountry')?.value||'EC').trim().toUpperCase();
     const idType=($('billingIdType')?.value||'cedula').trim().toLowerCase();
     const docRaw=($('clientDoc')?.value||'').trim();
