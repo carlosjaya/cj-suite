@@ -241,10 +241,48 @@
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
-  let livePricing={price_usd:6.99,price_cents:699,regular_price_usd:null,promo_label:'Precio Regular por Dispositivo'};
-  function priceDot(){return Number(livePricing.price_usd||6.99).toFixed(2);}
+  let livePricing={price_usd:6.99,price_cents:699,regular_price_usd:null,promo_label:'Precio Regular Lifetime'};
+  const PROMO_I18N={
+    'precio de lanzamiento':{es:'Precio de Lanzamiento',en:'Launch Price'},
+    'precio regular lifetime':{es:'Precio Regular Lifetime',en:'Regular Lifetime Price'},
+    'precio regular por dispositivo':{es:'Precio Regular por Dispositivo',en:'Regular Price per Device'},
+    'especial de navidad':{es:'Especial de Navidad',en:'Christmas Special'},
+    'oferta de fin de año':{es:'Oferta de Fin de Año',en:'Year-End Sale'},
+    'especial de año nuevo':{es:'Especial de Año Nuevo',en:'New Year Special'},
+    'black friday':{es:'Black Friday',en:'Black Friday'},
+    'cyber monday':{es:'Cyber Monday',en:'Cyber Monday'},
+    'especial san valentín':{es:'Especial San Valentín',en:"Valentine's Special"},
+    'especial día de la madre':{es:'Especial Día de la Madre',en:"Mother's Day Special"},
+    'especial día del padre':{es:'Especial Día del Padre',en:"Father's Day Special"},
+    'aniversario cj suite':{es:'Aniversario CJ Suite',en:'CJ Suite Anniversary'},
+    'promoción especial':{es:'Promoción Especial',en:'Special Promotion'}
+  };
+  function isPromoExpired(){
+    const raw=String(livePricing.promo_label||'');
+    const dm=/Hasta\s+(\d{2})\/(\d{2})\/(\d{4})/i.exec(raw);
+    if(!dm)return false;
+    const end=new Date(Number(dm[3]),Number(dm[2])-1,Number(dm[1]),23,59,59);
+    return Date.now()>end.getTime();
+  }
+  function effectivePriceUsd(){
+    if(isPromoExpired()&&livePricing.regular_price_usd&&Number(livePricing.regular_price_usd)>Number(livePricing.price_usd)){
+      return Number(livePricing.regular_price_usd);
+    }
+    return Number(livePricing.price_usd||6.99);
+  }
+  function priceDot(){return effectivePriceUsd().toFixed(2);}
   function priceComma(){return priceDot().replace('.',',');}
-  function promoTag(){const l=String(livePricing.promo_label||'').trim();return l&&!/^precio regular/i.test(l)?l:'';}
+  function promoTag(){
+    if(isPromoExpired())return '';
+    const raw=String(livePricing.promo_label||'').trim();
+    if(!raw)return '';
+    const dm=/\s*·\s*Hasta\s+(\d{2}\/\d{2}\/\d{4})/i.exec(raw);
+    const base=dm?raw.replace(dm[0],'').trim():raw;
+    const key=base.toLowerCase();
+    if(/^precio regular/i.test(key))return '';
+    const tr=PROMO_I18N[key]?(PROMO_I18N[key][lang]||base):base;
+    return dm?(tr+(lang==='en'?' · Ends '+dm[1]:' · Hasta '+dm[1])):tr;
+  }
   function getBankAllText(){return 'Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nValor: USD '+priceDot()+(promoTag()?' ('+promoTag()+')':'')+' (pago único permanente)\nConcepto OBLIGATORIO en transferencia: Pago de reproductor multimedia';}
   const T={
     es:{
