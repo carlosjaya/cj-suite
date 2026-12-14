@@ -222,7 +222,7 @@
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
   const fromCampaign=(qp.get('k')||'').toLowerCase()==='campaign';
   const testPayMode=(qp.get('test_pay')==='1'||qp.get('sandbox')==='1');
-  let payMethod='choose';
+  let payMethod='payphone';
   let pendingSandboxOrder=null;
   let lang=((qp.get('lang')||'').toLowerCase()==='en'||(!qp.get('lang')&&/^en/i.test(navigator.language||'')))?'en':'es';
   let selectedFile=null,lastWaUrl='',lastWaText='';
@@ -464,10 +464,17 @@
       $('founderBanner').style.display='none';
     }
     $('founderDocWrap').style.display='block';
-    if($('docLbl'))$('docLbl').textContent=lang==='en'?'Your National ID / Passport *':'Tu número de cédula o documento *';
+    if($('countryLbl'))$('countryLbl').textContent=lang==='en'?'Billing Country *':'País de facturación *';
+    if($('idTypeLbl'))$('idTypeLbl').textContent=lang==='en'?'ID Document Type *':'Tipo de identificación *';
+    if($('docLbl'))$('docLbl').textContent=lang==='en'?'National ID / Tax ID / Passport *':'Tu número de cédula o documento *';
     if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Official device owner record · For 100 Free Founders: non-transferable, max 3 per person (same name & phone).':'🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).';
+    if($('emailLbl'))$('emailLbl').textContent=lang==='en'?'Email address (for invoice / receipt) *':'Correo electrónico (para factura / comprobante) *';
+    if($('email2Lbl'))$('email2Lbl').textContent=lang==='en'?'Confirm email address *':'Confirmar correo electrónico *';
+    if($('addrLbl'))$('addrLbl').textContent=lang==='en'?'Billing Address *':'Dirección de facturación *';
+    if($('cityLbl'))$('cityLbl').textContent=lang==='en'?'City *':'Ciudad *';
+    if($('manualCode')&&!$('manualCode').value&&qp.get('code'))$('manualCode').value=String(qp.get('code')).replace(/\D+/g,'').slice(0,6);
     const showPaidFlow=(kind==='activation'&&!isFounderActive);
-    $('payMethodWrap').style.display=(showPaidFlow&&payMethod!=='choose')?'block':'none';
+    $('payMethodWrap').style.display=showPaidFlow?'block':'none';
     $('ppInfoCard').style.display=(showPaidFlow&&payMethod==='payphone')?'block':'none';
     $('bankBox').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
     $('receiptWrap').style.display=(isFounderActive||(showPaidFlow&&payMethod!=='bank'))?'none':'block';
@@ -475,11 +482,9 @@
     $('submitBtn').textContent=isFounderActive
       ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
       :(showPaidFlow
-        ?(payMethod==='choose'
-          ?'💳 Continuar al Pago ($'+priceDot()+')'+(promoTag()?' · '+promoTag():'')
-          :(payMethod==='payphone'
-            ?(testPayMode?'🧪 Pagar USD '+priceDot()+' con PayPhone (Simulación $0 reales)':'💳 Pagar USD '+priceDot()+' con PayPhone (Automático)')
-            :'🏦 Enviar comprobante de transferencia para validar'))
+        ?(payMethod==='payphone'
+          ?(testPayMode?(lang==='en'?'🧪 Pay USD '+priceDot()+' with PayPhone (Sandbox $0)':'🧪 Pagar USD '+priceDot()+' con PayPhone (Simulación $0 reales)'):(lang==='en'?'💳 Pay USD '+priceDot()+' with PayPhone (Instant)':'💳 Pagar USD '+priceDot()+' con PayPhone (Automático)'))
+          :(lang==='en'?'🏦 Submit Bank Transfer Receipt':'🏦 Enviar comprobante de transferencia para validar'))
         :T[lang].submit);
     $('betaNote').innerHTML=lang==='en'
       ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% functional apps today on Android & Windows PC.<br>⬇️ Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>'
