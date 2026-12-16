@@ -6,7 +6,7 @@ import {
   calcPayphoneSettlement,
   buildSriInvoiceXml,
   validateBillingPayload
-} from '../../lib/ecuador_sri.js';
+} from '../../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -36,20 +36,25 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function fetchActivePriceCents(sbUrl, sbKey) {
-  if (!sbKey) return LICENSE_PRICE_CENTS;
+async function fetchActivePricingConfig(sbUrl, sbKey) {
+  const def = { priceCents: LICENSE_PRICE_CENTS, sriTaxRegime: '' };
+  if (!sbKey) return def;
   try {
     const r = await fetch(`${sbUrl}/rest/v1/rpc/get_active_pricing`, {
       method: 'POST',
       headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_product: 'cj_xplayer' })
     });
-    if (!r.ok) return LICENSE_PRICE_CENTS;
+    if (!r.ok) return def;
     const j = await r.json();
     const cents = Number(j && j.price_cents);
-    if (Number.isInteger(cents) && cents >= 50 && cents <= 99900) return cents;
+    const reg = String((j && j.sri_tax_regime) || '').trim().toLowerCase();
+    return {
+      priceCents: (Number.isInteger(cents) && cents >= 50 && cents <= 99900) ? cents : LICENSE_PRICE_CENTS,
+      sriTaxRegime: ['rimpe_negocio_popular', 'rimpe_emprendedor', 'regimen_general'].includes(reg) ? reg : ''
+    };
   } catch {}
-  return LICENSE_PRICE_CENTS;
+  return def;
 }
 
 export async function onRequestPost(context) {
@@ -71,8 +76,9 @@ export async function onRequestPost(context) {
   const hasProdToken = Boolean(env.PAYPHONE_TOKEN && env.PAYPHONE_STORE_ID);
   const effectiveMode = mode === 'production' && hasProdToken ? 'production' : 'sandbox';
   const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
-  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
-  const activeCents = env.SKIP_SUPABASE === '1' ? LICENSE_PRICE_CENTS : await fetchActivePriceCents(sbUrl, sbKey);
+  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu');
+  const livePricing = env.SKIP_SUPABASE === '1' ? { priceCents: LICENSE_PRICE_CENTS, sriTaxRegime: '' } : await fetchActivePricingConfig(sbUrl, sbKey);
+  const activeCents = livePricing.priceCents;
 
   let ppResult;
   if (effectiveMode === 'production') {
@@ -138,7 +144,7 @@ export async function onRequestPost(context) {
     issuerLegalName: String(env.SRI_ISSUER_NAME || 'CELI OCHOA SANDRA LIZETH'),
     issuerTradeName: String(env.SRI_TRADE_NAME || 'CJ SUITE SOFTWARE'),
     issuerAddress: String(env.SRI_ISSUER_ADDRESS || 'QUITO, POMASQUI, JULIAN ARBAIZA OE2-430 Y OE3F'),
-    regime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
+    regime: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
     secuencial: seq,
     buyer,
     amountCents: activeCents,
@@ -191,6 +197,8 @@ export async function onRequestPost(context) {
     settlement,
     sri: {
       environment: sriEnv,
+      regime: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
+      ivaRate: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular') === 'rimpe_negocio_popular' ? 0 : 15,
       accessKey: invoice.claveAcceso,
       sequential: invoice.secuencial,
       xmlHashSha256: xmlHash,
