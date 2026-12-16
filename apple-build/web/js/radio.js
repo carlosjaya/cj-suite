@@ -3,6 +3,25 @@
   var MIRRORS=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info','https://fi1.api.radio-browser.info'];
   var K_FAV='cj_radio_favs_v1', K_CUSTOM='cj_radio_custom_v1', K_OV='cj_radio_overrides_v1', K_REC='cj_radio_recents_v1', K_COUNTRY='cj_radio_country_v1';
   var audio=new Audio(); audio.preload='none';
+  var cjWakeLock=null;
+  function cjKeepAwake(on){
+    try{if(g.cjDesktop&&typeof g.cjDesktop.keepAwake==='function')g.cjDesktop.keepAwake(!!on);}catch(e){}
+    try{
+      if(g.navigator&&g.navigator.wakeLock&&g.navigator.wakeLock.request){
+        if(on&&!cjWakeLock){g.navigator.wakeLock.request('screen').then(function(l){cjWakeLock=l;l.addEventListener('release',function(){cjWakeLock=null;});}).catch(function(){});}
+        else if(!on&&cjWakeLock){cjWakeLock.release().catch(function(){});cjWakeLock=null;}
+      }
+    }catch(e){}
+  }
+  function cjSyncWake(){
+    var active=!audio.paused&&!audio.ended;
+    if(!active&&g.document){var vids=g.document.querySelectorAll('video');for(var i=0;i<vids.length;i++){if(!vids[i].paused&&!vids[i].ended){active=true;break;}}}
+    cjKeepAwake(active);
+  }
+  ['playing','pause','ended','error'].forEach(function(ev){
+    audio.addEventListener(ev,cjSyncWake);
+    if(g.document)g.document.addEventListener(ev,cjSyncWake,true);
+  });
   var queue=[], idx=-1, cur=null, sleepTimer=null, onAnyUpdate=null;
 
   function proxied(u){return (g.XtreamPlatform&&g.XtreamPlatform.url)?g.XtreamPlatform.url(u):u;}
@@ -155,21 +174,24 @@
     if(old)old.remove();
     var ov=document.createElement('div');
     ov.id='cjRadioOverlay';
-    ov.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#0c1522;color:#f3f5fa;display:flex;flex-direction:column;padding:14px;font-family:sans-serif;overflow:hidden;';
+    ov.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#0c1522;color:#f3f5fa;display:flex;flex-direction:column;padding:46px 18px 14px 18px;font-family:sans-serif;overflow:hidden;';
 
     var head=document.createElement('div');
-    head.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;';
+    head.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
     function mkBtn(t,fn,gold){
       var b=document.createElement('button'); b.type='button'; b.textContent=t;
-      b.style.cssText='padding:7px 11px;border-radius:8px;border:1px solid #2b3d54;cursor:pointer;font-size:12px;'+(gold?'background:#efc46e;color:#0c1522;font-weight:bold;':'background:#162234;color:#f3f5fa;');
+      b.style.cssText='padding:8px 13px;border-radius:10px;border:1px solid #2b3d54;cursor:pointer;font-size:12.5px;'+(gold?'background:#efc46e;color:#0c1522;font-weight:bold;':'background:#162234;color:#f3f5fa;');
       b.onclick=fn; return b;
     }
     var title=document.createElement('strong');
     title.textContent='📻 CJ Radio v.1 · Independiente (0 sesiones IPTV · Gratis)';
     title.style.cssText='flex:1;color:#efc46e;font-size:16px;';
-    head.appendChild(mkBtn('‹ Cerrar',function(){ov.remove();onAnyUpdate=null;syncMiniBar();}));
+    function closeRadioOverlay(){ov.remove();onAnyUpdate=null;syncMiniBar();document.removeEventListener('keydown',onRadioEsc);}
+    function onRadioEsc(ev){if(ev.key==='Escape')closeRadioOverlay();}
+    document.addEventListener('keydown',onRadioEsc);
+    head.appendChild(mkBtn('‹ Cerrar Radio',closeRadioOverlay,true));
     head.appendChild(title);
-    head.appendChild(mkBtn('+ Emisora',addCustom,true));
+    head.appendChild(mkBtn('+ Emisora',addCustom));
     head.appendChild(mkBtn('⇄ M3U/PLS',importExport));
     head.appendChild(mkBtn('?',function(){alert('CJ Radio funciona sin cuenta IPTV y sigue activo aunque caduque el período de prueba.\n\n• Pulsa el botón de país (ej. Ecuador ▾) para elegir emisoras de cualquier país del mundo.\n• Al entrar a ★ Favoritos, las URLs se actualizan automáticamente si una emisora cambió.\n• Pulsa + Emisora para agregar una URL directa (MP3/AAC/HLS) o ✏ URL para editar/restaurar.');}));
     ov.appendChild(head);
