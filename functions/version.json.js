@@ -32,8 +32,11 @@ export async function onRequestGet(context) {
       const vers = (data && data.ota_versions) || {};
       if (data && data.updated_at) updatedAt = String(data.updated_at);
 
-      const testTarget = String((data && data.ota_test_device_id) || '').trim().toUpperCase();
-      if (testTarget && ((reqDev && reqDev === testTarget) || (reqCode && reqCode === testTarget))) {
+      const rawTestTargets = String((data && data.ota_test_device_id) || '')
+        .split(/[\s,;]+/)
+        .map((x) => x.trim().toUpperCase())
+        .filter(Boolean);
+      if (rawTestTargets.length && ((reqDev && rawTestTargets.includes(reqDev)) || (reqCode && rawTestTargets.includes(reqCode)))) {
         testDeviceMatched = true;
       }
 
