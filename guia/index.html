@@ -35,8 +35,24 @@
       border: 1.8px solid rgba(239,196,110,0.58); border-radius: 18px; padding: 20px;
     }
     .card h2 { font-size: 1.2rem; color: #f6d586; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(239,196,110,0.35); }
-    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #dde8fa; font-size: 0.95rem; }
-    .card ul strong { color: #fae09c; }
+    .card ul, .card ol { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #dde8fa; font-size: 0.94rem; }
+    .card ul strong, .card ol strong { color: #fae09c; }
+    .section-heading { font-size: 1.38rem; font-weight: 900; color: #f6d586; margin: 30px 0 12px; }
+    .jump-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .jump-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+      background: rgba(16,32,58,0.92); border: 1px solid rgba(239,196,110,0.5); color: #fff6dc;
+      font-size: 0.84rem; font-weight: 700; text-decoration: none;
+    }
+    .jump-pill:hover { border-color: #67d8f5; color: #bae6fd; }
+    .manual-card { scroll-margin-top: 18px; }
+    .manual-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(239,196,110,0.35); }
+    .manual-head h3 { font-size: 1.15rem; color: #f6d586; margin: 0; }
+    .plat-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .plat-badge.op { background: rgba(34,197,94,0.16); border: 1px solid rgba(74,222,128,0.6); color: #86efac; }
+    .plat-badge.beta { background: rgba(245,158,11,0.16); border: 1px solid rgba(251,191,36,0.65); color: #fde68a; }
+    .plat-badge.off { background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.45); color: #cbd5e1; }
+    .step-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(103,216,245,0.16); color: #7dd3fc; font-weight: 800; font-size: 0.78rem; margin-right: 4px; }
     .notice {
       margin-top: 24px; padding: 16px 20px; border-radius: 16px;
       background: linear-gradient(90deg, #8e131b, #b51a25, #8e131b);
@@ -63,6 +79,105 @@
       <a class="btn green" href="https://wa.me/593985797412?text=Hola%20Carlos%2C%20necesito%20ayuda%20o%20activaci%C3%B3n%20de%20CJ%20XPlayer%20v.1" target="_blank" rel="noopener">💬 WhatsApp</a>
     </div>
   </header>
+
+  <nav class="jump-bar" aria-label="Manuales por plataforma">
+    <a class="jump-pill" href="#android">📺 Manual Android / TV / Fire OS</a>
+    <a class="jump-pill" href="#windows">💻 Manual Windows PC</a>
+    <a class="jump-pill" href="#web">🌐 Manual Web Gratis</a>
+    <a class="jump-pill" href="#macos">🖥️ Manual macOS</a>
+    <a class="jump-pill" href="#ios">📱 Manual iPhone / iPad</a>
+    <a class="jump-pill" href="#lg">📺 Manual LG webOS</a>
+    <a class="jump-pill" href="#samsung">📺 Manual Samsung Tizen</a>
+  </nav>
+
+  <h2 id="manuales" class="section-heading">📘 Manuales Oficiales por Plataforma (Descarga · Instalación · Funcionamiento)</h2>
+  <section class="grid">
+    <article id="android" class="card manual-card">
+      <div class="manual-head">
+        <h3>📺 Android · Android TV · Google TV · Fire TV · TV Box</h3>
+        <span class="plat-badge op" data-guide-badge="android">✅ 100 % Operativa</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> En tu TV abre <strong>Downloader</strong> e ingresa el código oficial <strong>9289580</strong> (o en celular toca <a href="https://cj-suite.pages.dev/descargas/" style="color:#f5d484;">Descargar APK</a>). También puedes copiar <code>CJ_XPlayer_v1.apk</code> en una memoria USB.</li>
+        <li><span class="step-tag">Instalación</span> Abre el archivo descargado y autoriza <em>“Instalar apps desconocidas”</em> para Downloader o tu explorador de archivos. En Android TV, Google TV, Fire TV (Android) y TV Box la instalación conserva tus listas al actualizar.</li>
+        <li><span class="step-tag">Funcionamiento</span> Celulares y tablets Android son <strong>100 % gratis</strong> e incluyen <strong>CJ XRemote Híbrido</strong> (controla tu TV o PC por Wi-Fi o puente cifrado sin configurar el router). En TV usa <strong>AUTO Inteligente</strong> para pegar tu cuenta, disfruta <strong>CJ Radio</strong> gratis sin cuenta IPTV y activa tu licencia permanente por QR cuando gustes.</li>
+      </ol>
+    </article>
+
+    <article id="windows" class="card manual-card">
+      <div class="manual-head">
+        <h3>💻 Windows PC / Laptop (.EXE)</h3>
+        <span class="plat-badge op" data-guide-badge="windows">✅ 100 % Operativa</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> Entra a <a href="https://cj-suite.pages.dev/descargas/" style="color:#f5d484;">Centro de Descargas</a> y pulsa <strong>Descargar .EXE</strong> (<code>CJ_XPlayer_Windows_v1_Setup.exe</code>).</li>
+        <li><span class="step-tag">Instalación</span> Ejecuta el instalador. Si Windows Defender SmartScreen muestra aviso de aplicación nueva, pulsa <em>Más información → Ejecutar de todas formas</em>. La instalación finaliza en segundos y crea el acceso directo en el Escritorio.</li>
+        <li><span class="step-tag">Funcionamiento</span> Pega tu lista Xtream/M3U en <strong>AUTO Inteligente</strong>, usa pantalla completa, <strong>MultiView</strong>, <strong>CJ Radio</strong> gratuita y controla tu PC desde el celular con <strong>CJ XRemote</strong> (al tocar tu PC desde el celular se abre el código de vinculación automáticamente, incluso en Wi-Fi 6/7).</li>
+      </ol>
+    </article>
+
+    <article id="web" class="card manual-card">
+      <div class="manual-head">
+        <h3>🌐 Reproductor Web Gratis (Sin instalar)</h3>
+        <span class="plat-badge op" data-guide-badge="web">✅ 100 % Operativa</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> <strong>No requiere descarga.</strong> Abre <a href="https://cj-suite.pages.dev/player/" style="color:#f5d484;">https://cj-suite.pages.dev/player/</a> desde Chrome, Edge, Safari o el navegador de tu TV.</li>
+        <li><span class="step-tag">Instalación</span> Opcional: en celular o PC elige <em>Agregar a pantalla de inicio / Instalar app</em> para abrirlo como aplicación a pantalla completa.</li>
+        <li><span class="step-tag">Funcionamiento</span> 100 % gratuito para probar y reproducir tus listas M3U / Xtream compatibles y escuchar <strong>CJ Radio</strong> al instante sin instalar nada.</li>
+      </ol>
+    </article>
+
+    <article id="macos" class="card manual-card">
+      <div class="manual-head">
+        <h3>🖥️ macOS (iMac &amp; MacBook · .DMG)</h3>
+        <span class="plat-badge beta" data-guide-badge="macos">🧪 En fase de pruebas</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> En <a href="https://cj-suite.pages.dev/descargas/" style="color:#f5d484;">Descargas</a> elige <strong>Mac M1–M4 (Apple Silicon)</strong> si tu Mac es chip M, o <strong>Mac Intel</strong> si es procesador Intel.</li>
+        <li><span class="step-tag">Instalación</span> Abre el archivo <code>.dmg</code> y arrastra <strong>CJ XTREAM PLAYER</strong> a la carpeta <em>Aplicaciones</em>. La primera vez haz <strong>clic derecho → Abrir</strong> (o autoriza en <em>Ajustes del Sistema → Privacidad y Seguridad → Abrir de todos modos</em>).</li>
+        <li><span class="step-tag">Funcionamiento</span> Compatible con cuentas Xtream/M3U, <strong>CJ Radio</strong>, pantalla horizontal y control remoto <strong>CJ XRemote</strong> desde tu celular.</li>
+      </ol>
+    </article>
+
+    <article id="ios" class="card manual-card">
+      <div class="manual-head">
+        <h3>📱 iPhone &amp; iPad (iOS · Safari / .IPA)</h3>
+        <span class="plat-badge beta" data-guide-badge="ios">🧪 En fase de pruebas</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> Opción rápida y gratis: abre <a href="https://cj-suite.pages.dev/player/" style="color:#f5d484;">/player/</a> en <strong>Safari</strong>. Opción avanzada: descarga <code>CJ_XPlayer_iOS_v1.ipa</code> cuando esté habilitado en Descargas.</li>
+        <li><span class="step-tag">Instalación</span> En Safari toca <em>Compartir → Agregar a pantalla de inicio</em> (acceso inmediato sin App Store). Para el paquete <code>.ipa</code> nativo usa <em>AltStore, Sideloadly o Xcode</em> con tu Apple ID.</li>
+        <li><span class="step-tag">Funcionamiento</span> Reproduce tus listas personales, gestiona favoritos y escucha <strong>CJ Radio</strong> desde iPhone o iPad sin cargos adicionales.</li>
+      </ol>
+    </article>
+
+    <article id="lg" class="card manual-card">
+      <div class="manual-head">
+        <h3>📺 LG webOS Smart TV (.IPK)</h3>
+        <span class="plat-badge beta" data-guide-badge="lg">🧪 En fase de pruebas</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> Descarga <code>CJ_XPlayer_LG_webOS_v1.ipk</code> desde <a href="https://cj-suite.pages.dev/descargas/" style="color:#f5d484;">Centro de Descargas</a> (cuando esté activo) en tu PC o memoria USB.</li>
+        <li><span class="step-tag">Instalación</span> En tu TV LG instala la app gratuita <em>Developer Mode</em> desde LG Content Store, activa <em>Dev Mode</em> y <em>Key Server</em>, y envía el archivo <code>.ipk</code> desde tu PC usando <strong>webOS Dev Manager</strong>.</li>
+        <li><span class="step-tag">Funcionamiento</span> Maneja la interfaz con el Magic Remote o mando físico (<code>▲▼◀▶</code>, <code>OK</code>, <code>CH+/CH−</code>), escucha <strong>CJ Radio</strong>, navega carpetas de <em>Eventos del Día</em> y vincula tu celular con <strong>CJ XRemote</strong>.</li>
+      </ol>
+    </article>
+
+    <article id="samsung" class="card manual-card">
+      <div class="manual-head">
+        <h3>📺 Samsung Tizen Smart TV (.WGT)</h3>
+        <span class="plat-badge beta" data-guide-badge="samsung">🧪 En fase de pruebas</span>
+      </div>
+      <ol>
+        <li><span class="step-tag">Descarga</span> Descarga <code>CJ_XPlayer_Samsung_Tizen_v1.wgt</code> desde <a href="https://cj-suite.pages.dev/descargas/" style="color:#f5d484;">Centro de Descargas</a> (cuando esté activo) en tu PC o memoria USB.</li>
+        <li><span class="step-tag">Instalación</span> En tu TV Samsung abre <em>Apps</em>, marca <strong>12345</strong> con el control para activar el <em>Modo Desarrollador</em>, escribe la IP de tu PC, reinicia el TV e instala el paquete <code>.wgt</code> con <strong>Tizen Studio</strong> (o instalador USB certificado cuando esté disponible).</li>
+        <li><span class="step-tag">Funcionamiento</span> Control total con mando Samsung (<code>▲▼◀▶</code>, <code>OK</code>, <code>CH+/CH−</code>), <strong>CJ Radio</strong> sin reposo, listas Xtream/M3U, <em>Eventos del Día</em> y control remoto <strong>CJ XRemote</strong> desde el celular.</li>
+      </ol>
+    </article>
+  </section>
+
+  <h2 class="section-heading">✨ Funciones Incluidas en CJ XTREAM PLAYER v.1</h2>
 
   <section class="grid">
     <article class="card">
@@ -136,5 +251,30 @@
     <p><strong>Carlos Jaya C.</strong> · WhatsApp: <a href="https://wa.me/593985797412?text=Hola%20Carlos%2C%20necesito%20ayuda%20o%20activaci%C3%B3n%20de%20CJ%20XPlayer%20v.1" target="_blank" rel="noopener">+593 98 579 7412</a> · <a href="https://cj-suite.pages.dev/descargas/">Centro de Descargas</a> · <a href="https://cj-suite.pages.dev/">Sitio Oficial CJ Suite v.1</a></p>
   </footer>
 </div>
+<script>
+(function syncGuideBadges(){
+  var SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+  fetch(SUPABASE_URL + '/rest/v1/rpc/get_active_pricing', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_product: 'cj_xplayer' })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var cat = (d && d.platform_catalog) || {};
+      document.querySelectorAll('[data-guide-badge]').forEach(function(el){
+        var k = el.getAttribute('data-guide-badge');
+        var cfg = cat[k];
+        if(!cfg) return;
+        var enabled = Boolean(cfg.enabled);
+        var isOp = cfg.stage === 'operational';
+        el.className = 'plat-badge ' + (!enabled ? 'off' : (isOp ? 'op' : 'beta'));
+        el.textContent = !enabled
+          ? (isOp ? '🔒 Pausada temporalmente' : '🔒 En fase de pruebas (pausada)')
+          : (isOp ? '✅ 100 % Operativa' : '🧪 En fase de pruebas');
+      });
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>

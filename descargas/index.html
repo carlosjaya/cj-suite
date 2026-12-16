@@ -56,6 +56,34 @@
     .card .meta { font-size: 0.8rem; color: #f3cc73; font-weight: 700; }
     .card .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .card .actions .btn { flex: 1; padding: 9px 11px; font-size: 0.88rem; }
+    .plat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .plat-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      letter-spacing: 0.2px; white-space: nowrap;
+    }
+    .plat-badge.op { background: rgba(34,197,94,0.16); border: 1px solid rgba(74,222,128,0.6); color: #86efac; }
+    .plat-badge.beta { background: rgba(245,158,11,0.16); border: 1px solid rgba(251,191,36,0.65); color: #fde68a; }
+    .plat-badge.off { background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.45); color: #cbd5e1; }
+    .plat-disabled { opacity: 0.68; border-color: rgba(148,163,184,0.35) !important; }
+    .plat-disabled .dl-link {
+      background: rgba(51,65,85,0.65) !important; border-color: rgba(148,163,184,0.4) !important;
+      color: #cbd5e1 !important; pointer-events: none; cursor: not-allowed;
+    }
+    .plat-disabled .copy-box { opacity: 0.45; pointer-events: none; }
+    .plat-off-msg {
+      display: none; margin-top: 6px; padding: 7px 10px; border-radius: 9px;
+      background: rgba(15,23,42,0.85); border: 1px dashed rgba(148,163,184,0.45);
+      color: #cbd5e1; font-size: 0.8rem;
+    }
+    .plat-disabled .plat-off-msg { display: block; }
+    .live-bar {
+      margin-top: 14px; padding: 11px 16px; border-radius: 14px;
+      background: rgba(12,26,48,0.88); border: 1.5px solid rgba(103,216,245,0.42);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.88rem; color: #dbeafe;
+    }
+    .btn.manual { background: rgba(15,35,66,0.92); border-color: rgba(103,216,245,0.55); color: #bae6fd; }
     .copy-box {
       display: flex; align-items: center; gap: 8px; margin-top: 8px;
       background: rgba(6,14,28,0.88); border: 1px solid #e6bc64; border-radius: 10px; padding: 8px 10px;
@@ -83,10 +111,15 @@
     </div>
     <div class="top-actions">
       <a class="btn gold" href="https://cj-suite.pages.dev/player/">▶ Reproductor Web Gratis</a>
-      <a class="btn" href="https://cj-suite.pages.dev/guia/">📖 Guía de Uso</a>
+      <a class="btn" href="https://cj-suite.pages.dev/guia/">📖 Manuales por Plataforma</a>
       <a class="btn green" href="https://wa.me/593985797412?text=Hola%20Carlos%2C%20necesito%20ayuda%20o%20activaci%C3%B3n%20de%20CJ%20XPlayer%20v.1" target="_blank" rel="noopener">💬 WhatsApp +593 98 579 7412</a>
     </div>
   </header>
+
+  <div id="liveCatalogBar" class="live-bar">
+    <span>🔄 Verificando disponibilidad oficial en tiempo real…</span>
+    <a href="https://cj-suite.pages.dev/guia/#manuales" style="color:#f5d484;font-weight:800;text-decoration:none;">📖 Ver todos los manuales →</a>
+  </div>
 
   <h2 class="section-title">🖼️ Afiche Único Todo en Uno (ligero y rápido para enviar por WhatsApp)</h2>
   <section class="card featured" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;">
@@ -101,14 +134,19 @@
   </section>
 
   <h2 class="section-title">📺 Android · Android TV · Google TV · Fire TV · TV Box (Downloader 9289580)</h2>
-  <section class="dl-banner">
+  <section class="dl-banner" data-platform="android">
     <div>
-      <div style="font-weight:800;color:#fff6dc;">Mismo código Downloader oficial:</div>
+      <div class="plat-head">
+        <div style="font-weight:800;color:#fff6dc;">Mismo código Downloader oficial:</div>
+        <span class="plat-badge op" data-badge="android">✅ 100 % Operativa</span>
+      </div>
       <div class="code-big">9289580</div>
-      <div style="margin-top:6px;color:#c7d6ef;font-size:0.9rem;">Enlace corto: <a href="https://aftv.news/9289580" style="color:#f5d484;font-weight:800;">https://aftv.news/9289580</a></div>
+      <div style="margin-top:6px;color:#c7d6ef;font-size:0.9rem;">Enlace corto: <a class="dl-link" data-href="https://aftv.news/9289580" href="https://aftv.news/9289580" style="color:#f5d484;font-weight:800;">https://aftv.news/9289580</a></div>
+      <div class="plat-off-msg">🔒 Descarga desactivada temporalmente desde el panel administrativo.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <a class="btn gold" href="/apk">⬇ Descargar CJ_XPlayer_v1.apk</a>
+        <a class="btn gold dl-link" data-href="/apk" data-label="⬇ Descargar CJ_XPlayer_v1.apk" href="/apk">⬇ Descargar CJ_XPlayer_v1.apk</a>
         <button class="btn" type="button" onclick="copyText('9289580', this)">📋 Copiar 9289580</button>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#android">📖 Manual Android / TV</a>
       </div>
     </div>
     <div style="color:#d6e3f7;font-size:0.9rem;">
@@ -122,68 +160,106 @@
 
   <h2 class="section-title">🌐 Todas las plataformas descargables</h2>
   <section class="grid">
-    <article class="card featured">
+    <article class="card featured" data-platform="web">
       <div>
-        <h3>⚡ Reproductor Web Gratis (Sin instalar)</h3>
+        <div class="plat-head">
+          <h3>⚡ Reproductor Web Gratis (Sin instalar)</h3>
+          <span class="plat-badge op" data-badge="web">✅ 100 % Operativa</span>
+        </div>
         <p class="meta">Celular · Tablet · iPhone · iPad · PC · Mac · TV</p>
         <div class="copy-box">
           <code>https://cj-suite.pages.dev/player/</code>
           <button class="btn" type="button" style="padding:5px 9px;font-size:0.8rem;" onclick="copyText('https://cj-suite.pages.dev/player/', this)">📋 Copiar</button>
         </div>
+        <div class="plat-off-msg">🔒 Acceso web pausado temporalmente por el administrador.</div>
       </div>
-      <div class="actions"><a class="btn gold" href="https://cj-suite.pages.dev/player/">▶ Abrir Web Player</a></div>
+      <div class="actions">
+        <a class="btn gold dl-link" data-href="https://cj-suite.pages.dev/player/" data-label="▶ Abrir Web Player" href="https://cj-suite.pages.dev/player/">▶ Abrir Web Player</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#web">📖 Manual Web</a>
+      </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-platform="windows">
       <div>
-        <h3>💻 Windows PC / Laptop (.EXE)</h3>
+        <div class="plat-head">
+          <h3>💻 Windows PC / Laptop (.EXE)</h3>
+          <span class="plat-badge op" data-badge="windows">✅ 100 % Operativa</span>
+        </div>
         <p class="meta">Windows 10 / 11 · Pantalla horizontal + Control desde celular</p>
         <div class="copy-box">
           <code>https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe</code>
           <button class="btn" type="button" style="padding:5px 9px;font-size:0.8rem;" onclick="copyText('https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe', this)">📋</button>
         </div>
+        <div class="plat-off-msg">🔒 Instalador desactivado temporalmente por el administrador.</div>
       </div>
-      <div class="actions"><a class="btn gold" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe">⬇ Descargar .EXE</a></div>
+      <div class="actions">
+        <a class="btn gold dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe" data-label="⬇ Descargar .EXE" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe">⬇ Descargar .EXE</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#windows">📖 Manual Windows</a>
+      </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-platform="macos">
       <div>
-        <h3>🖥️ macOS (iMac &amp; MacBook .DMG)</h3>
+        <div class="plat-head">
+          <h3>🖥️ macOS (iMac &amp; MacBook .DMG)</h3>
+          <span class="plat-badge beta" data-badge="macos">🧪 En fase de pruebas</span>
+        </div>
         <p class="meta">Apple Silicon (M1–M4) e Intel (x64)</p>
         <p style="margin-top:4px;">Abre el .dmg y arrastra a Aplicaciones. La primera vez: clic derecho → Abrir.</p>
+        <div class="plat-off-msg">🔒 Instalador desactivado temporalmente. Se habilitará automáticamente al activarlo en CJ XAdmin.</div>
       </div>
       <div class="actions">
-        <a class="btn gold" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg">⬇ Mac M1–M4 (.DMG)</a>
-        <a class="btn" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg">⬇ Mac Intel (.DMG)</a>
+        <a class="btn gold dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg" data-label="⬇ Mac M1–M4 (.DMG)" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg">⬇ Mac M1–M4 (.DMG)</a>
+        <a class="btn dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg" data-label="⬇ Mac Intel (.DMG)" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg">⬇ Mac Intel (.DMG)</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#macos">📖 Manual macOS</a>
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-platform="ios">
       <div>
-        <h3>📱 iPhone &amp; iPad (iOS)</h3>
+        <div class="plat-head">
+          <h3>📱 iPhone &amp; iPad (iOS)</h3>
+          <span class="plat-badge beta" data-badge="ios">🧪 En fase de pruebas</span>
+        </div>
         <p class="meta">Gratis en Safari (/player/) + Paquete nativo .IPA</p>
         <p style="margin-top:4px;">En Safari abre <code>/player/</code> → <em>Compartir → Agregar a pantalla de inicio</em>, o instala el <code>.ipa</code> con AltStore / Sideloadly / Xcode.</p>
+        <div class="plat-off-msg">🔒 Instalador .IPA desactivado temporalmente. Se habilitará automáticamente al activarlo en CJ XAdmin.</div>
       </div>
       <div class="actions">
-        <a class="btn gold" href="https://cj-suite.pages.dev/player/">▶ Abrir Safari</a>
-        <a class="btn" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_iOS_v1.ipa">⬇ Descargar .IPA</a>
+        <a class="btn gold dl-link" data-href="https://cj-suite.pages.dev/player/" data-label="▶ Abrir Safari" href="https://cj-suite.pages.dev/player/">▶ Abrir Safari</a>
+        <a class="btn dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_iOS_v1.ipa" data-label="⬇ Descargar .IPA" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_iOS_v1.ipa">⬇ Descargar .IPA</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#ios">📖 Manual iOS</a>
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-platform="lg">
       <div>
-        <h3>📺 LG webOS Smart TV (.IPK)</h3>
+        <div class="plat-head">
+          <h3>📺 LG webOS Smart TV (.IPK)</h3>
+          <span class="plat-badge beta" data-badge="lg">🧪 En fase de pruebas</span>
+        </div>
         <p class="meta">webOS Dev Manager · Mando físico CH+/CH−</p>
+        <div class="plat-off-msg">🔒 Instalador LG desactivado temporalmente. Se habilitará automáticamente al activarlo en CJ XAdmin.</div>
       </div>
-      <div class="actions"><a class="btn gold" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_LG_webOS_v1.ipk">⬇ Descargar LG (.IPK)</a></div>
+      <div class="actions">
+        <a class="btn gold dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_LG_webOS_v1.ipk" data-label="⬇ Descargar LG (.IPK)" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_LG_webOS_v1.ipk">⬇ Descargar LG (.IPK)</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#lg">📖 Manual LG webOS</a>
+      </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-platform="samsung">
       <div>
-        <h3>📺 Samsung Tizen Smart TV (.WGT)</h3>
+        <div class="plat-head">
+          <h3>📺 Samsung Tizen Smart TV (.WGT)</h3>
+          <span class="plat-badge beta" data-badge="samsung">🧪 En fase de pruebas</span>
+        </div>
         <p class="meta">Tizen Studio / Modo Desarrollador · Mando físico CH+/CH−</p>
+        <div class="plat-off-msg">🔒 Instalador Samsung desactivado temporalmente. Se habilitará automáticamente al activarlo en CJ XAdmin.</div>
       </div>
-      <div class="actions"><a class="btn gold" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Samsung_Tizen_v1.wgt">⬇ Descargar Samsung (.WGT)</a></div>
+      <div class="actions">
+        <a class="btn gold dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Samsung_Tizen_v1.wgt" data-label="⬇ Descargar Samsung (.WGT)" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Samsung_Tizen_v1.wgt">⬇ Descargar Samsung (.WGT)</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#samsung">📖 Manual Samsung</a>
+      </div>
     </article>
   </section>
 
@@ -201,6 +277,54 @@ function copyText(txt, btn){
     navigator.clipboard.writeText(txt).then(function(){ btn.textContent = '✓ Copiado'; setTimeout(function(){ btn.textContent = old; }, 1600); });
   } else { prompt('Copia este enlace:', txt); }
 }
+
+(function syncLivePlatformCatalog(){
+  var SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+  function applyCatalog(data){
+    var cat = (data && data.platform_catalog) || {};
+    document.querySelectorAll('[data-platform]').forEach(function(el){
+      var key = el.getAttribute('data-platform');
+      var cfg = cat[key] || { enabled: (key === 'android' || key === 'windows' || key === 'web'), stage: (key === 'android' || key === 'windows' || key === 'web') ? 'operational' : 'beta' };
+      var enabled = Boolean(cfg.enabled);
+      var isOp = cfg.stage === 'operational';
+      var badge = el.querySelector('[data-badge="' + key + '"]');
+      if(badge){
+        badge.className = 'plat-badge ' + (!enabled ? 'off' : (isOp ? 'op' : 'beta'));
+        badge.textContent = !enabled
+          ? (isOp ? '🔒 Pausada temporalmente' : '🔒 En fase de pruebas (pausada)')
+          : (isOp ? '✅ 100 % Operativa' : '🧪 En fase de pruebas');
+      }
+      el.classList.toggle('plat-disabled', !enabled);
+      el.querySelectorAll('.dl-link').forEach(function(a){
+        var origHref = a.getAttribute('data-href') || a.getAttribute('href');
+        var origLbl = a.getAttribute('data-label') || a.textContent;
+        if(enabled){
+          a.setAttribute('href', origHref);
+          a.removeAttribute('aria-disabled');
+          a.textContent = origLbl;
+        } else {
+          a.removeAttribute('href');
+          a.setAttribute('aria-disabled', 'true');
+          if(a.classList.contains('btn')) a.textContent = '🔒 Descarga pausada';
+        }
+      });
+    });
+    var bar = document.getElementById('liveCatalogBar');
+    if(bar){
+      var opLbl = (data && data.functional_platforms_label) || 'Android, Windows PC y Web';
+      var betaLbl = (data && data.beta_platforms_label) ? String(data.beta_platforms_label).trim() : '';
+      bar.innerHTML = '<span><strong>✅ 100 % Operativa:</strong> ' + opLbl + (betaLbl ? ' &nbsp;·&nbsp; <strong>🧪 En fase de pruebas (disponible):</strong> ' + betaLbl : '') + '</span><a href="https://cj-suite.pages.dev/guia/#manuales" style="color:#f5d484;font-weight:800;text-decoration:none;">📖 Manuales por plataforma →</a>';
+    }
+  }
+  fetch(SUPABASE_URL + '/rest/v1/rpc/get_active_pricing', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_product: 'cj_xplayer' })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if(d) applyCatalog(d); })
+    .catch(function(){ applyCatalog(null); });
+})();
 </script>
 </body>
 </html>
