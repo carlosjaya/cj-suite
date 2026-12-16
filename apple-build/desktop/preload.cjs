@@ -68,7 +68,8 @@ ipcRenderer.on('cj-mpv:event', (_ev, ev) => {
 });
 
 contextBridge.exposeInMainWorld('cjDesktop', {
-  keepAwake: (on) => ipcRenderer.send('cj:keep-awake', Boolean(on))
+  keepAwake: (on) => ipcRenderer.send('cj:keep-awake', Boolean(on)),
+  focusWindow: () => ipcRenderer.send('cj:focus-window')
 });
 
 contextBridge.exposeInMainWorld('XtreamDesktop', {

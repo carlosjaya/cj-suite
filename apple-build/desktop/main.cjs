@@ -18,6 +18,15 @@ function setKeepAwake(on) {
   } catch {}
 }
 ipcMain.on('cj:keep-awake', (_ev, on) => setKeepAwake(Boolean(on)));
+ipcMain.on('cj:focus-window', () => {
+  try {
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+  } catch {}
+});
 
 app.commandLine.appendSwitch('enable-blink-features', 'AudioVideoTracks');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
