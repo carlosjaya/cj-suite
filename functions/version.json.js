@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 const PAUSED_CODE = 149;
 
-export async function onRequestGet() {
+export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
   let desktopCode = PAUSED_CODE;
   let winCode = PAUSED_CODE;
@@ -10,6 +10,11 @@ export async function onRequestGet() {
   let tvCode = PAUSED_CODE;
   let updatedAt = new Date().toISOString();
   let otaFlags = { android: false, windows: false, macos: false, lg: false, samsung: false };
+  let testDeviceMatched = false;
+
+  const url = new URL(context.request.url);
+  const reqDev = String(url.searchParams.get('d') || '').trim().toUpperCase();
+  const reqCode = String(url.searchParams.get('c') || '').replace(/[^0-9]/g, '').trim();
 
   try {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_active_pricing`, {
@@ -27,6 +32,11 @@ export async function onRequestGet() {
       const vers = (data && data.ota_versions) || {};
       if (data && data.updated_at) updatedAt = String(data.updated_at);
 
+      const testTarget = String((data && data.ota_test_device_id) || '').trim().toUpperCase();
+      if (testTarget && ((reqDev && reqDev === testTarget) || (reqCode && reqCode === testTarget))) {
+        testDeviceMatched = true;
+      }
+
       const andOn = Boolean(cat.android && cat.android.ota_enabled);
       const winOn = Boolean(cat.windows && cat.windows.ota_enabled);
       const macOn = Boolean(cat.macos && cat.macos.ota_enabled);
@@ -34,11 +44,11 @@ export async function onRequestGet() {
       const samOn = Boolean(cat.samsung && cat.samsung.ota_enabled);
 
       otaFlags = { android: andOn, windows: winOn, macos: macOn, lg: lgOn, samsung: samOn };
-      if (andOn) androidCode = Number(vers.android) || PAUSED_CODE;
-      if (winOn) winCode = Number(vers.windows) || PAUSED_CODE;
-      if (macOn) macCode = Number(vers.macos) || PAUSED_CODE;
-      if (winOn || macOn) desktopCode = Math.max(winCode, macCode);
-      if (lgOn || samOn) tvCode = Number(vers.tv) || PAUSED_CODE;
+      if (andOn || testDeviceMatched) androidCode = Number(vers.android) || PAUSED_CODE;
+      if (winOn || testDeviceMatched) winCode = Number(vers.windows) || PAUSED_CODE;
+      if (macOn || testDeviceMatched) macCode = Number(vers.macos) || PAUSED_CODE;
+      if (winOn || macOn || testDeviceMatched) desktopCode = Math.max(winCode, macCode);
+      if (lgOn || samOn || testDeviceMatched) tvCode = Number(vers.tv) || PAUSED_CODE;
     }
   } catch (_) {}
 
@@ -51,6 +61,7 @@ export async function onRequestGet() {
     mac_build_code: macCode,
     tv_build_code: tvCode,
     ota_flags: otaFlags,
+    ota_test_device_matched: testDeviceMatched,
     apk_url: 'https://cj-suite.pages.dev/apk',
     win_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe',
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
