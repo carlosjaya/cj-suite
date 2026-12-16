@@ -1,0 +1,70 @@
+const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+const PAUSED_CODE = 149;
+
+export async function onRequestGet() {
+  let androidCode = PAUSED_CODE;
+  let desktopCode = PAUSED_CODE;
+  let winCode = PAUSED_CODE;
+  let macCode = PAUSED_CODE;
+  let tvCode = PAUSED_CODE;
+  let updatedAt = new Date().toISOString();
+  let otaFlags = { android: false, windows: false, macos: false, lg: false, samsung: false };
+
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_active_pricing`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_product: 'cj_xplayer' }),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      const cat = (data && data.platform_catalog) || {};
+      const vers = (data && data.ota_versions) || {};
+      if (data && data.updated_at) updatedAt = String(data.updated_at);
+
+      const andOn = Boolean(cat.android && cat.android.ota_enabled);
+      const winOn = Boolean(cat.windows && cat.windows.ota_enabled);
+      const macOn = Boolean(cat.macos && cat.macos.ota_enabled);
+      const lgOn = Boolean(cat.lg && cat.lg.ota_enabled);
+      const samOn = Boolean(cat.samsung && cat.samsung.ota_enabled);
+
+      otaFlags = { android: andOn, windows: winOn, macos: macOn, lg: lgOn, samsung: samOn };
+      if (andOn) androidCode = Number(vers.android) || PAUSED_CODE;
+      if (winOn) winCode = Number(vers.windows) || PAUSED_CODE;
+      if (macOn) macCode = Number(vers.macos) || PAUSED_CODE;
+      if (winOn || macOn) desktopCode = Math.max(winCode, macCode);
+      if (lgOn || samOn) tvCode = Number(vers.tv) || PAUSED_CODE;
+    }
+  } catch (_) {}
+
+  const payload = {
+    version: 'v.1',
+    updated_at: updatedAt,
+    android_version_code: androidCode,
+    desktop_build_code: desktopCode,
+    win_build_code: winCode,
+    mac_build_code: macCode,
+    tv_build_code: tvCode,
+    ota_flags: otaFlags,
+    apk_url: 'https://cj-suite.pages.dev/apk',
+    win_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe',
+    mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
+    mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
+    descargas_url: 'https://cj-suite.pages.dev/descargas/',
+    changelog: 'Actualización oficial: CJ XRemote Híbrido (conexión automática incluso en Wi-Fi 6/7), mejoras de estabilidad, CJ Radio sin reposo y optimización general.',
+  };
+
+  return new Response(JSON.stringify(payload, null, 2), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}

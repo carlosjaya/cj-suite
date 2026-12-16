@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "include": [
+    "/version.json",
+    "/apk",
+    "/CJ_XPlayer_v1.apk",
+    "/api/*"
+  ],
+  "exclude": []
+}
