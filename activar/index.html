@@ -724,13 +724,13 @@
       }catch(_){}
     }
 
-    if(isFounderFlow&&deviceId.length>=6){
+    if(isFounderFlow){
       try{
         const fr=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_claim',{
           method:'POST',
           headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
           body:JSON.stringify({
-            p_device_id:deviceId,
+            p_device_id:deviceId||'',
             p_short_code:code,
             p_product:'cj_xplayer',
             p_platform:platform,
@@ -740,29 +740,35 @@
             p_client_doc:docRaw
           })
         });
-        const fj=fr.ok?await fr.json():null;
-        if(fj&&fj.ok&&fj.founder_slot){
+        const fj=await fr.json().catch(()=>null);
+        if(fr.ok&&fj&&fj.ok&&fj.founder_slot){
           await saveClientContactCloud();
           founderInfo.remaining=typeof fj.remaining==='number'?fj.remaining:Math.max(0,founderInfo.remaining-1);
           founderInfo.active=founderInfo.remaining>0;
           renderFounderUi();
           const ms=(fj.max_slots||founderInfo.max_slots||50);
           const okMsg=lang==='en'
-            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+ms+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
-            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+ms+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
+            ?('🎉 ACTIVATED AUTOMATICALLY! You are Founder #'+fj.founder_slot+' of '+ms+'. Device '+code+' is PERMANENTLY ACTIVE right now (no approval needed). Reopen CJ XPlayer if needed.')
+            :('🎉 ¡ACTIVADO AUTOMÁTICAMENTE! Eres Fundador #'+fj.founder_slot+' de '+ms+'. Tu equipo ('+code+') ya quedó ACTIVO DE POR VIDA al instante (no requiere autorización).');
           showMsg(okMsg,'ok');
-          const waFounder='🏆 CORTESÍA DE CAMPAÑA · FUNDADOR #'+fj.founder_slot+'/'+ms+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
-            '🏷️ Tipo: Cortesía de campaña ('+ms+' cupos)\n'+
+          const waFounder='🏆 AVISO INFORMATIVO · CORTESÍA DE CAMPAÑA #'+fj.founder_slot+'/'+ms+' YA ACTIVADA AUTOMÁTICAMENTE\n'+
+            '✅ Estado: ACTIVADA SOLA AL INSTANTE (NO requiere autorización en CJ XAdmin)\n'+
             '👤 Nombre: '+name+'\n'+
-            '🪪 Cédula: '+docRaw+'\n'+
+            '🪪 Cédula/Doc: '+docRaw+'\n'+
             '📧 Correo: '+email+'\n'+
             '📍 Dirección: '+address+' ('+city+')\n'+
             '📱 WhatsApp: '+phoneRaw+'\n'+
             '🔑 Código equipo: '+code+'\n'+
             '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
-            '🔒 Permanente · No transferible (quedan '+founderInfo.remaining+' cupos).';
+            '🔒 Permanente · No transferible (quedan '+founderInfo.remaining+' de '+ms+' cupos).';
+          lastWaText=waFounder;
           lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waFounder);
           $('directWaBtn').style.display='block';
+          $('directWaBtn').textContent=lang==='en'
+            ?'💬 Send informative notice to Carlos (already active)'
+            :'💬 Enviar aviso informativo por WhatsApp (ya quedó activo)';
+          try{await navigator.clipboard.writeText(waFounder);}catch(_){}
+          openWhatsAppSafe(lastWaUrl,waFounder);
           btn.disabled=false;
           return;
         }
@@ -776,11 +782,13 @@
           showMsg(lang==='en'?('All '+ms+' campaign courtesies were just claimed. Paid activation is now unlocked!'):('Las '+ms+' cortesías de campaña se acaban de agotar. ¡El botón de pago ya quedó habilitado!'),'err');
           btn.disabled=false;return;
         }
-        if(fj&&fj.error){
-          showMsg(fj.error,'err');
-          btn.disabled=false;renderFounderUi();return;
-        }
-      }catch(_){}
+        const errDetail=(fj&&(fj.error||fj.message))||(lang==='en'?'Could not activate automatically yet. Open CJ XPlayer on your TV/PC first and scan the QR shown on screen.':'No se pudo activar automáticamente todavía. Abre CJ XPlayer en tu TV/PC con internet y escanea el QR de la pantalla (o verifica tu código de 6 dígitos).');
+        showMsg('⚠️ '+errDetail,'err');
+        btn.disabled=false;renderFounderUi();return;
+      }catch(_){
+        showMsg('⚠️ Sin conexión con el servidor para activar tu cortesía automática. Intenta nuevamente en unos segundos.','err');
+        btn.disabled=false;renderFounderUi();return;
+      }
     }
 
     const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $'+priceDot()+']';
