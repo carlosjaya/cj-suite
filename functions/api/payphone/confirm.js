@@ -6,7 +6,7 @@ import {
   calcPayphoneSettlement,
   buildSriInvoiceXml,
   validateBillingPayload
-} from '../../../lib/ecuador_sri.js';
+} from '../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {

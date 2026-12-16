@@ -25,7 +25,7 @@ export async function onRequestOptions() {
 }
 
 async function fetchActivePricing(sbUrl, sbKey) {
-  const fallback = { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo' };
+  const fallback = { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo', sriTaxRegime: 'rimpe_negocio_popular' };
   if (!sbKey) return fallback;
   try {
     const r = await fetch(`${sbUrl}/rest/v1/rpc/get_active_pricing`, {
@@ -36,12 +36,15 @@ async function fetchActivePricing(sbUrl, sbKey) {
     if (!r.ok) return fallback;
     const j = await r.json();
     const cents = Number(j && j.price_cents);
+    const reg = String((j && j.sri_tax_regime) || '').trim().toLowerCase();
+    const validReg = ['rimpe_negocio_popular', 'rimpe_emprendedor', 'regimen_general'].includes(reg) ? reg : fallback.sriTaxRegime;
     if (Number.isInteger(cents) && cents >= 50 && cents <= 99900) {
       return {
         priceCents: cents,
         priceUsd: Number((cents / 100).toFixed(2)),
         regularPriceUsd: j.regular_price_usd != null ? Number(j.regular_price_usd) : null,
-        promoLabel: String(j.promo_label || fallback.promoLabel)
+        promoLabel: String(j.promo_label || fallback.promoLabel),
+        sriTaxRegime: validReg
       };
     }
   } catch {}
@@ -72,11 +75,16 @@ export async function onRequestPost(context) {
   const clientTransactionId = `CJ-${d.shortCode}-${ts}`.slice(0, 50);
 
   const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
-  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || '');
+  const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu');
   const pricing = env.SKIP_SUPABASE === '1'
-    ? { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo' }
+    ? { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo', sriTaxRegime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular') }
     : await fetchActivePricing(sbUrl, sbKey);
   const activeCents = pricing.priceCents;
+  const sriTaxRegime = String(pricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular');
+  const sriIvaRate = sriTaxRegime === 'rimpe_negocio_popular' ? 0 : 15;
+  const amountWithTax = sriIvaRate > 0 ? Math.round(activeCents / (1 + sriIvaRate / 100)) : 0;
+  const taxCents = sriIvaRate > 0 ? (activeCents - amountWithTax) : 0;
+  const amountWithoutTax = sriIvaRate > 0 ? 0 : activeCents;
   const settlement = calcPayphoneSettlement(activeCents);
 
   // Registrar orden en Supabase si hay clave configurada (en local unit test se puede omitir con SKIP_SUPABASE=1)
@@ -123,6 +131,8 @@ export async function onRequestPost(context) {
     amountCents: activeCents,
     priceUsd: pricing.priceUsd,
     promoLabel: pricing.promoLabel,
+    sriTaxRegime,
+    sriIvaRate,
     currency: 'USD',
     settlement,
     payphone: effectiveMode === 'production'
@@ -131,9 +141,9 @@ export async function onRequestPost(context) {
           storeId,
           clientTransactionId,
           amount: activeCents,
-          amountWithoutTax: activeCents,
-          amountWithTax: 0,
-          tax: 0,
+          amountWithoutTax,
+          amountWithTax,
+          tax: taxCents,
           service: 0,
           tip: 0,
           currency: 'USD',
