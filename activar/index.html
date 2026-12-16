@@ -467,6 +467,7 @@
           :('🔒 Pago ($'+priceDot()+') · Al finalizar cortesías');
       }
       if(tabCort){
+        tabCort.style.display='';
         tabCort.classList.add('active');
         tabCort.textContent=lang==='en'
           ?('🎁 FREE Courtesy ('+founderInfo.remaining+'/'+maxSlots+' left)')
@@ -479,6 +480,8 @@
         tabAct.textContent=lang==='en'?'⏳ Checking courtesies…':'⏳ Verificando cortesías…';
       }
     }else{
+      const allowPostCort=Boolean(livePricing&&livePricing.post_campaign_courtesy_enabled);
+      if(!allowPostCort&&kind==='courtesy'){kind='activation';}
       if(tabAct){
         tabAct.disabled=false;
         tabAct.style.opacity='1';
@@ -486,7 +489,8 @@
         tabAct.classList.toggle('active',kind==='activation');
       }
       if(tabCort){
-        tabCort.classList.toggle('active',kind==='courtesy');
+        tabCort.style.display=allowPostCort?'':'none';
+        tabCort.classList.toggle('active',allowPostCort&&kind==='courtesy');
         tabCort.textContent=T[lang].tabCort;
       }
       applyLivePricingUi();
@@ -544,6 +548,11 @@
         ?'🎁 Free courtesies are still active! Payment unlocks automatically once all courtesies are claimed.'
         :'🎁 Las cortesías gratuitas siguen activas. El botón de pago se activará automáticamente cuando finalicen las cortesías.','ok');
       kind='courtesy';
+      renderFounderUi();
+      return;
+    }
+    if(k==='courtesy'&&!isCampaignOpen()&&!(livePricing&&livePricing.post_campaign_courtesy_enabled)){
+      kind='activation';
       renderFounderUi();
       return;
     }
