@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: POST /api/payphone/prepare
 // Crea orden idempotente en Supabase y prepara los parámetros oficiales de PayPhone Cajita V2 (Sandbox o Producción)
-import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../../lib/ecuador_sri.js';
+import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
