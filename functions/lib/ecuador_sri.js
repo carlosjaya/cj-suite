@@ -227,6 +227,8 @@ export function buildSriInvoiceXml({
     </detalle>
   </detalles>
   <infoAdicional>
+    <campoAdicional nombre="CorreoEmisorSRI">sandra.celi@live.com</campoAdicional>
+    <campoAdicional nombre="CorreoFacturacionCJ">facturacion.cjsuite@gmail.com</campoAdicional>
     <campoAdicional nombre="Email">${xmlEsc(buyer.email)}</campoAdicional>
     <campoAdicional nombre="WhatsApp">${xmlEsc(buyer.phone)}</campoAdicional>
     <campoAdicional nombre="CodigoEquipo">${xmlEsc(buyer.shortCode)}</campoAdicional>
