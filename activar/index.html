@@ -357,7 +357,9 @@
   function applyLivePricingUi(){
     const p=priceDot(), pc=priceComma(), pr=promoTag();
     const reg=livePricing.regular_price_usd&&Number(livePricing.regular_price_usd)>Number(livePricing.price_usd)?Number(livePricing.regular_price_usd).toFixed(2):'';
-    $('tabAct').textContent=(lang==='en'?'💳 Activation ($'+p+')':'💳 Activación ($'+p+')')+(pr?' · '+pr:'');
+    if(!isCampaignOpen()&&(founderLoaded||testPayMode)){
+      $('tabAct').textContent=(lang==='en'?'💳 Activation ($'+p+')':'💳 Activación ($'+p+')')+(pr?' · '+pr:'');
+    }
     $('bankPrice').textContent=(lang==='en'?'USD $'+p+' · One-time':'USD '+pc+' · Pago único')+(pr?' · '+pr:'');
     if($('bValAmt'))$('bValAmt').textContent=p;
     if($('bCpAmt'))$('bCpAmt').dataset.cp=p;
@@ -424,7 +426,11 @@
     $('manualCodeWrap').style.display='block';
   }
 
-  let founderInfo={active:false,eligible:false,remaining:0,max_slots:100};
+  let founderInfo={active:false,eligible:false,remaining:0,max_slots:50};
+  let founderLoaded=false;
+  function isCampaignOpen(){
+    return !testPayMode&&Boolean(founderInfo&&founderInfo.active&&Number(founderInfo.remaining||0)>0);
+  }
   async function loadFounderStatus(){
     try{
       const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_status',{
@@ -437,28 +443,68 @@
         founderInfo=j||founderInfo;
       }
     }catch(_){}
+    founderLoaded=true;
+    if(isCampaignOpen()){kind='courtesy';}
     renderFounderUi();
   }
   function renderFounderUi(){
-    const isFounderActive=!testPayMode&&Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
-    const maxSlots=Number((founderInfo&&founderInfo.max_slots)||100)||100;
+    const campOpen=isCampaignOpen();
+    const isFounderActive=campOpen;
+    const maxSlots=Number((founderInfo&&founderInfo.max_slots)||50)||50;
     const campKey='cj_camp_end_ack_'+(deviceId||'web')+'_'+(founderInfo&&founderInfo.campaign_id||'launch_android_win_50');
     let endAcked=false;
     try{endAcked=localStorage.getItem(campKey)==='1';}catch(_){}
+    const tabAct=$('tabAct'), tabCort=$('tabCort');
+    if(campOpen){
+      kind='courtesy';
+      if(tabAct){
+        tabAct.disabled=true;
+        tabAct.classList.remove('active');
+        tabAct.style.opacity='0.45';
+        tabAct.style.cursor='not-allowed';
+        tabAct.textContent=lang==='en'
+          ?('🔒 Paid ($'+priceDot()+') · Opens when courtesies end')
+          :('🔒 Pago ($'+priceDot()+') · Al finalizar cortesías');
+      }
+      if(tabCort){
+        tabCort.classList.add('active');
+        tabCort.textContent=lang==='en'
+          ?('🎁 FREE Courtesy ('+founderInfo.remaining+'/'+maxSlots+' left)')
+          :('🎁 Cortesía GRATIS ('+founderInfo.remaining+'/'+maxSlots+')');
+      }
+    }else if(!founderLoaded&&!testPayMode){
+      if(tabAct){
+        tabAct.disabled=true;
+        tabAct.style.opacity='0.6';
+        tabAct.textContent=lang==='en'?'⏳ Checking courtesies…':'⏳ Verificando cortesías…';
+      }
+    }else{
+      if(tabAct){
+        tabAct.disabled=false;
+        tabAct.style.opacity='1';
+        tabAct.style.cursor='pointer';
+        tabAct.classList.toggle('active',kind==='activation');
+      }
+      if(tabCort){
+        tabCort.classList.toggle('active',kind==='courtesy');
+        tabCort.textContent=T[lang].tabCort;
+      }
+      applyLivePricingUi();
+    }
     if(founderInfo&&founderInfo.active&&founderInfo.remaining>0){
       $('founderBanner').style.display='block';
-      $('founderTitle').textContent=lang==='en'?'🏆 100-COURTESY CAMPAIGN · FREE':'🏆 CAMPAÑA 100 CORTESÍAS · GRATIS';
+      $('founderTitle').textContent=lang==='en'?('🏆 '+maxSlots+'-COURTESY CAMPAIGN · FREE'):('🏆 CAMPAÑA '+maxSlots+' CORTESÍAS · GRATIS');
       $('founderCount').textContent=lang==='en'
         ?('Only '+founderInfo.remaining+' of '+maxSlots+' campaign courtesies left!')
         :('¡Quedan '+founderInfo.remaining+' de '+maxSlots+' cortesías de campaña GRATIS!');
       $('founderDesc').textContent=lang==='en'
-        ?'Registered as Campaign Courtesy · Automatic instant activation (no payment required). Player app license ONLY — does NOT include media content or IPTV playlists. Non-transferable.'
-        :'Emisión identificada como Cortesía de Campaña · Activación automática sin pago. Licencia exclusiva del reproductor (NO incluye contenido multimedia ni listas IPTV). No transferible.';
+        ?'Registered as Campaign Courtesy · Automatic instant activation (no payment required). Payment button unlocks automatically once all courtesies are claimed. Player app license ONLY — does NOT include IPTV content.'
+        :'Emisión identificada como Cortesía de Campaña · Activación automática sin pago. El botón de pago se habilitará automáticamente al finalizar las cortesías. Licencia exclusiva del reproductor (NO incluye listas IPTV). No transferible.';
     }else if(founderInfo&&!founderInfo.active&&!endAcked&&(fromCampaign||founderInfo.sold_out_recent)){
       $('founderBanner').style.display='block';
       $('founderTitle').textContent=lang==='en'?'🏁 CAMPAIGN ENDED':'🏁 CAMPAÑA FINALIZADA';
       $('founderCount').textContent=lang==='en'?('All '+maxSlots+' campaign courtesies have been claimed.'):('Las '+maxSlots+' cortesías de campaña ya se agotaron.');
-      $('founderDesc').innerHTML=(lang==='en'?'You can now tap «🎁 Request Courtesy» or continue with standard $6.99 activation. ':'Ya puedes usar «🎁 Pedir cortesía» o continuar con activación ($6.99). ')
+      $('founderDesc').innerHTML=(lang==='en'?('You can now continue with activation ($'+priceDot()+') or tap «🎁 Request Courtesy». '):('Ya puedes continuar con activación ($'+priceDot()+') o usar «🎁 Pedir cortesía». '))
         +'<button type="button" onclick="try{localStorage.setItem(\''+campKey+'\',\'1\');document.getElementById(\'founderBanner\').style.display=\'none\';}catch(_){}" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:1px solid #f2c66e;background:#1e293b;color:#ffe29b;font-weight:700;cursor:pointer">'+(lang==='en'?'✓ Got it · Don\'t show again':'✓ Entendido · No volver a mostrar')+'</button>';
     }else{
       $('founderBanner').style.display='none';
@@ -467,31 +513,40 @@
     if($('countryLbl'))$('countryLbl').textContent=lang==='en'?'Billing Country *':'País de facturación *';
     if($('idTypeLbl'))$('idTypeLbl').textContent=lang==='en'?'ID Document Type *':'Tipo de identificación *';
     if($('docLbl'))$('docLbl').textContent=lang==='en'?'National ID / Tax ID / Passport *':'Tu número de cédula o documento *';
-    if($('docHint'))$('docHint').textContent=lang==='en'?'🔒 Official device owner record · For 100 Free Founders: non-transferable, max 3 per person (same name & phone).':'🔒 Registro oficial del titular del equipo · En Fundadores (100 gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).';
+    if($('docHint'))$('docHint').textContent=lang==='en'?('🔒 Official device owner record · For '+maxSlots+' Free Founders: non-transferable, max 3 per person (same name & phone).'):('🔒 Registro oficial del titular del equipo · En Fundadores ('+maxSlots+' gratis): no transferible, máx. 3 por persona (mismos nombres y teléfono).');
     if($('emailLbl'))$('emailLbl').textContent=lang==='en'?'Email address (for invoice / receipt) *':'Correo electrónico (para factura / comprobante) *';
     if($('email2Lbl'))$('email2Lbl').textContent=lang==='en'?'Confirm email address *':'Confirmar correo electrónico *';
     if($('addrLbl'))$('addrLbl').textContent=lang==='en'?'Billing Address *':'Dirección de facturación *';
     if($('cityLbl'))$('cityLbl').textContent=lang==='en'?'City *':'Ciudad *';
     if($('manualCode')&&!$('manualCode').value&&qp.get('code'))$('manualCode').value=String(qp.get('code')).replace(/\D+/g,'').slice(0,6);
-    const showPaidFlow=(kind==='activation'&&!isFounderActive);
+    const showPaidFlow=(testPayMode||(founderLoaded&&!campOpen&&kind==='activation'));
     $('payMethodWrap').style.display=showPaidFlow?'block':'none';
     $('ppInfoCard').style.display=(showPaidFlow&&payMethod==='payphone')?'block':'none';
     $('bankBox').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
-    $('receiptWrap').style.display=(isFounderActive||(showPaidFlow&&payMethod!=='bank'))?'none':'block';
+    $('receiptWrap').style.display=(!founderLoaded&&!testPayMode)||isFounderActive||(showPaidFlow&&payMethod!=='bank')?'none':'block';
     if($('bankTransferMetaWrap'))$('bankTransferMetaWrap').style.display=(showPaidFlow&&payMethod==='bank')?'block':'none';
     $('submitBtn').textContent=isFounderActive
-      ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+founderInfo.max_slots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+founderInfo.max_slots+')')
+      ?(lang==='en'?'🏆 Activate FREE Lifetime License ('+founderInfo.remaining+'/'+maxSlots+' left)':'🏆 Activar Licencia Permanente GRATIS (Quedan '+founderInfo.remaining+'/'+maxSlots+')')
       :(showPaidFlow
         ?(payMethod==='payphone'
           ?(testPayMode?(lang==='en'?'🧪 Pay USD '+priceDot()+' with PayPhone (Sandbox $0)':'🧪 Pagar USD '+priceDot()+' con PayPhone (Simulación $0 reales)'):(lang==='en'?'💳 Pay USD '+priceDot()+' with PayPhone (Instant)':'💳 Pagar USD '+priceDot()+' con PayPhone (Automático)'))
           :(lang==='en'?'🏦 Submit Bank Transfer Receipt':'🏦 Enviar comprobante de transferencia para validar'))
         :T[lang].submit);
+    const platLblLive=(livePricing&&livePricing.functional_platforms_label)||'Android y Windows PC';
     $('betaNote').innerHTML=lang==='en'
-      ?'🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% functional apps today on Android & Windows PC.<br>⬇️ Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>'
-      :'🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ Versiones 100 % funcionales hoy en Android y Windows PC.<br>⬇️ Descargas oficiales: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · Código Downloader TV: <b style="color:#ffe29b">9289580</b>';
+      ?('🎙️ SEN Voice is in testing and continuous improvement. ✅ 100% operational today on '+platLblLive+'.<br>⬇️ Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>')
+      :('🎙️ SEN Voice está en fase de pruebas y mejora continua. ✅ 100 % operativo hoy en '+platLblLive+'.<br>⬇️ Descargas oficiales: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · Código Downloader TV: <b style="color:#ffe29b">9289580</b>');
   }
 
   function setKind(k){
+    if(k==='activation'&&isCampaignOpen()){
+      showMsg(lang==='en'
+        ?'🎁 Free courtesies are still active! Payment unlocks automatically once all courtesies are claimed.'
+        :'🎁 Las cortesías gratuitas siguen activas. El botón de pago se activará automáticamente cuando finalicen las cortesías.','ok');
+      kind='courtesy';
+      renderFounderUi();
+      return;
+    }
     kind=k;
     $('tabAct').classList.toggle('active',k==='activation');
     $('tabCort').classList.toggle('active',k==='courtesy');
@@ -590,7 +645,7 @@
     const phoneRaw=($('clientPhone').value||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
 
-    const isFounderFlow=!testPayMode&&Boolean(founderInfo&&founderInfo.active&&founderInfo.remaining>0&&kind==='activation');
+    const isFounderFlow=isCampaignOpen();
     const country=($('billingCountry')?.value||'EC').trim().toUpperCase();
     const idType=($('billingIdType')?.value||'cedula').trim().toLowerCase();
     const docRaw=($('clientDoc')?.value||'').trim();
@@ -650,6 +705,25 @@
     btn.textContent=L.sending;
     showMsg(L.regOk,'ok');
 
+    async function saveClientContactCloud(){
+      if(deviceId.length<6&&code.length!==6)return;
+      try{
+        await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_save_client_contact',{
+          method:'POST',
+          headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({
+            p_device_id:deviceId,
+            p_short_code:code,
+            p_product:'cj_xplayer',
+            p_client_email:email,
+            p_client_address:address,
+            p_client_city:city,
+            p_client_doc:docRaw
+          })
+        });
+      }catch(_){}
+    }
+
     if(isFounderFlow&&deviceId.length>=6){
       try{
         const fr=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_founder_claim',{
@@ -668,17 +742,21 @@
         });
         const fj=fr.ok?await fr.json():null;
         if(fj&&fj.ok&&fj.founder_slot){
+          await saveClientContactCloud();
           founderInfo.remaining=typeof fj.remaining==='number'?fj.remaining:Math.max(0,founderInfo.remaining-1);
           founderInfo.active=founderInfo.remaining>0;
           renderFounderUi();
+          const ms=(fj.max_slots||founderInfo.max_slots||50);
           const okMsg=lang==='en'
-            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+(fj.max_slots||100)+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
-            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+(fj.max_slots||100)+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
+            ?('🎉 CONGRATS! You are Founder #'+fj.founder_slot+' of '+ms+'. Your device ('+code+') is now PERMANENTLY ACTIVATED automatically! (Non-transferable, tied to this device.)')
+            :('🎉 ¡FELICIDADES! Eres Fundador #'+fj.founder_slot+' de '+ms+'. Tu equipo ('+code+') ya quedó ACTIVADO PERMANENTEMENTE automáticamente. (No transferible, exclusivo de este equipo.)');
           showMsg(okMsg,'ok');
-          const waFounder='🏆 CORTESÍA DE CAMPAÑA · FUNDADOR #'+fj.founder_slot+'/'+(fj.max_slots||100)+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
-            '🏷️ Tipo: Cortesía de campaña ('+(fj.max_slots||100)+' cupos)\n'+
+          const waFounder='🏆 CORTESÍA DE CAMPAÑA · FUNDADOR #'+fj.founder_slot+'/'+ms+' ACTIVADO AUTOMÁTICAMENTE (CJ XPlayer v.1)\n'+
+            '🏷️ Tipo: Cortesía de campaña ('+ms+' cupos)\n'+
             '👤 Nombre: '+name+'\n'+
             '🪪 Cédula: '+docRaw+'\n'+
+            '📧 Correo: '+email+'\n'+
+            '📍 Dirección: '+address+' ('+city+')\n'+
             '📱 WhatsApp: '+phoneRaw+'\n'+
             '🔑 Código equipo: '+code+'\n'+
             '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
@@ -693,8 +771,9 @@
           btn.disabled=false;renderFounderUi();return;
         }
         if(fj&&(fj.sold_out||fj.status==='sold_out')){
+          const ms=(fj.max_slots||founderInfo.max_slots||50);
           founderInfo.active=false;founderInfo.remaining=0;founderInfo.sold_out_recent=true;renderFounderUi();
-          showMsg(lang==='en'?'The 100 campaign courtesies were just claimed. You can now use "Request Courtesy" or continue with $6.99 activation.':'Las 100 cortesías de campaña se acaban de agotar. Ahora puedes usar «Pedir cortesía» o continuar con la activación ($6.99).','err');
+          showMsg(lang==='en'?('All '+ms+' campaign courtesies were just claimed. Paid activation is now unlocked!'):('Las '+ms+' cortesías de campaña se acaban de agotar. ¡El botón de pago ya quedó habilitado!'),'err');
           btn.disabled=false;return;
         }
         if(fj&&fj.error){
@@ -724,6 +803,7 @@
         });
       }catch(_){}
     }
+    await saveClientContactCloud();
 
     // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL
     const adminLink='https://cj-suite.pages.dev/activar/abrir.html?c='+encodeURIComponent(code);
@@ -738,6 +818,8 @@
     const waText=header+'\n'+
       '👤 Nombre: '+name+'\n'+
       '🪪 Cédula/Doc: '+docRaw+'\n'+
+      '📧 Correo: '+email+'\n'+
+      '📍 Dirección: '+address+' ('+city+')\n'+
       '📱 WhatsApp: '+phoneRaw+'\n'+
       '🔑 Código TV: '+code+'\n'+
       '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')'+langNote+'\n'+
