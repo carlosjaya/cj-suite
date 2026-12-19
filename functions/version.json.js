@@ -70,7 +70,7 @@ export async function onRequestGet(context) {
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'Actualización oficial: CJ XRemote Híbrido (conexión automática incluso en Wi-Fi 6/7), mejoras de estabilidad, CJ Radio sin reposo y optimización general.',
+    changelog: 'Actualización oficial: navegación D-Pad y carpetas ultra fluida sin recortes, cierre inteligente del teclado con CJ XRemote, catálogo en caché del receptor corregido, carga acelerada y gestión simplificada de licencia y transferencias.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
