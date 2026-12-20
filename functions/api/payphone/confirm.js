@@ -203,7 +203,9 @@ export async function onRequestPost(context) {
             accessKey: invoice.claveAcceso,
             to: buyer.email,
             regime: activeRegime,
+            deviceId: buyer.deviceId || '',
             buyer,
+            settlement,
             xml: invoice.xml
           })
         });
