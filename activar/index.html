@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>CJ XPlayer v.1 · Activación / Activation</title>
+<link rel="stylesheet" href="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.css">
+<script src="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.js" defer></script>
 <style>
   :root{color-scheme:dark;--bg:#050b14;--card:#0e1b2c;--line:#233954;--gold:#f0c46b;--cyan:#67d8f5;--muted:#9cb1c9;--white:#f4f8fd;--ok:#4ade80;--err:#f87171}
   *{box-sizing:border-box}
@@ -98,11 +100,15 @@
       <div id="ppInfoCard" class="bank-card" style="border-color:rgba(240,196,107,.55);background:linear-gradient(150deg,#1a1f33,#0a1324);">
         <div class="bank-head">
           <strong style="color:#ffe29b;">💳 PayPhone Ecuador · Visa / Mastercard / Saldo</strong>
-          <span class="bank-price" id="ppModeBadge">MODO PRUEBAS · $0 REALES</span>
+          <span class="bank-price" id="ppModeBadge">PAGO OFICIAL · ACTIVACIÓN INMEDIATA</span>
         </div>
         <div style="font-size:12.5px;color:#dbeafe;line-height:1.45;">
           Pago seguro de <b id="ppAmountTxt">USD 6.99</b> <span id="ppPromoTxt" style="color:#ffe29b;font-weight:700;"></span> (pago único permanente del reproductor, no incluye contenido).<br>
-          Genera automáticamente tu <b>comprobante + factura electrónica SRI (Clave de Acceso 49 dígitos)</b> y activa tu equipo (Android TV, PC, Mac, LG, Samsung, iOS) sin esperar.
+          Genera automáticamente tu <b>comprobante + factura electrónica SRI (PDF + XML)</b> enviada a tu correo y activa tu equipo (Android TV, PC, Mac, LG, Samsung, iOS) en segundos.
+        </div>
+        <div id="ppProdBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #f0c46b;background:#ffffff;color:#0f172a;">
+          <div style="font-weight:800;color:#0f2038;font-size:13px;margin-bottom:8px;text-align:center;">🔒 Cajita de Pagos Oficial PayPhone Ecuador</div>
+          <div id="pp-button"></div>
         </div>
         <div id="ppSandboxBox" style="display:none;margin-top:10px;padding:11px;border-radius:12px;border:1.5px solid #4ade80;background:#081a14;">
           <div style="font-weight:800;color:#86efac;font-size:13px;margin-bottom:6px;">🧪 Cajita PayPhone — Simulación de Pago ($0 cobros reales)</div>
@@ -699,9 +705,70 @@
         const pr=await fetch('/api/payphone/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...billingObj,platform,model})});
         if(pr.ok)prep=await pr.json();
       }catch(_){}
-      const oid=(prep&&prep.clientTransactionId)||('CJ-'+code+'-'+Date.now().toString(36).toUpperCase());
-      pendingSandboxOrder={clientTransactionId:oid,code,deviceId,billing:billingObj};
+      if(!prep||!prep.ok){
+        showMsg('⚠️ '+(prep&&prep.error||'No se pudo conectar con PayPhone en este momento. Intenta nuevamente.'),'err');
+        btn0.disabled=false;
+        renderFounderUi();
+        return;
+      }
+      const oid=prep.clientTransactionId;
+      try{
+        const saved=JSON.stringify({clientTransactionId:oid,code,deviceId,platform,billing:billingObj});
+        sessionStorage.setItem('cj_pp_order_'+oid,saved);
+        localStorage.setItem('cj_pp_last_order',saved);
+      }catch(_){}
       $('ppReceiptBox').style.display='none';
+      if(prep.mode==='production'&&prep.payphone&&prep.payphone.token&&prep.payphone.storeId){
+        $('ppSandboxBox').style.display='none';
+        $('ppProdBox').style.display='block';
+        $('pp-button').innerHTML='';
+        if($('ppModeBadge'))$('ppModeBadge').textContent='PAGO OFICIAL · ACTIVACIÓN INMEDIATA';
+        const ppCfg=prep.payphone;
+        const idTypeNum=idType==='ruc'?2:(idType==='pasaporte'?3:1);
+        const mountBox=()=>{
+          if(typeof window.PPaymentButtonBox==='undefined'){
+            showMsg('⚠️ Cargando pasarela oficial PayPhone… si no aparece en 3 segundos, recarga la página.','err');
+            btn0.disabled=false;renderFounderUi();return;
+          }
+          try{
+            const ppb=new window.PPaymentButtonBox({
+              token:ppCfg.token,
+              clientTransactionId:ppCfg.clientTransactionId,
+              amount:ppCfg.amount,
+              amountWithoutTax:ppCfg.amountWithoutTax||0,
+              amountWithTax:ppCfg.amountWithTax||0,
+              tax:ppCfg.tax||0,
+              service:0,
+              tip:0,
+              currency:'USD',
+              storeId:ppCfg.storeId,
+              reference:ppCfg.reference||('CJ XPlayer v.1 '+code),
+              lang:lang==='en'?'en':'es',
+              defaultMethod:'card',
+              timeZone:-5,
+              email:billingObj.email,
+              phoneNumber:billingObj.phone,
+              documentId:billingObj.doc,
+              identificationType:idTypeNum
+            });
+            ppb.render('pp-button');
+            $('ppProdBox').scrollIntoView({behavior:'smooth',block:'center'});
+            showMsg('💳 Cajita oficial PayPhone lista abajo. Ingresa tu tarjeta o saldo PayPhone para activar tu equipo al instante.','ok');
+          }catch(err){
+            showMsg('⚠️ Error al abrir PayPhone: '+(err&&err.message||err),'err');
+          }
+          btn0.disabled=false;
+          renderFounderUi();
+        };
+        if(typeof window.PPaymentButtonBox==='undefined'){
+          setTimeout(mountBox,800);
+        }else{
+          mountBox();
+        }
+        return;
+      }
+      pendingSandboxOrder={clientTransactionId:oid,code,deviceId,billing:billingObj};
+      $('ppProdBox').style.display='none';
       $('ppSandboxBox').style.display='block';
       $('ppSandboxBox').scrollIntoView({behavior:'smooth',block:'center'});
       showMsg('🧪 Cajita PayPhone en modo pruebas lista abajo. Toca "✅ Aprobar pago de prueba" o "✕ Simular rechazo".','ok');
@@ -864,6 +931,56 @@
     openWhatsAppSafe(lastWaUrl,waText);
     setTimeout(()=>{btn.disabled=false;},1800);
   };
+
+  // Retorno automático desde la Cajita Oficial de PayPhone (?id=...&clientTransactionId=...)
+  (async function handlePayphoneReturn(){
+    const txId=(q.get('id')||'').trim();
+    const cTxId=(q.get('clientTransactionId')||q.get('clientTxId')||'').trim();
+    if(!txId||!cTxId)return;
+    setKind('activation');
+    setPayMethod('payphone');
+    $('ppProdBox').style.display='none';
+    $('ppSandboxBox').style.display='none';
+    showMsg('⏳ Verificando tu pago oficial con PayPhone y generando tu factura electrónica SRI (PDF + XML)…','ok');
+    let saved=null;
+    try{
+      const s1=sessionStorage.getItem('cj_pp_order_'+cTxId);
+      const s2=localStorage.getItem('cj_pp_last_order');
+      saved=s1?JSON.parse(s1):(s2?JSON.parse(s2):null);
+      if(saved&&saved.clientTransactionId&&saved.clientTransactionId!==cTxId)saved=null;
+    }catch(_){}
+    const bill=(saved&&saved.billing)||{};
+    const sc=(saved&&saved.code)||shortCode||cTxId.split('-')[1]||'';
+    const devId=(saved&&saved.deviceId)||deviceId||'';
+    try{
+      const r=await fetch('/api/payphone/confirm',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:txId,clientTransactionId:cTxId,shortCode:sc,deviceId:devId,billing:bill})
+      });
+      const resp=await r.json().catch(()=>null);
+      if(!r.ok||!resp||!resp.ok){
+        showMsg('❌ '+(resp&&resp.error||'No se pudo confirmar tu pago con PayPhone. Si hubo débito, contáctanos por WhatsApp con el código '+cTxId),'err');
+        return;
+      }
+      const rb=$('ppReceiptBox');
+      rb.style.display='block';
+      const mailLine=resp.email&&resp.email.ok?('\n📧 Factura electrónica SRI (PDF + XML) enviada a: '+resp.email.to):'';
+      rb.textContent='✅ PAGO OFICIAL PAYPHONE APROBADO\n'+
+        'Orden: '+resp.clientTransactionId+'\n'+
+        'Tx PayPhone: '+resp.transactionId+' · Auth: '+(resp.authorizationCode||'OK')+'\n'+
+        (bill.name?'Titular: '+bill.name+(bill.doc?' · Doc: '+bill.doc:'')+'\n':'')+
+        'Importe pagado: USD '+(resp.settlement?resp.settlement.grossUsd:priceDot())+'\n'+
+        'Factura SRI · N.º '+(resp.sri?resp.sri.sequential:'')+'\n'+
+        'Clave de Acceso SRI (49 dígitos):\n'+(resp.sri?resp.sri.accessKey:'')+mailLine+'\n'+
+        '📺 Tu equipo '+sc+' ya quedó ACTIVADO automáticamente por Internet (solo abre CJ XPlayer v.1).';
+      rb.scrollIntoView({behavior:'smooth',block:'center'});
+      showMsg(resp.email&&resp.email.ok?'✅ ¡Pago aprobado! Equipo activado y factura PDF + XML enviada a '+resp.email.to:'✅ ¡Pago aprobado! Tu equipo CJ XPlayer v.1 ya quedó activado.','ok');
+      try{history.replaceState(null,'',location.pathname+'?c='+encodeURIComponent(sc));}catch(_){}
+    }catch(e){
+      showMsg('⚠️ Error de conexión al confirmar tu pago ('+cTxId+'). Escríbenos por WhatsApp +593 98 579 7412.','err');
+    }
+  })();
 })();
 </script>
 </body>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirmando pago PayPhone · CJ XPlayer v.1</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050b14;color:#f4f8fd;font:500 15px/1.5 'Segoe UI',system-ui,sans-serif;padding:20px;text-align:center}
+  .box{max-width:420px;background:#0e1b2c;border:1.5px solid #f0c46b;border-radius:16px;padding:22px}
+  h1{margin:0 0 8px;font-size:18px;color:#f0c46b}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>⏳ Confirmando tu pago PayPhone…</h1>
+  <p>Estamos verificando tu transacción y activando tu equipo CJ XPlayer v.1. No cierres esta ventana.</p>
+</div>
+<script>
+  const qs = new URLSearchParams(location.search);
+  qs.set('pp_return', '1');
+  location.replace('/activar/?' + qs.toString());
+</script>
+</body>
+</html>
