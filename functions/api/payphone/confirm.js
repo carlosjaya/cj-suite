@@ -154,6 +154,8 @@ export async function onRequestPost(context) {
   const xmlHash = await sha256Hex(invoice.xml);
 
   let dbConfirmation = { ok: true, idempotent: false };
+  let emailDispatch = { ok: false, skipped: true };
+  const activeRegime = String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular');
 
   if (sbKey && env.SKIP_SUPABASE !== '1') {
     try {
@@ -185,6 +187,31 @@ export async function onRequestPost(context) {
     } catch (e) {
       console.log(JSON.stringify({ event: 'cj_payment_confirm_err', message: e.message }));
     }
+
+    // Envío automático 24/7 de Factura SRI (RIDE HTML + XML) al correo real del cliente vía Supabase Edge Function
+    if (buyer.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email) && !buyer.email.endsWith('.local')) {
+      try {
+        const mailRes = await fetch(`${sbUrl}/functions/v1/send-cj-email`, {
+          method: 'POST',
+          headers: {
+            apikey: sbKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            mode: 'payphone_invoice',
+            orderId: clientTransactionId,
+            accessKey: invoice.claveAcceso,
+            to: buyer.email,
+            regime: activeRegime,
+            buyer,
+            xml: invoice.xml
+          })
+        });
+        emailDispatch = await mailRes.json().catch(() => ({ ok: mailRes.ok, status: mailRes.status }));
+      } catch (e) {
+        emailDispatch = { ok: false, error: e.message };
+      }
+    }
   }
 
   return json({
@@ -197,13 +224,14 @@ export async function onRequestPost(context) {
     settlement,
     sri: {
       environment: sriEnv,
-      regime: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
-      ivaRate: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular') === 'rimpe_negocio_popular' ? 0 : 15,
+      regime: activeRegime,
+      ivaRate: activeRegime === 'rimpe_negocio_popular' ? 0 : 15,
       accessKey: invoice.claveAcceso,
-      sequential: invoice.secuencial,
+      sequential: emailDispatch.secuencial || invoice.secuencial,
       xmlHashSha256: xmlHash,
-      status: 'draft_ready_for_p12'
+      status: emailDispatch.ok ? 'emailed_24_7' : 'draft_ready_for_p12'
     },
+    email: emailDispatch,
     db: dbConfirmation
   });
 }

@@ -593,15 +593,16 @@
     }
     const rb=$('ppReceiptBox');
     rb.style.display='block';
+    const mailLine=resp.email&&resp.email.ok?('\n📧 Factura SRI (RIDE + XML) enviada automáticamente a: '+ord.billing.email):'';
     rb.textContent='✅ PAGO PAYPHONE APROBADO ('+(resp.mode==='production'?'PRODUCCIÓN':'PRUEBAS SANDBOX · $0 REALES')+')\n'+
       'Orden: '+resp.clientTransactionId+'\n'+
       'Tx PayPhone: '+resp.transactionId+' · Auth: '+(resp.authorizationCode||'OK')+'\n'+
       'Titular: '+ord.billing.name+' · Doc: '+ord.billing.doc+'\n'+
       'Importe: USD '+resp.settlement.grossUsd+' | Comisión PayPhone: $'+resp.settlement.feeUsd+' + IVA $'+resp.settlement.feeTaxUsd+' | Neto: $'+resp.settlement.netUsd+'\n'+
       'Factura SRI ('+resp.sri.environment.toUpperCase()+') · Secuencial: '+resp.sri.sequential+'\n'+
-      'Clave de Acceso SRI (49 dígitos):\n'+resp.sri.accessKey+'\n'+
-      '📺 Equipo '+ord.code+' ('+(platLabels[platform]||platform)+') listo para activación automática.';
-    showMsg('✅ Simulación PayPhone + Factura SRI completada con éxito (0 cobros reales).','ok');
+      'Clave de Acceso SRI (49 dígitos):\n'+resp.sri.accessKey+mailLine+'\n'+
+      '📺 Equipo '+ord.code+' ('+(platLabels[platform]||platform)+') ACTIVADO automáticamente por Internet.';
+    showMsg(resp.email&&resp.email.ok?'✅ Pago aprobado, equipo activado y factura SRI enviada a '+ord.billing.email:'✅ Simulación PayPhone + Factura SRI completada con éxito (0 cobros reales).','ok');
     const waSim='🧪 SIMULACIÓN DE PAGO PAYPHONE APROBADA (0 cobros reales)\nOrden: '+resp.clientTransactionId+'\nTx: '+resp.transactionId+'\nCliente: '+ord.billing.name+' ('+ord.billing.doc+')\nCorreo: '+ord.billing.email+'\nEquipo: '+ord.code+' ('+(platLabels[platform]||platform)+')\nClave Acceso SRI (Pruebas): '+resp.sri.accessKey;
     lastWaText=waSim;
     lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waSim);
