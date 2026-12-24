@@ -1,6 +1,7 @@
 const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 const PAUSED_CODE = 149;
+const RELEASE_VERSIONS = { android: 220, windows: 220, macos: 213, tv: 1056 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
@@ -35,7 +36,7 @@ export async function onRequestGet(context) {
       const rawTestTargets = String((data && data.ota_test_device_id) || '')
         .split(/[\s,;]+/)
         .map((x) => x.trim().toUpperCase())
-        .filter(Boolean);
+        .filter((x) => x && x !== 'NULL');
       if (rawTestTargets.length && ((reqDev && rawTestTargets.includes(reqDev)) || (reqCode && rawTestTargets.includes(reqCode)))) {
         testDeviceMatched = true;
       }
@@ -47,11 +48,11 @@ export async function onRequestGet(context) {
       const samOn = Boolean(cat.samsung && cat.samsung.ota_enabled);
 
       otaFlags = { android: andOn, windows: winOn, macos: macOn, lg: lgOn, samsung: samOn };
-      if (andOn || testDeviceMatched) androidCode = Number(vers.android) || PAUSED_CODE;
-      if (winOn || testDeviceMatched) winCode = Number(vers.windows) || PAUSED_CODE;
-      if (macOn || testDeviceMatched) macCode = Number(vers.macos) || PAUSED_CODE;
+      if (andOn || testDeviceMatched) androidCode = Math.max(Number(vers.android) || PAUSED_CODE, RELEASE_VERSIONS.android);
+      if (winOn || testDeviceMatched) winCode = Math.max(Number(vers.windows) || PAUSED_CODE, RELEASE_VERSIONS.windows);
+      if (macOn || testDeviceMatched) macCode = Math.max(Number(vers.macos) || PAUSED_CODE, RELEASE_VERSIONS.macos);
       if (winOn || macOn || testDeviceMatched) desktopCode = Math.max(winCode, macCode);
-      if (lgOn || samOn || testDeviceMatched) tvCode = Number(vers.tv) || PAUSED_CODE;
+      if (lgOn || samOn || testDeviceMatched) tvCode = Math.max(Number(vers.tv) || PAUSED_CODE, RELEASE_VERSIONS.tv);
     }
   } catch (_) {}
 
@@ -70,7 +71,7 @@ export async function onRequestGet(context) {
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'Actualización oficial: navegación D-Pad y carpetas ultra fluida sin recortes, cierre inteligente del teclado con CJ XRemote, catálogo en caché del receptor corregido, carga acelerada y gestión simplificada de licencia y transferencias.',
+    changelog: 'Mejoras generales de rendimiento, fluidez y estabilidad.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
