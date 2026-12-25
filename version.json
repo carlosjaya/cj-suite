@@ -3,7 +3,7 @@
     "updated_at":  "2026-12-25T04:02:03Z",
     "android_version_code": 223,
     "desktop_build_code":  221,
-    "tv_build_code": 1058,
+    "tv_build_code": 1059,
     "apk_url":  "https://cj-suite.pages.dev/apk",
     "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
