@@ -1,7 +1,7 @@
 const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 const PAUSED_CODE = 149;
-const RELEASE_VERSIONS = { android: 220, windows: 220, macos: 213, tv: 1056 };
+const RELEASE_VERSIONS = { android: 221, windows: 221, macos: 213, tv: 1057 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
