@@ -1,7 +1,7 @@
 {
     "version":  "v.1",
-    "updated_at":  "2026-12-27T11:13:00-05:00",
-    "android_version_code":  232,
+    "updated_at":  "2026-12-27T11:27:00-05:00",
+    "android_version_code":  233,
     "desktop_build_code":  227,
     "tv_build_code":  1066,
     "apk_url":  "https://cj-suite.pages.dev/apk",
@@ -9,5 +9,5 @@
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (rev. 232 / PC 227): anti-pantalla negra 4K en TVs Android no-4K con fallback automatico a LibVLC software, botones Anterior/Siguiente visibles en peliculas y series de Android TV, y acordeon de subcarpetas izquierda sincronizado."
+    "changelog":  "CJ XPlayer v.1 (rev. 233): salto automatico de peliculas 4K a version HD/1080p fluida en TVs Android no-4K, modo software ultra-ligero LibVLC si no hay version HD, y dialogo Descargas e informacion limpio."
 }
