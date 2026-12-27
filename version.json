@@ -1,7 +1,7 @@
 {
     "version":  "v.1",
-    "updated_at":  "2026-12-27T10:09:00-05:00",
-    "android_version_code":  230,
+    "updated_at":  "2026-12-27T10:44:00-05:00",
+    "android_version_code":  231,
     "desktop_build_code":  226,
     "tv_build_code":  1066,
     "apk_url":  "https://cj-suite.pages.dev/apk",
@@ -9,5 +9,5 @@
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (rev. 230 / Win 226): titulos completos en eventos y catalogo, controles Canal-/Canal+ y Anterior/Siguiente en TV, busqueda por voz mas rapida e iconos modernos adaptativos."
+    "changelog":  "CJ XPlayer v.1 (rev. 231): busqueda por voz 30x mas rapida con carga paralela y cache de 30 min, mas iconos vectoriales modernos duotono a color en celular y TV."
 }
