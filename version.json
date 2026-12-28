@@ -1,7 +1,7 @@
 {
     "version":  "v.1",
-    "updated_at":  "2026-12-28T04:01:49-05:00",
-    "android_version_code":  248,
+    "updated_at":  "2026-12-28T04:49:29-05:00",
+    "android_version_code":  249,
     "desktop_build_code":  228,
     "tv_build_code":  1066,
     "apk_url":  "https://cj-suite.pages.dev/apk",
@@ -9,5 +9,5 @@
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (rev. 248): 4K 60fps fluido por Hardware LibVLC en TV 4K sin bajar a CPU, control remoto continuo sin cortes al cambiar de motor y contador real de mandos, 1 clic con puntero para Pausar/Play en peliculas, botones y titulos completos sin recortes en celular y TV, panel tactil+puntero unificado y desplazamiento de carpetas 20% mas pausado."
+    "changelog":  "CJ XPlayer v.1 (rev. 249): 4K 60fps nativo por Hardware en Media3 sin cortes, panel tactil unificado 1/3 Carpetas + 2/3 Contenido con puntero fluido en el TV, orden de Inicio igual al menu (TV en vivo, Peliculas, Series) con borde dorado completo sin recorte, eventos excluidos de Vistos recientemente, interfaz completa en 5 idiomas (incluida Radio) y audio automatico segun el idioma elegido."
 }
