@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cj-suite.pages.dev/sitemap.xml
