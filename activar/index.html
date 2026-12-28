@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -824,28 +824,43 @@
           founderInfo.active=founderInfo.remaining>0;
           renderFounderUi();
           const ms=(fj.max_slots||founderInfo.max_slots||50);
-          const okMsg=lang==='en'
-            ?('🎉 ACTIVATED AUTOMATICALLY! You are Founder #'+fj.founder_slot+' of '+ms+'. Device '+code+' is PERMANENTLY ACTIVE right now (no approval needed). Reopen CJ XPlayer if needed.')
-            :('🎉 ¡ACTIVADO AUTOMÁTICAMENTE! Eres Fundador #'+fj.founder_slot+' de '+ms+'. Tu equipo ('+code+') ya quedó ACTIVO DE POR VIDA al instante (no requiere autorización).');
-          showMsg(okMsg,'ok');
-          const waFounder='🏆 AVISO INFORMATIVO · CORTESÍA DE CAMPAÑA #'+fj.founder_slot+'/'+ms+' YA ACTIVADA AUTOMÁTICAMENTE\n'+
-            '✅ Estado: ACTIVADA SOLA AL INSTANTE (NO requiere autorización en CJ XAdmin)\n'+
-            '👤 Nombre: '+name+'\n'+
-            '🪪 Cédula/Doc: '+docRaw+'\n'+
-            '📧 Correo: '+email+'\n'+
-            '📍 Dirección: '+address+' ('+city+')\n'+
-            '📱 WhatsApp: '+phoneRaw+'\n'+
-            '🔑 Código equipo: '+code+'\n'+
-            '📺 Equipo: '+(platLabels[platform]||platform)+' ('+model+')\n'+
-            '🔒 Permanente · No transferible (quedan '+founderInfo.remaining+' de '+ms+' cupos).';
-          lastWaText=waFounder;
-          lastWaUrl='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(waFounder);
+          const clientReceipt=lang==='en'
+            ?('✅ CJ XPlayer v.1 IS NOW ACTIVE!\n'+
+              '🏆 Founder #'+fj.founder_slot+'/'+ms+' · Permanent (Lifetime)\n'+
+              '👤 Owner: '+name+'\n'+
+              '🔑 Your device code: '+code+'\n\n'+
+              '📥 How to download or reinstall:\n'+
+              '• Official website: https://cj-suite.pages.dev/descargas/\n'+
+              '• Downloader code (Android TV / Fire TV): 9289580\n\n'+
+              '✨ Included with CJ XPlayer v.1:\n'+
+              '• Live TV, Movies, Series (4K/HD) & MultiView\n'+
+              '• CJ XRemote: control your TV from your phone (touchpad & voice)\n'+
+              '• CJ Radio: free live stations always\n'+
+              '• Automatic online activation (media player software only; no IPTV playlists included)\n\n'+
+              '💬 Official support: Carlos Jaya C. · +593 98 579 7412')
+            :('✅ ¡Tu CJ XPlayer v.1 ya está ACTIVADO!\n'+
+              '🏆 Fundador #'+fj.founder_slot+'/'+ms+' · Licencia Permanente (de por vida)\n'+
+              '👤 Titular: '+name+'\n'+
+              '🔑 Código de tu dispositivo: '+code+'\n\n'+
+              '📥 Cómo descargar o reinstalar:\n'+
+              '• Web oficial: https://cj-suite.pages.dev/descargas/\n'+
+              '• Código Downloader (Android TV / Fire TV): 9289580\n\n'+
+              '✨ Qué incluye tu reproductor CJ XPlayer v.1:\n'+
+              '• TV en vivo, Películas, Series (4K/HD) y Multipantalla\n'+
+              '• CJ XRemote: controla tu TV desde el celular (panel táctil y voz)\n'+
+              '• CJ Radio: emisoras gratis siempre\n'+
+              '• Activación automática por Internet en segundos (licencia exclusiva del reproductor; no incluye listas IPTV)\n\n'+
+              '💬 Soporte oficial: Carlos Jaya C. · +593 98 579 7412');
+          showMsg(clientReceipt,'ok');
+          lastWaText=clientReceipt;
+          const clientDigits=String(phoneRaw||'').replace(/[^0-9]/g,'');
+          const clientWa=clientDigits.length===10&&clientDigits.startsWith('09')?('593'+clientDigits.slice(1)):clientDigits;
+          lastWaUrl=(clientWa.length>=10?'https://wa.me/'+clientWa:'https://wa.me/')+'?text='+encodeURIComponent(clientReceipt);
           $('directWaBtn').style.display='block';
           $('directWaBtn').textContent=lang==='en'
-            ?'💬 Send informative notice to Carlos (already active)'
-            :'💬 Enviar aviso informativo por WhatsApp (ya quedó activo)';
-          try{await navigator.clipboard.writeText(waFounder);}catch(_){}
-          openWhatsAppSafe(lastWaUrl,waFounder);
+            ?'💬 Save my activation info in my WhatsApp'
+            :'💬 Guardar mi comprobante e info en mi WhatsApp';
+          try{await navigator.clipboard.writeText(clientReceipt);}catch(_){}
           btn.disabled=false;
           return;
         }
@@ -985,3 +1000,4 @@
 </script>
 </body>
 </html>
+
