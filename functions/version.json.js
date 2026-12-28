@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 
 const PAUSED_CODE = 149;
-const RELEASE_VERSIONS = { android: 253, windows: 228, macos: 213, tv: 1066 };
+const RELEASE_VERSIONS = { android: 254, windows: 229, macos: 213, tv: 1066 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
@@ -72,7 +72,7 @@ export async function onRequestGet(context) {
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'Mejoras generales de rendimiento, fluidez y estabilidad.',
+    changelog: 'Prueba gratuita de 30 dias desde la instalacion sin letreros invasivos al abrir la aplicacion.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
