@@ -1,13 +1,13 @@
 {
     "version":  "v.1",
-    "updated_at":  "2026-12-28T23:37:00-05:00",
+    "updated_at":  "2026-12-28T23:44:00-05:00",
     "android_version_code":  254,
-    "desktop_build_code":  234,
+    "desktop_build_code":  235,
     "tv_build_code":  1067,
     "apk_url":  "https://cj-suite.pages.dev/apk",
     "win_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe",
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (Win 234 / TV 1067 / Android 254): audio y video sincronizados sin retraso ni cortes en PC, Ver en TV desde CJ XRemote, Radio en menu lateral, Panel tactil instantaneo, 50 Recientemente anadidas, 5 idiomas y 30 dias gratis."
+    "changelog":  "CJ XPlayer v.1 (Win 235 / TV 1067 / Android 254): catalogo Ver en TV completo (carpetas/canales/peliculas/series desde CJ XRemote), sync A/V sin retraso ni cortes en PC/Mac, Radio lateral, 50 recientes y 5 idiomas."
 }
