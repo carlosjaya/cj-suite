@@ -192,32 +192,34 @@ function createMpvEngine(win) {
       const siRaw = player.getRawProperty('sid', 'string');
       const si = (siRaw === 'no' || !siRaw) ? 0 : (parseInt(siRaw, 10) || 0);
       if (si !== state.sid) { state.sid = si; changed = true; }
-      const tl = player.getRawProperty('track-list', 'node');
-      if (Array.isArray(tl) && tl.length) {
-        const nextAudio = tl
-          .filter(t => t && t.type === 'audio')
-          .map(t => ({
-            id: t.id,
-            lang: t.lang || '',
-            title: t.title || '',
-            codec: String(t.codec || '').toLowerCase(),
-            channels: t['demux-channel-count'] || 2,
-            selected: !!t.selected
-          }));
-        const nextSubs = tl
-          .filter(t => t && t.type === 'sub')
-          .map(t => ({
-            id: t.id,
-            lang: t.lang || '',
-            title: t.title || '',
-            codec: String(t.codec || '').toLowerCase(),
-            selected: !!t.selected
-          }));
-        if (nextAudio.length !== state.audio.length || nextSubs.length !== state.subs.length) {
-          changed = true;
+      if (forcePush || state.audio.length === 0) {
+        const tl = player.getRawProperty('track-list', 'node');
+        if (Array.isArray(tl) && tl.length) {
+          const nextAudio = tl
+            .filter(t => t && t.type === 'audio')
+            .map(t => ({
+              id: t.id,
+              lang: t.lang || '',
+              title: t.title || '',
+              codec: String(t.codec || '').toLowerCase(),
+              channels: t['demux-channel-count'] || 2,
+              selected: !!t.selected
+            }));
+          const nextSubs = tl
+            .filter(t => t && t.type === 'sub')
+            .map(t => ({
+              id: t.id,
+              lang: t.lang || '',
+              title: t.title || '',
+              codec: String(t.codec || '').toLowerCase(),
+              selected: !!t.selected
+            }));
+          if (nextAudio.length !== state.audio.length || nextSubs.length !== state.subs.length) {
+            changed = true;
+          }
+          state.audio = nextAudio;
+          state.subs = nextSubs;
         }
-        state.audio = nextAudio;
-        state.subs = nextSubs;
       }
     } catch {}
     if (changed || forcePush) pushState(true);
@@ -228,7 +230,7 @@ function createMpvEngine(win) {
     pollTimer = setInterval(() => {
       if (!active) { clearInterval(pollTimer); pollTimer = null; return; }
       syncMpvProps(false);
-    }, 350);
+    }, 1500);
   }
 
   function stopPropPoll() {
@@ -350,9 +352,15 @@ function createMpvEngine(win) {
         return backendInfo;
       }
       initialized = true;
-      // Perfil instantáneo v208 para PCs y Macs (incluidos equipos de pocos recursos) + 4K GPU
+      // Perfil sincronizado v234 para PCs y Macs: cero desfase A/V en TV en vivo y fluidez sin cortes (HD/4K GPU)
       const props = [
         ['hwdec', 'auto-safe'],
+        ['video-sync', 'audio'],
+        ['autosync', 30],
+        ['framedrop', 'vo'],
+        ['initial-audio-sync', 'yes'],
+        ['audio-buffer', 0.1],
+        ['audio-stream-silence', 'no'],
         ['load-scripts', 'no'],
         ['ytdl', 'no'],
         ['osc', 'no'],
@@ -360,19 +368,20 @@ function createMpvEngine(win) {
         ['audio-file-auto', 'no'],
         ['sub-auto', 'no'],
         ['cache', 'yes'],
-        ['stream-buffer-size', '1MiB'],
-        ['demuxer-max-bytes', '32MiB'],
-        ['demuxer-max-back-bytes', '12MiB'],
+        ['stream-buffer-size', '512KiB'],
+        ['demuxer-max-bytes', '64MiB'],
+        ['demuxer-max-back-bytes', '16MiB'],
         ['demuxer-mkv-probe-video-duration', 'no'],
         ['demuxer-mkv-subtitle-preroll', 'no'],
-        ['demuxer-lavf-probesize', 1048576],
-        ['demuxer-lavf-analyzeduration', 0.8],
-        ['cache-secs', 4],
+        ['demuxer-lavf-probesize', 524288],
+        ['demuxer-lavf-analyzeduration', 0.5],
+        ['demuxer-lavf-o', 'fflags=+discardcorrupt'],
+        ['cache-secs', 5],
         ['cache-pause-initial', 'no'],
-        ['cache-pause-wait', 0.1],
-        ['vd-lavc-fast', 'yes'],
+        ['cache-pause-wait', 0.5],
+        ['vd-lavc-fast', 'no'],
         ['vd-lavc-threads', 0],
-        ['network-timeout', 8],
+        ['network-timeout', 12],
         ['user-agent', 'CJXPlayer/1.0'],
         ['alang', 'es,spa,lat,en,eng'],
         ['slang', 'es,spa,lat,en,eng'],
@@ -382,7 +391,6 @@ function createMpvEngine(win) {
         ['sub-margin-y', 36],
         ['keep-open', 'no'],
         ['hr-seek', 'no'],
-        ['audio-stream-silence', 'yes'],
         ['tls-verify', 'no']
       ];
       for (const [k, v] of props) {
@@ -453,11 +461,15 @@ function createMpvEngine(win) {
       player.property('volume', vol);
       player.property('mute', muted);
       player.property('pause', false);
+      player.property('audio-delay', 0);
       player.property('start', ss > 0 ? String(ss) : 'none');
-      player.property('stream-buffer-size', isLive ? '128KiB' : '1MiB');
-      player.property('demuxer-readahead-secs', isLive ? 1 : 5);
-      player.property('demuxer-lavf-probesize', isLive ? 131072 : 1048576);
-      player.property('demuxer-lavf-analyzeduration', isLive ? 0.2 : 0.8);
+      player.property('stream-buffer-size', '512KiB');
+      player.property('demuxer-readahead-secs', isLive ? 4 : 12);
+      player.property('cache-secs', isLive ? 5 : 15);
+      player.property('cache-pause-wait', isLive ? 0.5 : 0.8);
+      player.property('demuxer-lavf-probesize', isLive ? 524288 : 1048576);
+      player.property('demuxer-lavf-analyzeduration', isLive ? 0.5 : 0.8);
+      player.property('demuxer-lavf-o', isLive ? 'fflags=+discardcorrupt' : 'fflags=+fastseek+discardcorrupt');
       player.command('loadfile', url, 'replace');
       startPropPoll();
       pushState(true);
@@ -470,7 +482,6 @@ function createMpvEngine(win) {
   });
 
   ipcMain.handle('cj-mpv:get-state', () => {
-    syncMpvProps(false);
     return { ...state };
   });
 

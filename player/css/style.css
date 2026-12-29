@@ -680,3 +680,18 @@ main{padding:14px 20px 10px!important}
 /* CJ201: Foco dorado ultra-visible en CJ Radio (lista y controles Ant/Play/Stop/Sig/Fav) */
 #cjRadioOverlay button:focus,#cjRadioOverlay button:focus-visible,#cjRadioOverlay input:focus,#cjRadioOverlay select:focus{outline:3px solid #fff3c4!important;outline-offset:2px!important;background:linear-gradient(135deg,#f6d381,#d49e3f)!important;color:#0b1220!important;font-weight:700!important;border-color:#fff3c4!important;box-shadow:0 0 0 3px rgba(240,196,107,0.45)!important;transform:scale(1.04)!important;}
 #cjRadioOverlay .radio-row:focus,#cjRadioOverlay li:focus{outline:3px solid #efc46e!important;background:rgba(240,196,107,0.24)!important;color:#fff8e6!important;}
+
+/* Premium Accordion Sidebar v220 */
+.cj-acc-sec{width:100%;text-align:left;padding:10px 12px;margin:2px 0;border-radius:10px;font-weight:700;font-size:13px;background:rgba(15,26,43,.55);border:1px solid rgba(255,255,255,.06);color:#e2e8f0;transition:all .14s ease;}
+.cj-acc-sec.active,.cj-acc-sec:hover,.cj-acc-sec:focus{background:rgba(244,200,106,.18);border-color:rgba(244,200,106,.75);color:#ffd56b;outline:none;}
+.cj-acc-sub{padding:3px 0 6px 12px;border-left:2px solid rgba(244,200,106,.28);margin:2px 0 6px 10px;}
+.cj-acc-folder{width:100%;text-align:left;padding:8px 10px;margin:2px 0;border-radius:8px;font-size:12.5px;background:transparent;border:1px solid transparent;color:#cbd5e1;transition:all .12s ease;}
+.cj-acc-folder.active{background:rgba(244,200,106,.2);border-color:rgba(244,200,106,.65);color:#ffd56b;font-weight:700;}
+.cj-acc-folder:hover,.cj-acc-folder:focus{background:rgba(30,58,95,.85);border-color:#ffd56b;color:#fff;outline:none;}
+
+/* Sleek Compact Live TV Grid + Refined Hero Spotlight v226 */
+#channels.cj-live-grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important;gap:10px!important;}
+#channels.cj-live-grid button{padding:28px 9px 10px!important;min-height:132px!important;font-size:.77rem!important;line-height:1.28!important;justify-content:flex-start!important;contain-intrinsic-size:152px 142px!important;}
+#channels.cj-live-grid button img{height:68px!important;width:100%!important;object-fit:contain!important;padding:6px!important;margin-bottom:7px!important;background:rgba(8,14,26,.78)!important;border-radius:9px!important;}
+#cjHeroSpotlight{min-height:112px!important;padding:14px 20px!important;margin-bottom:10px!important;}
+#cjHeroTitle{font-size:1.38rem!important;line-height:1.2!important;margin:4px 0 10px!important;}

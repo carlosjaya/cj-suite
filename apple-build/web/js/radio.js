@@ -1,6 +1,13 @@
 (function(g){
   'use strict';
   var MIRRORS=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info','https://fi1.api.radio-browser.info'];
+  var FALLBACK_EC=[
+    {id:'fb_ec_1',name:'Radio La Red 102.1 FM (Quito)',url:'https://streamingecuador.net:8000/lared',originalUrl:'https://streamingecuador.net:8000/lared',countryCode:'EC',codec:'MP3',bitrate:128},
+    {id:'fb_ec_2',name:'Radio Canela 106.5 FM (Ecuador)',url:'https://streamingecuador.net:8010/radiocanela',originalUrl:'https://streamingecuador.net:8010/radiocanela',countryCode:'EC',codec:'AAC',bitrate:128},
+    {id:'fb_ec_3',name:'Radio Diblu 88.9 FM (Guayaquil)',url:'https://streamingecuador.net:9002/stream',originalUrl:'https://streamingecuador.net:9002/stream',countryCode:'EC',codec:'AAC',bitrate:128},
+    {id:'fb_ec_4',name:'FM Mundo 98.1 (Quito)',url:'https://makrodigital.com:8028/fmmundo',originalUrl:'https://makrodigital.com:8028/fmmundo',countryCode:'EC',codec:'MP3',bitrate:128},
+    {id:'fb_intl_1',name:'SomaFM Groove Salad (Ambient)',url:'https://ice1.somafm.com/groovesalad-128-mp3',originalUrl:'https://ice1.somafm.com/groovesalad-128-mp3',countryCode:'US',codec:'MP3',bitrate:128}
+  ];
   var K_FAV='cj_radio_favs_v1', K_CUSTOM='cj_radio_custom_v1', K_OV='cj_radio_overrides_v1', K_REC='cj_radio_recents_v1', K_COUNTRY='cj_radio_country_v1';
   var audio=new Audio(); audio.preload='none';
   var cjWakeLock=null;
@@ -174,7 +181,7 @@
     if(old)old.remove();
     var ov=document.createElement('div');
     ov.id='cjRadioOverlay';
-    ov.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#0c1522;color:#f3f5fa;display:flex;flex-direction:column;padding:46px 18px 14px 18px;font-family:sans-serif;overflow:hidden;';
+    ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483640;background:#0c1522;color:#f3f5fa;display:flex;flex-direction:column;padding:46px 18px 14px 18px;font-family:sans-serif;overflow:hidden;';
 
     var head=document.createElement('div');
     head.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
@@ -183,15 +190,16 @@
       b.style.cssText='padding:8px 13px;border-radius:10px;border:1px solid #2b3d54;cursor:pointer;font-size:12.5px;'+(gold?'background:#efc46e;color:#0c1522;font-weight:bold;':'background:#162234;color:#f3f5fa;');
       b.onclick=fn; return b;
     }
+    function rtr(es,en){return g.CJI18n?g.CJI18n.tr(es,en):es;}
     var title=document.createElement('strong');
-    title.textContent='📻 CJ Radio v.1 · Independiente (0 sesiones IPTV · Gratis)';
+    title.textContent='📻 CJ '+rtr('Radio','Radio')+' v.1 · '+rtr('Independiente (0 sesiones IPTV · Gratis)','Independent (0 IPTV sessions · Free)');
     title.style.cssText='flex:1;color:#efc46e;font-size:16px;';
     function closeRadioOverlay(){ov.remove();onAnyUpdate=null;syncMiniBar();document.removeEventListener('keydown',onRadioEsc);}
     function onRadioEsc(ev){if(ev.key==='Escape')closeRadioOverlay();}
     document.addEventListener('keydown',onRadioEsc);
-    head.appendChild(mkBtn('‹ Cerrar Radio',closeRadioOverlay,true));
+    head.appendChild(mkBtn('‹ '+rtr('Cerrar Radio','Close Radio'),closeRadioOverlay,true));
     head.appendChild(title);
-    head.appendChild(mkBtn('+ Emisora',addCustom));
+    head.appendChild(mkBtn(rtr('+ Emisora','+ Station'),addCustom));
     head.appendChild(mkBtn('⇄ M3U/PLS',importExport));
     head.appendChild(mkBtn('?',function(){alert('CJ Radio funciona sin cuenta IPTV y sigue activo aunque caduque el período de prueba.\n\n• Pulsa el botón de país (ej. Ecuador ▾) para elegir emisoras de cualquier país del mundo.\n• Al entrar a ★ Favoritos, las URLs se actualizan automáticamente si una emisora cambió.\n• Pulsa + Emisora para agregar una URL directa (MP3/AAC/HLS) o ✏ URL para editar/restaurar.');}));
     ov.appendChild(head);
@@ -202,13 +210,13 @@
     var bar=document.createElement('div'); bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;';
     var countryBtn=mkBtn((selCountry.code==='EC'?'🇪🇨 ':'🌍 ')+selCountry.name+' ▾',function(){chooseCountry();});
     bar.appendChild(countryBtn);
-    [['world','🌍 Mundial'],['fav','★ Favoritos'],['rec','🕘 Recientes'],['custom','⚙ Mis radios']].forEach(function(pair){
+    [['world','🌍 '+rtr('Mundial','Worldwide')],['fav','★ '+rtr('Favoritos','Favorites')],['rec','🕘 '+rtr('Recientes','Recents')],['custom','⚙ '+rtr('Mis radios','My stations')]].forEach(function(pair){
       bar.appendChild(mkBtn(pair[1],function(){mode=pair[0];loadList();}));
     });
-    var qIn=document.createElement('input'); qIn.placeholder='Buscar emisora o género…';
+    var qIn=document.createElement('input'); qIn.placeholder=rtr('Buscar emisora o género…','Search station or genre…');
     qIn.style.cssText='flex:1;min-width:160px;padding:7px 10px;border-radius:8px;border:1px solid #2b3d54;background:#162234;color:#fff;';
     bar.appendChild(qIn);
-    bar.appendChild(mkBtn('Buscar',function(){searchRemote(qIn.value.trim());}));
+    bar.appendChild(mkBtn(rtr('Buscar','Search'),function(){searchRemote(qIn.value.trim());}));
     ov.appendChild(bar);
 
     var status=document.createElement('div'); status.style.cssText='font-size:12px;color:#9eafc4;margin-bottom:6px;';
@@ -222,7 +230,7 @@
     var nowTxt=document.createElement('div'); nowTxt.style.cssText='flex:1;min-width:180px;font-size:13px;';
     function syncPlayer(msg){
       if(msg){nowTxt.textContent=msg;return;}
-      nowTxt.textContent=cur?('📻 '+cur.name+' · '+(audio.paused?'En pausa':'Reproduciendo en vivo')):'📻 Selecciona una emisora';
+      nowTxt.textContent=cur?('📻 '+cur.name+' · '+(audio.paused?rtr('En pausa','Paused'):rtr('Reproduciendo en vivo','Playing live'))):('📻 '+rtr('Selecciona una emisora','Select a station'));
     }
     onAnyUpdate=syncPlayer;
     player.appendChild(nowTxt);
@@ -232,7 +240,7 @@
     player.appendChild(mkBtn('⏭',function(){if(queue.length){idx=(idx+1)%queue.length;playStation(queue[idx],queue,syncPlayer);}}));
     player.appendChild(mkBtn('★ Fav',function(){if(cur){toggleFav(cur);render();}}));
     player.appendChild(mkBtn('🔇',function(){audio.muted=!audio.muted;}));
-    player.appendChild(mkBtn('⏲ 30m',function(){clearTimeout(sleepTimer);sleepTimer=setTimeout(stop,1800000);status.textContent='Temporizador activo: 30 minutos.';}));
+    player.appendChild(mkBtn('⏲ 30m',function(){clearTimeout(sleepTimer);sleepTimer=setTimeout(stop,1800000);status.textContent=rtr('Temporizador activo: 30 minutos.','Sleep timer active: 30 minutes.');}));
     ov.appendChild(player);
 
     function render(){
@@ -387,6 +395,7 @@
     stop:stop,
     togglePlayPause:togglePlayPause,
     isPlaying:function(){return !audio.paused&&!!cur;},
+    current:function(){return cur?{name:String(cur.name||''),playing:!audio.paused}:null;},
     getFavorites:function(){return applyOv(loadJson(K_FAV,[]));},
     playFavorite:function(st){var list=applyOv(loadJson(K_FAV,[]));playStation(st,list);},
     refreshFavorites:refreshFavUrls
