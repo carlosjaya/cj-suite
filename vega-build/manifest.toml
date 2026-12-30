@@ -1,0 +1,30 @@
+schema-version = 1
+
+[package]
+title = "CJ XPlayer v.1"
+version = "1.0.0"
+id = "com.cjxtream.player"
+icon = "@image/app_icon.png"
+
+[components]
+[[components.interactive]]
+id = "com.cjxtream.player.main"
+categories = ["com.amazon.category.main"]
+runtime-module = "/com.amazon.kepler.keplerscript.runtime.loader_2@IKeplerScript_2_0"
+launch-type = "singleton"
+
+[wants]
+[[wants.service]]
+id = "com.amazon.webview.renderer_service"
+
+[[wants.service]]
+id = "com.amazon.media.server"
+
+[[wants.service]]
+id = "com.amazon.audio.control"
+
+[[wants.service]]
+id = "com.amazon.audio.stream"
+
+[[wants.service]]
+id = "com.amazon.network.service"

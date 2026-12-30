@@ -1,0 +1,99 @@
+name: Build Amazon Vega OS (.vpkg) - CJ XPlayer v.1
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'vega-build/**'
+      - '.github/workflows/build-vega.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: build-vega-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-vega:
+    name: Build & Audit Amazon Vega OS (.vpkg)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      NONINTERACTIVE: "true"
+      SKIP_VVD_INSTALL: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run CJ XPlayer Vega OS Audit & Parity Test Suite
+        working-directory: vega-build
+        run: node tests/vega-audit.test.cjs
+
+      - name: Install system prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl tar jq ca-certificates build-essential python3 unzip --no-install-recommends
+
+      - name: Install Amazon Vega SDK (Headless CI)
+        id: vega_sdk
+        run: |
+          set -e
+          curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh -o /tmp/get_vvm.sh
+          chmod +x /tmp/get_vvm.sh
+          bash /tmp/get_vvm.sh --non-interactive || bash /tmp/get_vvm.sh || true
+          for p in "$HOME/vega/bin" "$HOME/.vega/bin" "/root/vega/bin" "$HOME/kepler/bin"; do
+            if [ -d "$p" ]; then
+              echo "$p" >> "$GITHUB_PATH"
+              export PATH="$p:$PATH"
+            fi
+          done
+          if [ -f "$HOME/vega/env" ]; then
+            source "$HOME/vega/env"
+            echo "VEGA_ENV=$HOME/vega/env" >> "$GITHUB_ENV"
+          fi
+          which vega || which kepler || true
+          (vega --version || kepler --version || true)
+
+      - name: Build & Package Vega OS .vpkg
+        working-directory: vega-build
+        run: |
+          set -e
+          if [ -n "${VEGA_ENV:-}" ] && [ -f "$VEGA_ENV" ]; then
+            source "$VEGA_ENV"
+          fi
+          export PATH="$HOME/vega/bin:$HOME/.vega/bin:$HOME/kepler/bin:$PATH"
+          npm run bundle:web
+          if command -v vega >/dev/null 2>&1; then
+            echo "=== Vega CLI detected ==="
+            vega --version || true
+            vega project doctor || true
+            vega project update-manifest --os-min 2.0 --os-version 2.0 || true
+            npm install --legacy-peer-deps || npm install --force || true
+            npx react-native build-vega --build-type Release || vega build --build-type Release || npm run build:vega
+          elif command -v kepler >/dev/null 2>&1; then
+            echo "=== Kepler CLI detected ==="
+            kepler --version || true
+            npm install --legacy-peer-deps || npm install --force || true
+            npx react-native build-kepler --build-type Release || kepler build
+          else
+            echo "ERROR: Amazon Vega SDK CLI did not install in headless runner (may require Amazon Developer SDK login/token)."
+            ls -la "$HOME" || true
+            exit 1
+          fi
+          find . -maxdepth 5 -name '*.vpkg' -ls
+
+      - name: Collect & Upload .vpkg Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CJ_XPlayer_Amazon_Vega_v1
+          path: |
+            vega-build/**/*.vpkg
+            vega-build/manifest.toml
+          if-no-files-found: error

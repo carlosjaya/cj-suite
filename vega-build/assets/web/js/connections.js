@@ -1,0 +1,10 @@
+(function(g){'use strict';
+function count(v){if(v===null||v===undefined||typeof v==='boolean'||!/^\d+$/.test(String(v).trim()))return null;var n=Number(v);return isFinite(n)&&n>=0&&n<=9007199254740991?n:null;}
+function summary(u){var a=count(u&&u.active_cons),m=count(u&&u.max_connections);return 'Activas: '+(a===null?'No informado':a)+' · Permitidas: '+(m===null?'No informado':m)+'\nDisponibles: '+(a===null||m===null||m===0?'No informado':Math.max(0,m-a));}
+function state(u){var a=count(u&&u.active_cons),m=count(u&&u.max_connections);return {active:a,limit:m,free:a===null||m===null||m===0?null:Math.max(0,m-a),full:a!==null&&m!==null&&m>0&&a>=m,over:a!==null&&m!==null&&m>0&&a>m};}
+function label(n){return n===null?'—':String(n);}
+function display(u){var s=state(u);return 'En uso: '+label(s.active)+' · Permitidas: '+label(s.limit)+' · Libres: '+label(s.free);}
+function evaluate(previous,u,threshold){var s=state(u),above=s.active!==null&&threshold!==null&&s.active>threshold;var hits=above?Math.min(2,(previous&&previous.hits||0)+1):0;var notified=above&&!!(previous&&previous.notified);var fire=hits>=2&&!notified;return {hits:hits,notified:notified||fire,fire:fire,above:above};}
+function excess(previous,u){var s=state(u),known=s.active!==null&&s.limit!==null&&s.limit>0;if(!known)return {known:false,active:false,notified:!!(previous&&previous.notified),fire:false};var active=s.over,notified=active&&!!(previous&&previous.notified);return {known:true,active:active,notified:active,fire:active&&!notified};}
+function compact(u,threshold,stale,failed,noApi,confirmed){var v=state(u),known=v.active!==null&&v.limit!==null&&v.limit>0,old=!!(stale||failed),warning=known&&!old&&!noApi&&(v.full||(confirmed&&threshold!==null&&v.active>threshold));var t=noApi?'IPTV sin API':'IPTV '+label(v.active)+'/'+(v.limit===0?'—':label(v.limit));if(!noApi){if(old)t+=' · anterior';else if(warning)t+=' ⚠';}return {text:t,critical:known&&!old&&!noApi&&v.over,warning:!!warning,old:old&&!noApi,free:v.free};}
+g.CJConnections={excess:excess,compact:compact,count:count,summary:summary,state:state,display:display,evaluate:evaluate};})(this);
