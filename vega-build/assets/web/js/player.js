@@ -157,6 +157,16 @@
 
     layout();
     syncTrackButtons();
+    try {
+      if (v.textTracks && typeof v.textTracks.addEventListener === 'function') {
+        v.textTracks.addEventListener('addtrack', syncTrackButtons);
+        v.textTracks.addEventListener('removetrack', syncTrackButtons);
+      }
+      if (v.audioTracks && typeof v.audioTracks.addEventListener === 'function') {
+        v.audioTracks.addEventListener('addtrack', syncTrackButtons);
+        v.audioTracks.addEventListener('removetrack', syncTrackButtons);
+      }
+    } catch (_) {}
 
     var wantHls = !!hls || /\.m3u8(?:[?#]|$)/i.test(url);
     function playNow() {

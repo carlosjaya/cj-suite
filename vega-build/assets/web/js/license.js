@@ -18,29 +18,52 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         return reject(Error('Almacenamiento seguro no disponible')); var q = g.indexedDB.open('cj_license_device_v2', 1); q.onupgradeneeded = function () { q.result.createObjectStore('keys'); }; q.onsuccess = function () { resolve(q.result); }; q.onerror = function () { reject(q.error); }; }); }
     function readKey(db) { return new Promise(function (resolve, reject) { var q = db.transaction('keys', 'readonly').objectStore('keys').get('device'); q.onsuccess = function () { resolve(q.result); }; q.onerror = function () { reject(q.error); }; }); }
     function saveKey(db, k) { return new Promise(function (resolve, reject) { var t = db.transaction('keys', 'readwrite'); t.objectStore('keys').put(k, 'device'); t.oncomplete = resolve; t.onerror = function () { reject(t.error); }; }); }
+    function fallbackDeviceId() {
+        var existing = store.getItem(prefix + 'fallback_dev_id');
+        if (existing && /^CJ-W-[A-F0-9]{24}$/.test(existing)) return existing;
+        var buf = new Uint8Array(12);
+        if (g.crypto && typeof g.crypto.getRandomValues === 'function') {
+            g.crypto.getRandomValues(buf);
+        } else {
+            for (var i = 0; i < 12; i++) buf[i] = Math.floor(Math.random() * 256);
+        }
+        var gen = 'CJ-W-' + hex(buf).slice(0, 24).toUpperCase();
+        store.setItem(prefix + 'fallback_dev_id', gen);
+        return gen;
+    }
     function getIdentity() {
         return __awaiter(this, void 0, void 0, function* () { yield finishTransfer(); if (identity)
             return identity; if (!identityPromise) {
             identityPromise = (function () {
-                return __awaiter(this, void 0, void 0, function* () { if (!g.crypto || !g.crypto.subtle)
-                    throw Error('Este dispositivo no permite validación criptográfica local'); var db = yield dbOpen(); try {
-                    var k = yield readKey(db);
-                    if (!k) {
-                        k = yield g.crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
-                        yield saveKey(db, k);
-                    }
-                    var pub = yield g.crypto.subtle.exportKey('spki', k.publicKey);
-                    var hash = yield g.crypto.subtle.digest('SHA-256', pub);
-                    var legacy = 'CJ-W-' + hex(new Uint8Array(hash)).slice(0, 24).toUpperCase();
-                    var savedTok = store.getItem(prefix + 'token');
-                    var useLegacy = false;
-                    if (savedTok) { try { yield verify(savedTok, legacy, now(), g.CJ_LICENSE_PUBLIC); useLegacy = true; } catch (e) {} }
-                    var hw = null;
-                    identity = { device: hw || legacy, keys: k };
+                return __awaiter(this, void 0, void 0, function* () {
+                if (!g.crypto || !g.crypto.subtle || !g.indexedDB) {
+                    identity = { device: fallbackDeviceId(), keys: null };
                     return identity;
                 }
-                finally {
-                    db.close();
+                try {
+                    var db = yield dbOpen();
+                    try {
+                        var k = yield readKey(db);
+                        if (!k) {
+                            k = yield g.crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+                            yield saveKey(db, k);
+                        }
+                        var pub = yield g.crypto.subtle.exportKey('spki', k.publicKey);
+                        var hash = yield g.crypto.subtle.digest('SHA-256', pub);
+                        var legacy = 'CJ-W-' + hex(new Uint8Array(hash)).slice(0, 24).toUpperCase();
+                        var savedTok = store.getItem(prefix + 'token');
+                        var useLegacy = false;
+                        if (savedTok) { try { yield verify(savedTok, legacy, now(), g.CJ_LICENSE_PUBLIC); useLegacy = true; } catch (e) {} }
+                        var hw = null;
+                        identity = { device: hw || legacy, keys: k };
+                        return identity;
+                    }
+                    finally {
+                        db.close();
+                    }
+                } catch (_err) {
+                    identity = { device: fallbackDeviceId(), keys: null };
+                    return identity;
                 } });
             })();
             var pending = identityPromise;
@@ -50,8 +73,15 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         } return identityPromise; });
     }
     function proveIdentity() {
-        return __awaiter(this, void 0, void 0, function* () { var obj = yield getIdentity(), nonce = g.crypto.getRandomValues(new Uint8Array(32)); var sig = yield g.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, obj.keys.privateKey, nonce); if (!(yield g.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, obj.keys.publicKey, sig, nonce)))
-            throw Error('Identidad local no válida'); return obj.device; });
+        return __awaiter(this, void 0, void 0, function* () {
+            var obj = yield getIdentity();
+            if (!obj.keys || !g.crypto || !g.crypto.subtle) return obj.device;
+            var nonce = g.crypto.getRandomValues(new Uint8Array(32));
+            var sig = yield g.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, obj.keys.privateKey, nonce);
+            if (!(yield g.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, obj.keys.publicKey, sig, nonce)))
+                throw Error('Identidad local no válida');
+            return obj.device;
+        });
     }
     function id() { return identity ? identity.device : 'No disponible todavía'; }
     function now() { var last = Number(store.getItem(prefix + 'last') || 0), n = Math.max(Math.floor(Date.now() / 1000), last, Math.floor((anchor + (g.performance && g.performance.now ? g.performance.now() - mono : 0)) / 1000)); if (!store.getItem(prefix + 'start'))

@@ -356,6 +356,7 @@ function applyStaticDom(){
   setElText('guide',tr('Guía TV','TV Guide'));
   setElText('detailGuide',tr('Guía TV','TV Guide'));
   setElText('playerGuide',tr('Guía TV','TV Guide'));
+  setElText('playerMore',tr('Más ⋯','More ⋯'));
   setElText('legalLogin',tr('Aviso legal','Legal notice'));
   // Catalog controls
   setElText('hideSidebarBtn','‹ '+tr('Ocultar','Hide'));

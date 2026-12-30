@@ -1,5 +1,4 @@
-/* === CJ XPlayer v.1 · LG webOS 2026 Modern Cinema Streaming UI (v1.0.60) === */
-/* Vector SVG icons, distinct hero cinema cards, full-bleed poster cards, 27px high-legibility TV scale, 100% legacy webOS safe */
+/* === CJ XPlayer v.1 · Amazon Fire TV (Vega OS) Android-TV Cinema UI (v265 Parity) === */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -12,12 +11,13 @@ html, body {
   height: 100%;
   overflow: hidden;
   font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 27px;
-  line-height: 1.3;
+  font-size: 25px;
+  line-height: 1.32;
   color: #f8fafc;
-  background: radial-gradient(1250px 680px at 84% -8%, rgba(245, 201, 106, .16), transparent 60%),
-              radial-gradient(1100px 700px at 10% 105%, rgba(30, 118, 160, .24), transparent 64%),
-              #06090f;
+  background: radial-gradient(1200px 640px at 85% -10%, rgba(0, 212, 255, .14), transparent 58%),
+              radial-gradient(1050px 660px at 8% 106%, rgba(56, 189, 248, .16), transparent 62%),
+              radial-gradient(700px 420px at 50% 0%, rgba(255, 209, 102, .06), transparent 55%),
+              #060b14;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -94,12 +94,13 @@ label {
 
 input, select, textarea, button {
   font: inherit;
-  color: #f8fafc;
-  border: 2px solid rgba(255, 255, 255, .1);
-  border-radius: 16px;
-  background: #111927;
-  padding: 12px 18px;
-  min-height: 62px;
+  color: #f1f5f9;
+  border: 1.5px solid rgba(148, 163, 184, .18);
+  border-radius: 14px;
+  background: rgba(15, 24, 41, .86);
+  padding: 11px 18px;
+  min-height: 58px;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease, background .14s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -107,13 +108,13 @@ input, select, textarea {
   display: block;
   width: 100%;
   margin-top: 6px;
-  background: #0a101b;
+  background: rgba(9, 15, 27, .92);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, .18);
+  border-color: rgba(148, 163, 184, .24);
 }
 
 select option {
-  background: #0b111d;
+  background: #0b1220;
   color: #ffffff;
 }
 
@@ -132,12 +133,12 @@ button:disabled {
 }
 
 button.active {
-  border-color: #f5c96a;
-  color: #f5c96a;
-  background: rgba(245, 201, 106, .16);
+  border-color: rgba(56, 189, 248, .72);
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, .16);
 }
 
-/* High-Visibility Modern Cinema Focus */
+/* Android TV v265 Sleek Cinematic Focus System (Elevated Navy + Crisp Gold Ring, NO flat yellow flood!) */
 button:focus,
 input:focus,
 select:focus,
@@ -146,34 +147,83 @@ button.cj-ptr-hover,
 input.cj-ptr-hover,
 select.cj-ptr-hover,
 a.cj-ptr-hover {
-  outline: 4px solid #ffffff !important;
+  outline: 4px solid #ffd166 !important;
   outline-offset: 2px !important;
-  border-color: #f5c96a !important;
-  box-shadow: 0 0 0 6px rgba(245, 201, 106, .48) !important;
+  border-color: #ffd166 !important;
+  box-shadow: 0 0 0 6px rgba(255, 209, 102, .22), 0 12px 28px rgba(0, 0, 0, .52) !important;
 }
 
 button:focus,
 button.cj-ptr-hover {
-  background: linear-gradient(135deg, #f8d27a 0%, #d59a32 100%) !important;
-  color: #070a10 !important;
+  background: linear-gradient(145deg, #173250 0%, #0f2239 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) scale(1.015);
 }
 
 button:focus small,
 button.cj-ptr-hover small,
 button:focus .cj-ico-lbl,
 button.cj-ptr-hover .cj-ico-lbl {
-  color: #070a10 !important;
+  color: #e0f2fe !important;
 }
 
 button:focus .cj-svg,
 button.cj-ptr-hover .cj-svg {
-  stroke: #070a10 !important;
+  stroke: #38bdf8 !important;
+}
+
+/* Vibrant Electric Cyan Primary CTAs (matches Android TV v265) */
+#submit,
+#legalAccept,
+.protocol button.active {
+  background: linear-gradient(135deg, #00d4ff 0%, #38bdf8 100%) !important;
+  color: #04101d !important;
+  border-color: #7dd3fc !important;
+  font-weight: 800 !important;
+}
+
+#submit:focus,
+#legalAccept:focus,
+.protocol button.active:focus,
+#toggle:focus {
+  background: linear-gradient(135deg, #22dcff 0%, #60cbfc 100%) !important;
+  color: #04101d !important;
+  border-color: #ffd166 !important;
+}
+
+#toggle:focus .cj-ico-lbl,
+#submit:focus .cj-ico-lbl,
+#legalAccept:focus .cj-ico-lbl {
+  color: #04101d !important;
+}
+
+#toggle:focus .cj-svg {
+  stroke: #04101d !important;
+}
+
+/* Preserve signature cinema gradients on Home Hero Tiles when focused */
+#homeLive:focus {
+  background: linear-gradient(155deg, #12485d 0%, #0b2636 58%, #071622 100%) !important;
+  transform: translateY(-4px) scale(1.022);
+}
+#homeVod:focus {
+  background: linear-gradient(155deg, #293678 0%, #161d48 58%, #0d122c 100%) !important;
+  transform: translateY(-4px) scale(1.022);
+}
+#homeSeries:focus {
+  background: linear-gradient(155deg, #4b256b 0%, #27133e 58%, #160a24 100%) !important;
+  transform: translateY(-4px) scale(1.022);
+}
+.cj-tiles button:focus small {
+  background: rgba(0, 212, 255, .2) !important;
+  border-color: rgba(125, 211, 252, .65) !important;
+  color: #e0f2fe !important;
 }
 
 input[readonly]:focus,
 input[readonly].cj-ptr-hover {
-  background: #172336 !important;
-  border-color: #f5c96a !important;
+  background: #13243b !important;
+  border-color: #ffd166 !important;
   color: #ffffff !important;
 }
 
@@ -317,14 +367,6 @@ input[data-cj-editing="1"]:focus {
   margin-right: 0;
 }
 
-.protocol button.active,
-#submit {
-  background: linear-gradient(135deg, #f8d27a 0%, #d59a32 100%) !important;
-  color: #070a10 !important;
-  border-color: #ffe39c !important;
-  font-weight: 800 !important;
-}
-
 #eye {
   margin-bottom: 10px;
   min-height: 52px;
@@ -373,9 +415,9 @@ input[data-cj-editing="1"]:focus {
 }
 
 #remoteLogin {
-  background: linear-gradient(135deg, rgba(245, 201, 106, .24), rgba(213, 154, 50, .14));
-  border-color: rgba(245, 201, 106, .75);
-  color: #ffe39c;
+  background: linear-gradient(135deg, rgba(0, 212, 255, .18), rgba(56, 189, 248, .08));
+  border-color: rgba(56, 189, 248, .55);
+  color: #bae6fd;
 }
 
 .rc4info {
@@ -644,7 +686,7 @@ header button {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 6px;
+  padding: 6px 12px 10px 10px;
 }
 
 #categories button {
@@ -758,7 +800,7 @@ header button {
   flex-wrap: wrap;
   align-items: stretch;
   align-content: flex-start;
-  padding: 6px 8px 24px 4px;
+  padding: 10px 14px 28px 12px;
 }
 
 /* Movies & Series: 5-column crisp portrait poster cards — ZERO cropped posters & ZERO cut-off names! */
@@ -817,7 +859,7 @@ header button {
   font-size: .78em;
   font-weight: 800;
   line-height: 1.24;
-  color: #ffffff;
+  color: #f8fafc;
   white-space: normal;
   overflow-wrap: break-word;
   word-break: break-word;
@@ -825,7 +867,16 @@ header button {
 
 button:focus .cj-card-title,
 button.cj-ptr-hover .cj-card-title {
-  color: #070a10 !important;
+  color: #ffffff !important;
+}
+
+#channels button:focus .cj-card-art,
+#catalog.live-catalog #channels button:focus .cj-card-art {
+  background: linear-gradient(145deg, #10253d 0%, #091525 100%) !important;
+}
+
+#channels button:focus .cj-svg {
+  stroke: #38bdf8 !important;
 }
 
 #channels .cj-badge-live {
@@ -949,15 +1000,19 @@ button.cj-ptr-hover .cj-card-title {
 
 .controls {
   position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 90%;
-  overflow-y: auto;
-  padding: 20px 30px 24px;
-  background: linear-gradient(180deg, rgba(6, 9, 15, .15) 0%, rgba(6, 9, 15, .92) 22%, rgba(6, 9, 15, .98) 100%);
-  border-top: 2px solid rgba(245, 201, 106, .35);
+  z-index: 40;
+  left: 28px;
+  right: 28px;
+  bottom: 22px;
+  max-height: 85%;
+  overflow: visible;
+  padding: 16px 24px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(10, 17, 30, .86) 0%, rgba(7, 12, 22, .95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(56, 189, 248, .28);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .68);
 }
 
 .connection-player-row,
@@ -966,15 +1021,77 @@ button.cj-ptr-hover .cj-card-title {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   margin-bottom: 12px;
 }
 
-.controls button {
-  margin: 5px 10px 5px 0;
-  min-height: 58px;
-  padding: 10px 20px;
+.controls h2#title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -.01em;
+}
+
+.controls button.cj-hud-back {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 44px;
+  padding: 6px 16px;
   border-radius: 999px;
-  font-size: .88em;
+  font-size: .78em;
+}
+
+.cj-hud-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.cj-hud-row button {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  font-size: .78em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(20, 32, 54, .88);
+  border: 1.5px solid rgba(148, 163, 184, .22);
+}
+
+.cj-hud-row button:focus {
+  transform: translateY(-1px) !important;
+}
+
+.controls button#playerGuide {
+  border-color: rgba(56, 189, 248, .48);
+  color: #bae6fd;
+}
+
+.controls button#toggle {
+  flex: 1.15 1 0;
+  background: linear-gradient(135deg, rgba(0, 212, 255, .24), rgba(56, 189, 248, .14));
+  border-color: rgba(56, 189, 248, .65);
+  color: #e0f2fe;
+}
+
+.controls button#playerMore {
+  flex: .85 1 0;
+}
+
+.controls #playStatus:empty {
+  display: none;
 }
 
 .showControls {
@@ -1008,7 +1125,7 @@ button.cj-ptr-hover .cj-card-title {
 /* === LARGE LEGIBLE MODALS === */
 #modal, #legalGate {
   position: fixed;
-  z-index: 30;
+  z-index: 60 !important;
   top: 0;
   left: 0;
   right: 0;
@@ -1020,15 +1137,20 @@ button.cj-ptr-hover .cj-card-title {
 }
 
 .dialog, .legal-card {
-  width: 84%;
-  max-width: 1520px;
-  max-height: 92%;
+  width: 82%;
+  max-width: 1440px;
+  max-height: 90%;
   display: flex;
   flex-direction: column;
   padding: 26px 32px;
-  background: #0f1624;
-  border: 2px solid #f5c96a;
-  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(16, 26, 44, .97) 0%, rgba(9, 15, 27, .98) 100%);
+  border: 1.5px solid rgba(56, 189, 248, .42);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .72);
+}
+
+.dialog h2, .legal-card h2 {
+  color: #38bdf8;
 }
 
 #modalBody {
@@ -1036,7 +1158,14 @@ button.cj-ptr-hover .cj-card-title {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px 10px 8px 4px;
+  padding: 12px 16px 14px 16px;
+}
+
+#modalBody button:focus,
+#categories button:focus,
+.login-shell aside.login-tools button:focus,
+.dialog > button:focus {
+  transform: none !important;
 }
 
 #modalBody button,
@@ -1229,7 +1358,7 @@ button.cj-ptr-hover .cj-card-title {
 }
 #connectionToast {
   position: fixed;
-  z-index: 40;
+  z-index: 70 !important;
   top: 18px;
   left: 50%;
   transform: translateX(-50%);
@@ -1321,7 +1450,15 @@ button.cj-ptr-hover .cj-card-title {
 #player #controls { z-index: 40 !important; }
 #player #showControls { z-index: 42 !important; }
 #player #title { pointer-events: none !important; user-select: none !important; }
-button:focus, input:focus, select:focus {
-  outline: 4px solid #ffd166 !important;
-  outline-offset: 2px !important;
+#catalogStatus {
+  background: linear-gradient(90deg, rgba(0, 212, 255, .14) 0%, rgba(15, 24, 41, .84) 100%) !important;
+  border-color: rgba(56, 189, 248, .35) !important;
+  color: #e0f2fe !important;
+}
+#categories .cj-acc-sec.active,
+#categories .cj-acc-folder.active {
+  background: linear-gradient(90deg, rgba(0, 212, 255, .2) 0%, rgba(14, 165, 233, .06) 100%) !important;
+  border-color: rgba(56, 189, 248, .55) !important;
+  border-left-color: #00d4ff !important;
+  color: #e0f2fe !important;
 }

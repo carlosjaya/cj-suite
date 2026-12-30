@@ -93,7 +93,8 @@ jobs:
           ls -la src/ || true
           cat src/App.tsx || true
 
-          # Overlay CJ XPlayer audited web assets & high-res app icon
+          # Overlay CJ XPlayer audited web assets & high-res app icon (remove unused template index.html)
+          rm -f assets/index.html
           mkdir -p assets/web assets/image
           cp -r "$GITHUB_WORKSPACE/vega-build/assets/web/"* assets/web/
           cp "$GITHUB_WORKSPACE/vega-build/assets/image/app_icon.png" assets/image/app_icon.png
