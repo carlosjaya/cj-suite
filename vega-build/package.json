@@ -4,14 +4,17 @@
   "private": true,
   "description": "CJ XPlayer v.1 for Amazon Fire TV (Vega OS)",
   "main": "index.js",
+  "kepler": {
+    "projectType": "application"
+  },
   "scripts": {
     "bundle:web": "node scripts/bundle-web.cjs",
     "test": "node tests/vega-audit.test.cjs",
-    "build:vega": "npm run bundle:web && npx react-native build-vega --build-type Release",
+    "build:vega": "npm run bundle:web && vega build --build-type Release",
     "build:app": "npm run build:vega"
   },
   "dependencies": {
-    "@amazon-devices/webview": "^1.0.0",
+    "@amazon-devices/webview": "^4.0.2",
     "react": "18.2.0",
     "react-native": "0.72.0"
   },

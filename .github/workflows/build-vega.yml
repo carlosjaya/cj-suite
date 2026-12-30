@@ -41,59 +41,118 @@ jobs:
           sudo apt-get install -y curl tar jq ca-certificates build-essential python3 unzip --no-install-recommends
 
       - name: Install Amazon Vega SDK (Headless CI)
-        id: vega_sdk
         run: |
           set -e
           curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh -o /tmp/get_vvm.sh
           chmod +x /tmp/get_vvm.sh
           bash /tmp/get_vvm.sh --non-interactive || bash /tmp/get_vvm.sh || true
-          for p in "$HOME/vega/bin" "$HOME/.vega/bin" "/root/vega/bin" "$HOME/kepler/bin"; do
-            if [ -d "$p" ]; then
-              echo "$p" >> "$GITHUB_PATH"
-              export PATH="$p:$PATH"
-            fi
-          done
           if [ -f "$HOME/vega/env" ]; then
-            source "$HOME/vega/env"
             echo "VEGA_ENV=$HOME/vega/env" >> "$GITHUB_ENV"
           fi
-          which vega || which kepler || true
-          (vega --version || kepler --version || true)
+          for p in "$HOME/vega/bin" "$HOME/.vega/bin" "/root/vega/bin"; do
+            if [ -d "$p" ]; then
+              echo "$p" >> "$GITHUB_PATH"
+            fi
+          done
 
-      - name: Build & Package Vega OS .vpkg
-        working-directory: vega-build
+      - name: Scaffold Official Vega SDK 2.0 App, Overlay CJ XPlayer & Build .vpkg
         run: |
           set -e
           if [ -n "${VEGA_ENV:-}" ] && [ -f "$VEGA_ENV" ]; then
             source "$VEGA_ENV"
           fi
-          export PATH="$HOME/vega/bin:$HOME/.vega/bin:$HOME/kepler/bin:$PATH"
-          npm run bundle:web
-          if command -v vega >/dev/null 2>&1; then
-            echo "=== Vega CLI detected ==="
-            vega --version || true
-            vega project doctor || true
-            vega project update-manifest --os-min 2.0 --os-version 2.0 || true
-            npm install --legacy-peer-deps || npm install --force || true
-            npx react-native build-vega --build-type Release || vega build --build-type Release || npm run build:vega
-          elif command -v kepler >/dev/null 2>&1; then
-            echo "=== Kepler CLI detected ==="
-            kepler --version || true
-            npm install --legacy-peer-deps || npm install --force || true
-            npx react-native build-kepler --build-type Release || kepler build
-          else
-            echo "ERROR: Amazon Vega SDK CLI did not install in headless runner (may require Amazon Developer SDK login/token)."
-            ls -la "$HOME" || true
+          export PATH="$HOME/vega/bin:$HOME/.vega/bin:$PATH"
+          vega --version
+
+          WORK="/tmp/cj-xplayer-vega-app"
+          rm -rf "$WORK"
+
+          echo "=== Inspecting official Vega templates ==="
+          vega project generate --help || true
+
+          # Generate official Vega 2.0 React Native project using SDK's exact template & deps
+          vega project generate \
+            --template hello-world \
+            --name CJXPlayerVega \
+            --packageId com.cjxtream.player \
+            --outputDir "$WORK" \
+            --non-interactive || \
+          vega project generate \
+            --template webview \
+            --name CJXPlayerVega \
+            --packageId com.cjxtream.player \
+            --outputDir "$WORK" || \
+          vega project generate \
+            -n CJXPlayerVega \
+            -p com.cjxtream.player \
+            -o "$WORK" || true
+
+          if [ ! -f "$WORK/package.json" ]; then
+            echo "=== Checking available templates list ==="
+            vega project list-templates || vega project --help || true
             exit 1
           fi
-          find . -maxdepth 5 -name '*.vpkg' -ls
 
-      - name: Collect & Upload .vpkg Artifact
+          cd "$WORK"
+          echo "=== Official scaffold package.json ==="
+          cat package.json
+          echo "=== Official scaffold manifest.toml ==="
+          cat manifest.toml || true
+
+          # Overlay CJ XPlayer audited web assets, icon & App.tsx
+          mkdir -p assets/web assets/image src
+          cp -r "$GITHUB_WORKSPACE/vega-build/assets/web/"* assets/web/
+          cp "$GITHUB_WORKSPACE/vega-build/assets/image/app_icon.png" assets/image/app_icon.png
+          cp "$GITHUB_WORKSPACE/vega-build/src/App.tsx" src/App.tsx
+
+          # Ensure @amazon-devices/webview is installed (using SDK registry / npm)
+          npm install @amazon-devices/webview --legacy-peer-deps || npm install @amazon-devices/webview@^4.0.2 --legacy-peer-deps || true
+
+          # Align manifest title, version, icon & required WebView/Media services
+          node -e '
+            const fs = require("fs");
+            let m = fs.readFileSync("manifest.toml", "utf8");
+            m = m.replace(/title\s*=\s*"[^"]*"/, "title = \"CJ XPlayer v.1\"");
+            m = m.replace(/version\s*=\s*"[^"]*"/, "version = \"1.0.0\"");
+            if (!/icon\s*=/.test(m)) {
+              m = m.replace(/(\[package\][^\[]*)/, "$1icon = \"@image/app_icon.png\"\n");
+            } else {
+              m = m.replace(/icon\s*=\s*"[^"]*"/, "icon = \"@image/app_icon.png\"");
+            }
+            const services = [
+              "com.amazon.webview.renderer_service",
+              "com.amazon.media.server",
+              "com.amazon.audio.control",
+              "com.amazon.audio.stream",
+              "com.amazon.network.service"
+            ];
+            if (!/\[wants\]/.test(m)) m += "\n[wants]\n";
+            for (const s of services) {
+              if (!m.includes(s)) m += `\n[[wants.service]]\nid = "${s}"\n`;
+            }
+            fs.writeFileSync("manifest.toml", m, "utf8");
+          '
+
+          echo "=== Final manifest.toml ==="
+          cat manifest.toml
+
+          vega project update-manifest --os-min 1.2 --os-version 2.0 || true
+          vega project install --fix || npm install --legacy-peer-deps
+          vega project doctor || true
+
+          echo "=== Building Release .vpkg ==="
+          vega build --build-type Release || npm run build:app || npm run build:release
+
+          echo "=== Generated .vpkg files ==="
+          mkdir -p "$GITHUB_WORKSPACE/vega-out"
+          find "$WORK" -maxdepth 6 -name '*.vpkg' -exec cp -v {} "$GITHUB_WORKSPACE/vega-out/" \;
+          cp "$WORK/manifest.toml" "$GITHUB_WORKSPACE/vega-out/manifest.toml"
+          ls -lh "$GITHUB_WORKSPACE/vega-out/"
+
+      - name: Upload Official Amazon Vega OS .vpkg Artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: CJ_XPlayer_Amazon_Vega_v1
-          path: |
-            vega-build/**/*.vpkg
-            vega-build/manifest.toml
+          path: vega-out/
           if-no-files-found: error
