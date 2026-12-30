@@ -15,6 +15,8 @@ var splitAnyChecked=false;
 var splitAnyEpg=false;
 var splitRenderedCount=0;
 var splitScheduleMode=false;
+var splitUserChoseChannels=false;
+var splitLastVidTap=0;
 var CHUNK_SIZE=80;
 
 function clearCache(){cache=Object.create(null);cacheOrder=[];}
@@ -165,6 +167,8 @@ function ensureSplitDom(){
       '</div>'+
       '<div class="cj-split-acts">'+
         '<button type="button" class="cj-epg-btn-pri" id="cjSpExpand">⛶ Pantalla completa</button>'+
+        '<button type="button" class="cj-epg-btn-sec" id="cjSpPrev" title="Canal anterior">◀</button>'+
+        '<button type="button" class="cj-epg-btn-sec" id="cjSpNext" title="Canal siguiente">▶</button>'+
         '<button type="button" class="cj-epg-btn-sec" id="cjSpBack">← Volver</button>'+
       '</div>'+
     '</div>'+
@@ -179,7 +183,31 @@ function ensureSplitDom(){
 function onMediaSplitClick(ev){
   if(!splitActive)return;
   ev.preventDefault();ev.stopPropagation();
+  var nowT=Date.now();
+  if(nowT-splitLastVidTap<=400){
+    splitLastVidTap=0;
+    unmountLiveSplit(true);
+  }else{
+    splitLastVidTap=nowT;
+  }
+}
+function onMediaSplitDblClick(ev){
+  if(!splitActive)return;
+  ev.preventDefault();ev.stopPropagation();
+  splitLastVidTap=0;
   unmountLiveSplit(true);
+}
+function stepSplitChannel(delta){
+  if(!splitOpts||!splitOpts.channels||splitOpts.channels.length<=1)return;
+  var chs=splitOpts.channels,curIdx=0;
+  for(var i=0;i<chs.length;i++){if(splitOpts.current&&chs[i].id===splitOpts.current.id){curIdx=i;break;}}
+  var nextIdx=(curIdx+delta+chs.length)%chs.length,nextCh=chs[nextIdx];
+  splitOpts.current=nextCh;
+  splitUserChoseChannels=false;
+  var sl=splitSlotMap[nextCh.id];
+  toggleScheduleMode(!!(sl&&sl.length));
+  if(splitOpts.onSwitchChannel)splitOpts.onSwitchChannel(nextCh);
+  fetchVisibleEpg();
 }
 function updateHeader(){
   if(!splitOpts)return;
@@ -188,18 +216,22 @@ function updateHeader(){
   if(!bTitle||!modeEl)return;
   if(splitScheduleMode){
     var scnt=(splitOpts.current&&splitSlotMap[splitOpts.current.id])?splitSlotMap[splitOpts.current.id].length:0;
-    bTitle.textContent=en?'‹ Back to channels · Upcoming schedule':'‹ Volver a canales · Próximos horarios';
+    bTitle.textContent=en?'‹ All channels ('+total+') · Schedule':'‹ Ver canales ('+total+') · Programación';
     bTitle.style.cursor='pointer';
     modeEl.className='cj-epg-mode';
+    modeEl.style.cursor='pointer';
     modeEl.textContent=scnt+' '+(en?'shows':'programas');
     return;
   }
-  bTitle.style.cursor='default';
+  var curHas=!!(splitOpts.current&&splitSlotMap[splitOpts.current.id]&&splitSlotMap[splitOpts.current.id].length);
+  bTitle.style.cursor=curHas?'pointer':'default';
+  modeEl.style.cursor=curHas?'pointer':'default';
   var nowStr=fmtTime(Date.now());
   bTitle.textContent=(!splitAnyChecked||splitAnyEpg)?(en?'📺 LIVE GUIDE · TODAY '+nowStr+' ('+total+')':'📺 GUÍA TV · HOY '+nowStr+' ('+total+')'):(en?'📺 LIVE CHANNELS ('+total+')':'📺 CANALES EN VIVO ('+total+')');
-  if(!splitAnyChecked){modeEl.className='cj-epg-mode';modeEl.textContent=en?'● LOADING':'● CARGANDO';}
-  else if(splitAnyEpg){modeEl.className='cj-epg-mode ok';modeEl.textContent=en?'● EPG ACTIVE':'● EPG ACTIVO';}
-  else{modeEl.className='cj-epg-mode noepg';modeEl.textContent=en?'● LIVE MODE':'● EN VIVO';}
+  if(curHas){modeEl.className='cj-epg-mode';modeEl.style.color='#fde68a';modeEl.textContent=en?'📅 Schedule':'📅 Horarios';}
+  else if(!splitAnyChecked){modeEl.className='cj-epg-mode';modeEl.style.color='';modeEl.textContent=en?'● LOADING':'● CARGANDO';}
+  else if(splitAnyEpg){modeEl.className='cj-epg-mode ok';modeEl.style.color='';modeEl.textContent=en?'● GUIDE ACTIVE':'● GUÍA ACTIVA';}
+  else{modeEl.className='cj-epg-mode noepg';modeEl.style.color='';modeEl.textContent=en?'● LIVE MODE':'● EN VIVO';}
 }
 function renderScheduleView(){
   if(!splitOpts||!splitOpts.current)return;
@@ -220,11 +252,12 @@ function renderScheduleView(){
   });
   listEl.scrollTop=0;
 }
-function toggleScheduleMode(nextMode){
+function toggleScheduleMode(nextMode,fromUser){
   if(!splitOpts||!splitOpts.current)return;
   var slots=splitSlotMap[splitOpts.current.id];
-  if(nextMode&&(!slots||slots.length<2))return;
+  if(nextMode&&(!slots||!slots.length))nextMode=false;
   splitScheduleMode=!!nextMode;
+  if(fromUser)splitUserChoseChannels=!splitScheduleMode;
   updateHeader();
   updateSplitInfo(splitOpts.current);
   var listEl=document.getElementById('cjSpList');
@@ -263,7 +296,7 @@ function updateSplitInfo(ch){
   }else if(!slots.length){
     showEl.textContent=en?'● Live broadcast · Direct signal':'● Emisión en vivo · Señal directa';
     progEl.style.display='none';
-    subEl.textContent=en?'No provider EPG for this channel · Click video to expand.':'Sin guía del proveedor para este canal · Toca el video para ampliar.';
+    subEl.textContent=en?'No TV guide for this channel · Double click video to expand.':'Sin guía del proveedor para este canal · Doble clic en el video para ampliar.';
   }else{
     var cur=slots[0],nxt=null;
     for(var i=0;i<slots.length;i++){if(slots[i].startMs<=now&&(!slots[i].stopMs||slots[i].stopMs>now)){cur=slots[i];break;}}
@@ -277,7 +310,7 @@ function updateSplitInfo(ch){
       var arr=splitScheduleMode?'▴':'▾';
       subEl.className='cj-split-sub tap';
       subEl.textContent=(en?'Up next: ':'A continuación: ')+nxt.title+' ('+fmtTime(nxt.startMs)+')  ·  '+(en?'Schedule ':'Horarios ')+arr;
-      subEl.onclick=function(){toggleScheduleMode(!splitScheduleMode);};
+      subEl.onclick=function(){toggleScheduleMode(!splitScheduleMode,true);};
     }else{
       subEl.textContent=cur.desc||(en?'Click video or Fullscreen to expand.':'Toca el video o Pantalla completa para ampliar.');
     }
@@ -378,9 +411,16 @@ function fetchVisibleEpg(){
       splitSlotMap[ch.id]=slots;
       splitAnyChecked=true;
       if(slots.length)splitAnyEpg=true;
-      updateHeader();
-      if(splitRowEls[ch.id])paintRowSlot(splitRowEls[ch.id],ch);
-      if(splitOpts.current&&ch.id===splitOpts.current.id)updateSplitInfo(ch);
+      if(splitOpts.current&&ch.id===splitOpts.current.id){
+        if(slots.length&&!splitUserChoseChannels&&!splitScheduleMode){
+          toggleScheduleMode(true,false);
+        }else{
+          updateHeader();
+          updateSplitInfo(ch);
+        }
+      }else{
+        updateHeader();
+      }
       next();
     });
   }
@@ -396,7 +436,9 @@ function mountLiveSplit(opts){
   splitRowEls=Object.create(null);
   splitPending=Object.create(null);
   splitRenderedCount=0;
-  splitScheduleMode=false;
+  splitUserChoseChannels=false;
+  splitLastVidTap=0;
+  splitScheduleMode=!!(splitSlotMap[opts.current.id]&&splitSlotMap[opts.current.id].length);
   var channels=opts.channels&&opts.channels.length?opts.channels:[opts.current];
   splitOpts.channels=channels;
   var ui=ensureSplitDom();
@@ -404,26 +446,43 @@ function mountLiveSplit(opts){
   pEl.classList.add('cj-live-split');
   var en=!!opts.en;
   var bExp=document.getElementById('cjSpExpand'),bBk=document.getElementById('cjSpBack'),vb=document.getElementById('cjSplitVidBadge');
+  var bPrev=document.getElementById('cjSpPrev'),bNext=document.getElementById('cjSpNext');
   bExp.textContent=en?'⛶ Fullscreen':'⛶ Pantalla completa';
   bBk.textContent=en?'← Back':'← Volver';
-  vb.textContent=en?'● LIVE · CLICK FOR FULLSCREEN':'● EN VIVO · CLIC PARA PANTALLA COMPLETA';
+  vb.textContent=en?'● LIVE · DOUBLE CLICK FOR FULLSCREEN':'● EN VIVO · DOBLE CLIC PARA PANTALLA COMPLETA';
   bExp.onclick=function(){unmountLiveSplit(true);};
   bBk.onclick=function(){var fn=splitOpts&&splitOpts.onExit;unmountLiveSplit(false);if(fn)fn();};
-  var bTitle=document.getElementById('cjSpBTitle');
-  if(bTitle)bTitle.onclick=function(){if(splitScheduleMode)toggleScheduleMode(false);};
+  if(bPrev){bPrev.style.display=channels.length>1?'':'none';bPrev.onclick=function(){stepSplitChannel(-1);};}
+  if(bNext){bNext.style.display=channels.length>1?'':'none';bNext.onclick=function(){stepSplitChannel(1);};}
+  var onHdrToggle=function(){
+    if(splitScheduleMode)toggleScheduleMode(false,true);
+    else if(splitOpts&&splitOpts.current&&splitSlotMap[splitOpts.current.id]&&splitSlotMap[splitOpts.current.id].length)toggleScheduleMode(true,true);
+  };
+  var bTitle=document.getElementById('cjSpBTitle'),mEl=document.getElementById('cjSpMode');
+  if(bTitle)bTitle.onclick=onHdrToggle;
+  if(mEl)mEl.onclick=onHdrToggle;
 
   var listEl=document.getElementById('cjSpList');
   listEl.textContent='';
-  var curIdx=0;
-  for(var i=0;i<channels.length;i++){if(channels[i].id===opts.current.id){curIdx=i;break;}}
-  appendRowsChunk(Math.max(CHUNK_SIZE,curIdx+30));
+  if(splitScheduleMode){
+    renderScheduleView();
+  }else{
+    var curIdx=0;
+    for(var i=0;i<channels.length;i++){if(channels[i].id===opts.current.id){curIdx=i;break;}}
+    appendRowsChunk(Math.max(CHUNK_SIZE,curIdx+30));
+  }
   listEl.onscroll=function(){
     clearTimeout(splitScrollTimer);
     splitScrollTimer=setTimeout(fetchVisibleEpg,130);
   };
 
-  var mEl=document.getElementById('media');
-  if(mEl){mEl.removeEventListener('click',onMediaSplitClick,true);mEl.addEventListener('click',onMediaSplitClick,true);}
+  var mElVid=document.getElementById('media');
+  if(mElVid){
+    mElVid.removeEventListener('click',onMediaSplitClick,true);
+    mElVid.removeEventListener('dblclick',onMediaSplitDblClick,true);
+    mElVid.addEventListener('click',onMediaSplitClick,true);
+    mElVid.addEventListener('dblclick',onMediaSplitDblClick,true);
+  }
   syncTizenRect(true);
   updateHeader();
   updateSplitInfo(opts.current);
@@ -438,14 +497,17 @@ function mountLiveSplit(opts){
 }
 function updateLiveSplit(ch){
   if(!splitActive||!splitOpts||!ch)return;
-  if(splitScheduleMode){splitOpts.current=ch;toggleScheduleMode(false);return;}
   var old=splitOpts.current;
   splitOpts.current=ch;
+  splitUserChoseChannels=false;
+  var hasSl=!!(splitSlotMap[ch.id]&&splitSlotMap[ch.id].length);
+  if(hasSl||splitScheduleMode){toggleScheduleMode(hasSl,false);fetchVisibleEpg();return;}
   if(old&&splitRowEls[old.id])paintRowSlot(splitRowEls[old.id],old);
   if(splitRowEls[ch.id]){
     paintRowSlot(splitRowEls[ch.id],ch);
     try{splitRowEls[ch.id].scrollIntoView({block:'nearest'});}catch(e){}
   }
+  updateHeader();
   updateSplitInfo(ch);
   fetchVisibleEpg();
 }
@@ -459,7 +521,10 @@ function unmountLiveSplit(expanded){
   var ui=document.getElementById('cjSplitUi');
   if(ui)ui.className='cj-split-ui hidden';
   var mEl=document.getElementById('media');
-  if(mEl)mEl.removeEventListener('click',onMediaSplitClick,true);
+  if(mEl){
+    mEl.removeEventListener('click',onMediaSplitClick,true);
+    mEl.removeEventListener('dblclick',onMediaSplitDblClick,true);
+  }
   syncTizenRect(false);
   if(was&&expanded&&splitOpts&&splitOpts.onExpand)splitOpts.onExpand();
 }
