@@ -64,7 +64,10 @@
         <small id="subBrand">Registro de Activación y Cortesías</small>
       </div>
     </div>
-    <button type="button" class="lang-btn" id="langToggle">EN</button>
+    <div style="display:flex;gap:6px;align-items:center">
+      <a href="/mi-cuenta/" class="lang-btn" style="text-decoration:none;border-color:rgba(103,216,245,.55);color:#7dd3fc;">👤 Mis Licencias</a>
+      <button type="button" class="lang-btn" id="langToggle">EN</button>
+    </div>
   </div>
 
   <div class="card">
@@ -87,8 +90,30 @@
 
     <label id="kindLbl">¿Qué deseas solicitar? *</label>
     <div class="tabs">
-      <button type="button" class="tab active" id="tabAct">💳 Activación ($6.99)</button>
+      <button type="button" class="tab active" id="tabAct">💳 Activación ($8.99)</button>
       <button type="button" class="tab" id="tabCort">🎁 Solicitar Cortesía</button>
+    </div>
+
+    <div id="planSelectorWrap" style="margin-bottom:12px;">
+      <label id="planSelLbl" style="margin-top:4px;">Elige tu plan CJ XPlayer v.1 *</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+        <button type="button" class="tab" id="planAnnual" data-plan="annual_1" style="padding:10px 6px;font-size:12px;line-height:1.25;">
+          <div style="font-weight:800;">Anual</div>
+          <div style="font-size:15px;font-weight:900;color:#7dd3fc;margin:2px 0;">$3.99</div>
+          <div style="font-size:10.5px;color:#9cb1c9;">1 disp. · 1 año</div>
+        </button>
+        <button type="button" class="tab active" id="planLifetime" data-plan="lifetime_1" style="padding:10px 6px;font-size:12px;line-height:1.25;">
+          <div style="font-weight:800;">Perpetua</div>
+          <div style="font-size:15px;font-weight:900;color:#ffe29b;margin:2px 0;">$8.99</div>
+          <div style="font-size:10.5px;color:#9cb1c9;">1 disp. · siempre</div>
+        </button>
+        <button type="button" class="tab" id="planFamily" data-plan="family_3" style="padding:10px 6px;font-size:12px;line-height:1.25;">
+          <div style="font-weight:800;">Familiar ★</div>
+          <div style="font-size:15px;font-weight:900;color:#4ade80;margin:2px 0;">$19.99</div>
+          <div style="font-size:10.5px;color:#9cb1c9;">3 disp. · siempre</div>
+        </button>
+      </div>
+      <div id="planSelHint" class="hint" style="margin-top:6px;">Al comprar con tu correo podrás ver y gestionar tus licencias en <a href="/mi-cuenta/" style="color:#67d8f5;font-weight:700;">cj-suite.pages.dev/mi-cuenta/</a></div>
     </div>
 
     <div id="payMethodWrap" style="display:none;margin-bottom:12px;">
@@ -247,7 +272,14 @@
 
   const $=id=>document.getElementById(id);
   const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
-  let livePricing={price_usd:6.99,price_cents:699,regular_price_usd:null,promo_label:'Precio Regular Lifetime'};
+  let livePricing={price_usd:8.99,price_cents:899,regular_price_usd:null,promo_label:'Precio Regular Lifetime'};
+  const OFFICIAL_PLANS={
+    annual_1:{key:'annual_1',usd:3.99,cents:399,maxDevices:1,es:'Plan Anual · 1 dispositivo (1 año)',en:'Annual Plan · 1 device (1 year)',shortEs:'Anual 1 disp.',shortEn:'Annual 1 dev.'},
+    lifetime_1:{key:'lifetime_1',usd:8.99,cents:899,maxDevices:1,es:'Plan Perpetuo · 1 dispositivo (de por vida)',en:'Lifetime Plan · 1 device',shortEs:'Perpetua 1 disp.',shortEn:'Lifetime 1 dev.'},
+    family_3:{key:'family_3',usd:19.99,cents:1999,maxDevices:3,es:'Plan Familiar Perpetuo · 3 dispositivos',en:'Family Lifetime Plan · 3 devices',shortEs:'Familiar 3 disp.',shortEn:'Family 3 dev.'}
+  };
+  let selectedPlanKey=(q.get('plan')&&OFFICIAL_PLANS[q.get('plan')])?q.get('plan'):'lifetime_1';
+  function currentPlan(){return OFFICIAL_PLANS[selectedPlanKey]||OFFICIAL_PLANS.lifetime_1;}
   const PROMO_I18N={
     'precio de lanzamiento':{es:'Precio de Lanzamiento',en:'Launch Price'},
     'precio regular lifetime':{es:'Precio Regular Lifetime',en:'Regular Lifetime Price'},
@@ -271,10 +303,7 @@
     return Date.now()>end.getTime();
   }
   function effectivePriceUsd(){
-    if(isPromoExpired()&&livePricing.regular_price_usd&&Number(livePricing.regular_price_usd)>Number(livePricing.price_usd)){
-      return Number(livePricing.regular_price_usd);
-    }
-    return Number(livePricing.price_usd||6.99);
+    return Number(currentPlan().usd||8.99);
   }
   function priceDot(){return effectivePriceUsd().toFixed(2);}
   function priceComma(){return priceDot().replace('.',',');}
@@ -289,7 +318,7 @@
     const tr=PROMO_I18N[key]?(PROMO_I18N[key][lang]||base):base;
     return dm?(tr+(lang==='en'?' · Ends '+dm[1]:' · Hasta '+dm[1])):tr;
   }
-  function getBankAllText(){return 'Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nValor: USD '+priceDot()+(promoTag()?' ('+promoTag()+')':'')+' (pago único permanente)\nConcepto OBLIGATORIO en transferencia: Pago de reproductor multimedia';}
+  function getBankAllText(){const pl=currentPlan();return 'Banco del Pacífico (Ecuador)\nTitular: Celi Ochoa Sandra Lizeth\nCuenta de Ahorros: 1070831707\nCédula: 0705616415\nSWIFT (Exterior): PACIECEG100\nPlan: '+pl.es+'\nValor: USD '+priceDot()+'\nConcepto OBLIGATORIO en transferencia: Pago de reproductor multimedia';}
   const T={
     es:{
       subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
@@ -361,18 +390,23 @@
   $('copyAllBank').onclick=()=>copyText(getBankAllText(),$('copyAllBank'));
 
   function applyLivePricingUi(){
-    const p=priceDot(), pc=priceComma(), pr=promoTag();
-    const reg=livePricing.regular_price_usd&&Number(livePricing.regular_price_usd)>Number(livePricing.price_usd)?Number(livePricing.regular_price_usd).toFixed(2):'';
+    const p=priceDot(), pc=priceComma(), pl=currentPlan();
+    const plTxt=lang==='en'?pl.shortEn:pl.shortEs;
     if(!isCampaignOpen()&&(founderLoaded||testPayMode)){
-      $('tabAct').textContent=(lang==='en'?'💳 Activation ($'+p+')':'💳 Activación ($'+p+')')+(pr?' · '+pr:'');
+      $('tabAct').textContent=(lang==='en'?'💳 Activation ($'+p+')':'💳 Activación ($'+p+')');
     }
-    $('bankPrice').textContent=(lang==='en'?'USD $'+p+' · One-time':'USD '+pc+' · Pago único')+(pr?' · '+pr:'');
+    $('bankPrice').textContent=(lang==='en'?'USD $'+p+' · '+plTxt:'USD '+pc+' · '+plTxt);
     if($('bValAmt'))$('bValAmt').textContent=p;
     if($('bCpAmt'))$('bCpAmt').dataset.cp=p;
-    if($('ppAmountTxt'))$('ppAmountTxt').textContent='USD '+p;
-    if($('ppPromoTxt'))$('ppPromoTxt').innerHTML=(pr?'· '+pr:'')+(reg?' <s style="color:#9cb1c9;font-weight:400;">$'+reg+'</s>':'');
+    if($('ppAmountTxt'))$('ppAmountTxt').textContent='USD '+p+' ('+plTxt+')';
+    if($('ppPromoTxt'))$('ppPromoTxt').textContent='';
     if($('ppSandboxAmt'))$('ppSandboxAmt').textContent='USD '+p;
+    if($('planSelectorWrap'))$('planSelectorWrap').style.display=(kind==='activation'&&!isCampaignOpen())?'block':'none';
+    document.querySelectorAll('[data-plan]').forEach(b=>b.classList.toggle('active',b.dataset.plan===selectedPlanKey));
   }
+  document.querySelectorAll('[data-plan]').forEach(b=>{
+    b.onclick=()=>{selectedPlanKey=b.dataset.plan;applyLivePricingUi();renderFounderUi();};
+  });
   async function loadLivePricing(){
     try{
       const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_active_pricing',{
@@ -699,10 +733,10 @@
       btn0.disabled=true;
       btn0.textContent='⏳ Preparando orden PayPhone…';
       showMsg('⏳ Validando datos SRI y preparando pasarela PayPhone…','ok');
-      const billingObj={name,phone:phoneRaw,country,idType,doc:docClean,email,address,city,shortCode:code,deviceId};
+      const billingObj={name,phone:phoneRaw,country,idType,doc:docClean,email,address,city,shortCode:code,deviceId,planKey:selectedPlanKey};
       let prep=null;
       try{
-        const pr=await fetch('/api/payphone/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...billingObj,platform,model})});
+        const pr=await fetch('/api/payphone/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...billingObj,planKey:selectedPlanKey,platform,model})});
         if(pr.ok)prep=await pr.json();
       }catch(_){}
       if(!prep||!prep.ok){
@@ -883,7 +917,8 @@
       }
     }
 
-    const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'[PIDE ACTIVACIÓN $'+priceDot()+']';
+    const pl=currentPlan();
+    const tag=kind==='courtesy'?'[PIDE CORTESÍA]':'['+pl.shortEs.toUpperCase()+' $'+priceDot()+']';
     const taggedName=(tag+' '+name+(docRaw?' | CI: '+docRaw:'')).slice(0,110);
 
     if(deviceId.length>=6){
@@ -909,7 +944,7 @@
     const adminLink='https://cj-suite.pages.dev/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
       ?'Hola Carlos Jaya C., solicito una CORTESÍA del reproductor CJ XPlayer v.1.'
-      :'Hola Carlos Jaya C., solicito ACTIVACIÓN (USD '+priceComma()+(promoTag()?' · '+promoTag():'')+') del reproductor CJ XPlayer v.1.\n🔢 Código transferencia: '+transferCode+'\n📝 Motivo / concepto en banco: '+transferReason+' (licencia exclusiva del reproductor; no incluye contenido multimedia).';
+      :'Hola Carlos Jaya C., solicito ACTIVACIÓN · '+pl.es+' (USD '+priceComma()+') del reproductor CJ XPlayer v.1.\n🔢 Código transferencia: '+transferCode+'\n📝 Motivo / concepto en banco: '+transferReason+' (licencia exclusiva del reproductor; no incluye contenido multimedia).';
     const extra=selectedFile
       ?'📎 Comprobante adjunto: '+selectedFile.name
       :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');

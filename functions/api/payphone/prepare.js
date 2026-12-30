@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: POST /api/payphone/prepare
 // Crea orden idempotente en Supabase y prepara los parámetros oficiales de PayPhone Cajita V2 (Sandbox o Producción)
-import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../lib/ecuador_sri.js';
+import { LICENSE_PRICE_CENTS, validateBillingPayload, calcPayphoneSettlement } from '../../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -51,6 +51,18 @@ async function fetchActivePricing(sbUrl, sbKey) {
   return fallback;
 }
 
+const PLAN_CATALOG = {
+  annual_1: { key: 'annual_1', cents: 399, maxDevices: 1, label: 'Plan Individual Anual (1 disp.)', durationDays: 365 },
+  lifetime_1: { key: 'lifetime_1', cents: 899, maxDevices: 1, label: 'Plan Individual Perpetuo (1 disp.)', durationDays: 0 },
+  family_3: { key: 'family_3', cents: 1999, maxDevices: 3, label: 'Plan Familiar Perpetuo (3 disp.)', durationDays: 0 }
+};
+
+function resolvePlan(rawKey, fallbackCents) {
+  const k = String(rawKey || '').trim().toLowerCase();
+  if (PLAN_CATALOG[k]) return PLAN_CATALOG[k];
+  return { key: 'lifetime_1', cents: fallbackCents || 899, maxDevices: 1, label: 'Plan Individual Perpetuo (1 disp.)', durationDays: 0 };
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   let body;
@@ -79,7 +91,8 @@ export async function onRequestPost(context) {
   const pricing = env.SKIP_SUPABASE === '1'
     ? { priceCents: LICENSE_PRICE_CENTS, priceUsd: LICENSE_PRICE_CENTS / 100, regularPriceUsd: null, promoLabel: 'Precio Regular por Dispositivo', sriTaxRegime: String(env.SRI_TAX_REGIME || 'rimpe_negocio_popular') }
     : await fetchActivePricing(sbUrl, sbKey);
-  const activeCents = pricing.priceCents;
+  const plan = resolvePlan(body.planKey, pricing.priceCents);
+  const activeCents = plan.cents;
   const sriTaxRegime = String(pricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular');
   const sriIvaRate = sriTaxRegime === 'rimpe_negocio_popular' ? 0 : 15;
   const amountWithTax = sriIvaRate > 0 ? Math.round(activeCents / (1 + sriIvaRate / 100)) : 0;
@@ -128,9 +141,12 @@ export async function onRequestPost(context) {
     ok: true,
     mode: effectiveMode,
     clientTransactionId,
+    planKey: plan.key,
+    planLabel: plan.label,
+    maxDevices: plan.maxDevices,
     amountCents: activeCents,
-    priceUsd: pricing.priceUsd,
-    promoLabel: pricing.promoLabel,
+    priceUsd: Number((activeCents / 100).toFixed(2)),
+    promoLabel: plan.label,
     sriTaxRegime,
     sriIvaRate,
     currency: 'USD',
@@ -147,17 +163,17 @@ export async function onRequestPost(context) {
           service: 0,
           tip: 0,
           currency: 'USD',
-          reference: `Pago de reproductor multimedia CJ XPlayer v.1 · ${d.shortCode}`,
+          reference: `Pago de reproductor multimedia CJ XPlayer v.1 (${plan.label}) · ${d.shortCode}`,
           email: d.email,
           phoneNumber: d.phone,
           documentId: d.doc,
-          responseUrl: `${origin}/activar/?pp_return=1&c=${encodeURIComponent(d.shortCode)}&d=${encodeURIComponent(d.deviceId)}&p=${encodeURIComponent(platform)}`
+          responseUrl: `${origin}/activar/?pp_return=1&plan=${encodeURIComponent(plan.key)}&c=${encodeURIComponent(d.shortCode)}&d=${encodeURIComponent(d.deviceId)}&p=${encodeURIComponent(platform)}`
         }
       : {
           sandbox: true,
           clientTransactionId,
           amount: activeCents,
-          reference: `PRUEBA SANDBOX · CJ XPlayer v.1 · ${d.shortCode}`
+          reference: `PRUEBA SANDBOX · CJ XPlayer v.1 (${plan.label}) · ${d.shortCode}`
         }
   });
 }

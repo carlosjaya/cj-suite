@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CJ XPlayer v.1 · Panel de Usuario (Mis Licencias)</title>
+<meta name="description" content="Consulta y gestiona tus licencias de CJ XPlayer v.1 (Plan Anual $3.99, Perpetua $8.99 y Familiar 3 dispositivos $19.99) con tu correo electrónico.">
+<style>
+  :root{color-scheme:dark;--bg:#060b16;--card:#0e1729;--card2:#0b1220;--line:#223451;--cyan:#00d4ff;--gold:#f4c86a;--ok:#10b981;--err:#f87171;--txt:#f8fafc;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% -10%,rgba(0,212,255,.14),transparent 46%),radial-gradient(ellipse at 10% 100%,rgba(244,200,106,.08),transparent 42%),var(--bg);font:400 15px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:var(--txt);padding:20px 14px 48px}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .badge{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#00d4ff,#38bdf8);color:#04111d;font-weight:900;font-size:18px;display:grid;place-items:center;flex:none}
+  .brand h1{margin:0;font-size:19px;line-height:1.15}
+  .brand small{color:var(--cyan);font-weight:700;font-size:12px}
+  .nav-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pill-btn{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+  .pill-btn.pri{background:linear-gradient(135deg,#00d4ff,#38bdf8);color:#04111d;border:none;font-weight:800}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.36)}
+  .login-box{max-width:480px;margin:28px auto}
+  .login-box h2{margin:0 0 6px;font-size:21px}
+  .muted{color:var(--muted);font-size:13px}
+  label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin:14px 0 6px}
+  input[type=email],input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #2b4263;background:#070e1c;color:#fff;font-size:15px;outline:none}
+  input:focus{border-color:var(--cyan)}
+  .btn{width:100%;margin-top:14px;padding:13px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#00d4ff,#38bdf8);color:#04111d;font-size:15px;font-weight:800;cursor:pointer}
+  .btn.gold{background:linear-gradient(135deg,#ffe29f,#d49c3d);color:#17110a}
+  .btn.sec{background:#122036;color:#e2e8f0;border:1px solid #2a4060}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:12px;padding:11px 13px;border-radius:11px;font-size:13px;display:none}
+  .msg.ok{display:block;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#a7f3d0}
+  .msg.err{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.45);color:#fecaca}
+  .grid-top{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px}
+  .grid-dev{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .plan-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#08101e;border:1px solid #1e314d;margin-bottom:8px;font-size:13px}
+  .plan-row.hl{border-color:var(--cyan);background:rgba(0,212,255,.07)}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+  .tag.ok{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+  .tag.cy{background:rgba(0,212,255,.15);color:#38bdf8;border:1px solid rgba(0,212,255,.35)}
+  .tag.gd{background:rgba(244,200,106,.16);color:#f4c86a;border:1px solid rgba(244,200,106,.4)}
+  .bar{width:100%;height:9px;border-radius:999px;background:#070e1c;border:1px solid #1f334f;overflow:hidden;margin:8px 0 4px}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg,#00d4ff,#38bdf8);border-radius:999px}
+  .dev-card{background:linear-gradient(160deg,#111d33,#0a1222);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+  .dev-card.free{border:2px dashed rgba(0,212,255,.55);background:rgba(0,212,255,.04)}
+  .code-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:800;letter-spacing:1px;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+  th{color:var(--muted);font-weight:600}
+  .hidden{display:none !important}
+  @media(max-width:860px){.grid-top,.grid-dev{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge">CJ</div>
+      <div>
+        <h1>CJ XPlayer v.1</h1>
+        <small>Panel de Usuario · Mis Licencias</small>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <a class="pill-btn" href="/">Inicio</a>
+      <a class="pill-btn" href="/descargas/">Descargas</a>
+      <a class="pill-btn pri" href="/activar/">💳 Comprar / Activar</a>
+      <button type="button" id="logoutBtn" class="pill-btn hidden">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- Acceso por correo -->
+  <section id="loginSec" class="card login-box">
+    <h2>Accede a tus licencias</h2>
+    <p class="muted">Ingresa el correo electrónico con el que compraste o registraste tu licencia CJ XPlayer v.1 para ver tus planes, activar cupos de tu Plan Familiar (3 disp.) o transferir equipos.</p>
+    <form id="loginForm">
+      <label for="emailInp">Tu correo electrónico *</label>
+      <input id="emailInp" type="email" required placeholder="tu-correo@gmail.com" autocomplete="email">
+      <button type="submit" id="loginSubmit" class="btn">Consultar mis licencias</button>
+    </form>
+    <div id="loginMsg" class="msg"></div>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+      <div style="font-size:12.5px;font-weight:700;color:var(--gold);margin-bottom:8px">Planes oficiales CJ XPlayer v.1</div>
+      <div class="plan-row"><span><b>Individual Anual</b> · 1 dispositivo</span><strong>$3.99 / año</strong></div>
+      <div class="plan-row"><span><b>Individual Perpetua</b> · 1 dispositivo</span><strong>$8.99 único</strong></div>
+      <div class="plan-row hl"><span><b>Plan Familiar Perpetuo</b> · 3 dispositivos <span class="tag cy">AHORRA 26%</span></span><strong style="color:var(--cyan)">$19.99 único</strong></div>
+    </div>
+  </section>
+
+  <!-- Dashboard del cliente -->
+  <section id="dashSec" class="hidden">
+    <div class="grid-top">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start">
+          <div>
+            <span id="dashBadge" class="tag ok">CUENTA VERIFICADA</span>
+            <h2 id="dashPlanTitle" style="margin:8px 0 4px;font-size:21px">Mis Licencias CJ XPlayer</h2>
+            <div id="dashEmail" class="muted"></div>
+          </div>
+          <div style="text-align:right">
+            <div id="dashSlotsBig" style="font-size:22px;font-weight:900;color:var(--cyan)">0 / 0</div>
+            <div class="muted">dispositivos activos</div>
+          </div>
+        </div>
+        <div class="bar"><span id="dashBarFill" style="width:0%"></span></div>
+        <div id="dashMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px">Planes Oficiales</div>
+        <div class="plan-row"><span>Anual (1 disp.)</span><strong>$3.99/año</strong></div>
+        <div class="plan-row"><span>Perpetua (1 disp.)</span><strong>$8.99</strong></div>
+        <div class="plan-row hl"><span>Familiar (3 disp.)</span><strong style="color:var(--cyan)">$19.99</strong></div>
+        <a href="/activar/" class="btn gold" style="display:block;text-align:center;text-decoration:none;margin-top:10px">+ Comprar licencia / ampliar plan</a>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0;font-size:17px">Mis Dispositivos y Cupos</h3>
+      <button type="button" id="refreshBtn" class="pill-btn">↻ Actualizar</button>
+    </div>
+    <div id="devicesGrid" class="grid-dev"></div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:16px">Historial de Planes y Comprobantes</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Fecha</th><th>Plan</th><th>Cupos</th><th>Importe</th><th>Estado</th></tr></thead>
+          <tbody id="grantsBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <span class="muted">¿Necesitas ayuda con tu licencia o factura SRI?</span>
+        <a class="pill-btn" href="https://wa.me/593985797412?text=Hola%20Carlos%20Jaya%20C.%2C%20necesito%20ayuda%20con%20mi%20Panel%20de%20Licencias%20CJ%20XPlayer%20v.1" target="_blank" rel="noopener">💬 Soporte WhatsApp (+593 98 579 7412)</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const STORAGE_KEY='cj_portal_email_v1';
+  let currentEmail='';
+  let portalData=null;
+
+  function showBoxMsg(id,txt,type){
+    const el=$(id);
+    if(!el)return;
+    el.textContent=txt;
+    el.className='msg '+(type||'ok');
+  }
+  function fmtDate(iso){
+    if(!iso)return '—';
+    try{return new Date(iso).toLocaleDateString('es-EC',{day:'2-digit',month:'short',year:'numeric'});}catch(_){return String(iso).slice(0,10);}
+  }
+  async function callPortal(payload){
+    const r=await fetch('/api/customer/portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>({ok:false,error:'Respuesta inválida del servidor.'}));
+    return {ok:r.ok&&j&&j.ok,data:j};
+  }
+
+  async function loadDashboard(email){
+    currentEmail=email.trim().toLowerCase();
+    try{localStorage.setItem(STORAGE_KEY,currentEmail);}catch(_){}
+    $('loginSubmit').disabled=true;
+    const res=await callPortal({action:'lookup',email:currentEmail});
+    $('loginSubmit').disabled=false;
+    if(!res.ok){
+      showBoxMsg('loginMsg',res.data.error||'No se pudo consultar tus licencias. Intenta nuevamente.','err');
+      return;
+    }
+    portalData=res.data;
+    $('loginSec').classList.add('hidden');
+    $('dashSec').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+    renderDashboard();
+  }
+
+  function renderDashboard(){
+    const grants=Array.isArray(portalData&&portalData.grants)?portalData.grants:[];
+    const devices=Array.isArray(portalData&&portalData.devices)?portalData.devices:[];
+    const activeGrants=grants.filter(g=>g.status==='active');
+    const totalMax=activeGrants.reduce((s,g)=>s+Number(g.max_devices||1),0);
+    const totalUsed=devices.length;
+    const pct=totalMax>0?Math.min(100,Math.round((totalUsed/totalMax)*100)):0;
+
+    $('dashEmail').textContent='Correo registrado: '+currentEmail;
+    $('dashSlotsBig').textContent=totalUsed+' / '+totalMax;
+    $('dashBarFill').style.width=pct+'%';
+
+    if(!activeGrants.length){
+      $('dashBadge').className='tag gd';
+      $('dashBadge').textContent='SIN PLAN ACTIVO AÚN';
+      $('dashPlanTitle').textContent='Aún no tienes licencias asociadas a este correo';
+      showBoxMsg('dashMsg','Si acabas de comprar por PayPhone o Transferencia, tus licencias aparecerán aquí automáticamente. También puedes activar tu primer plan en "Comprar / Activar".','ok');
+    }else{
+      $('dashBadge').className='tag ok';
+      $('dashBadge').textContent='ACTIVO · '+activeGrants.length+(activeGrants.length===1?' PLAN':' PLANES');
+      $('dashPlanTitle').textContent=activeGrants[0].plan_label||'Plan CJ XPlayer v.1';
+      $('dashMsg').className='msg';
+    }
+
+    const grid=$('devicesGrid');
+    grid.innerHTML='';
+
+    devices.forEach(d=>{
+      const card=document.createElement('div');
+      card.className='dev-card';
+      card.innerHTML=
+        '<div>'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+
+            '<span class="tag ok">● ACTIVO</span>'+
+            '<span class="code-mono">#'+String(d.short_code||'------')+'</span>'+
+          '</div>'+
+          '<div style="font-weight:800;font-size:15px">'+escapeHtml(d.device_label||'Dispositivo CJ XPlayer')+'</div>'+
+          '<div class="muted">'+escapeHtml(d.platform||'Multiplataforma')+' · Activado: '+fmtDate(d.activated_at)+'</div>'+
+        '</div>'+
+        '<button type="button" class="btn sec" data-transfer="'+escapeHtml(d.id)+'" style="margin-top:0;padding:10px;font-size:13px">⇄ Transferir a otro equipo</button>';
+      grid.appendChild(card);
+    });
+
+    activeGrants.forEach(g=>{
+      const usedInGrant=devices.filter(d=>d.grant_id===g.id).length;
+      const freeCount=Math.max(0,Number(g.max_devices||1)-usedInGrant);
+      for(let i=0;i<freeCount;i++){
+        const card=document.createElement('div');
+        card.className='dev-card free';
+        card.innerHTML=
+          '<div>'+
+            '<span class="tag cy">＋ CUPO DISPONIBLE</span>'+
+            '<div style="font-weight:800;font-size:15px;margin:8px 0 4px">Activar dispositivo ('+escapeHtml(g.plan_label)+')</div>'+
+            '<div class="muted">Escribe el código de 6 dígitos que muestra tu TV, PC o celular:</div>'+
+          '</div>'+
+          '<div>'+
+            '<input type="text" maxlength="6" inputmode="numeric" placeholder="Ej: 519204" class="slot-code" style="text-align:center;font-weight:800;letter-spacing:3px;margin-bottom:8px">'+
+            '<input type="text" maxlength="40" placeholder="Nombre (ej: TV Sala, Celular)" class="slot-lbl" style="font-size:13px;padding:9px 12px;margin-bottom:8px">'+
+            '<button type="button" class="btn" data-activate="'+escapeHtml(g.id)+'" style="margin-top:0;padding:10px;font-size:13.5px">✓ Activar dispositivo ahora</button>'+
+          '</div>';
+        grid.appendChild(card);
+      }
+    });
+
+    if(!devices.length&&!activeGrants.length){
+      const empty=document.createElement('div');
+      empty.className='dev-card free';
+      empty.style.gridColumn='1 / -1';
+      empty.innerHTML='<div><div style="font-weight:800;font-size:16px">¿Listo para activar tu primer dispositivo?</div><p class="muted" style="margin:6px 0 0">Elige entre Individual Anual ($3.99/año), Perpetua ($8.99) o Plan Familiar 3 dispositivos ($19.99) y gestiona todos tus equipos aquí.</p></div><a href="/activar/?email='+encodeURIComponent(currentEmail)+'" class="btn gold" style="text-align:center;text-decoration:none;max-width:300px">💳 Elegir plan y activar</a>';
+      grid.appendChild(empty);
+    }
+
+    grid.querySelectorAll('[data-activate]').forEach(btn=>{
+      btn.onclick=async()=>{
+        const card=btn.closest('.dev-card');
+        const code=(card.querySelector('.slot-code').value||'').replace(/[^0-9]/g,'');
+        const lbl=(card.querySelector('.slot-lbl').value||'').trim();
+        if(code.length!==6){showBoxMsg('dashMsg','Ingresa un código válido de 6 dígitos (ej: 519204).','err');return;}
+        btn.disabled=true;btn.textContent='⏳ Activando…';
+        const r=await callPortal({action:'activate_slot',email:currentEmail,grantId:btn.dataset.activate,shortCode:code,label:lbl});
+        if(!r.ok){showBoxMsg('dashMsg',r.data.error||'No se pudo activar el cupo.','err');btn.disabled=false;btn.textContent='✓ Activar dispositivo ahora';return;}
+        showBoxMsg('dashMsg','✅ Dispositivo #'+code+' activado correctamente. Tu app se desbloqueará automáticamente en segundos.','ok');
+        await loadDashboard(currentEmail);
+      };
+    });
+
+    grid.querySelectorAll('[data-transfer]').forEach(btn=>{
+      btn.onclick=async()=>{
+        const newCode=window.prompt('Ingresa el código de 6 dígitos del NUEVO dispositivo (TV, PC o celular):','');
+        if(!newCode)return;
+        const clean=newCode.replace(/[^0-9]/g,'');
+        if(clean.length!==6){showBoxMsg('dashMsg','El código nuevo debe tener exactamente 6 dígitos.','err');return;}
+        const newLbl=window.prompt('Nombre para el nuevo dispositivo (opcional, ej: TV Dormitorio):','')||'';
+        btn.disabled=true;
+        const r=await callPortal({action:'transfer_slot',email:currentEmail,deviceRowId:btn.dataset.transfer,newShortCode:clean,newLabel:newLbl});
+        if(!r.ok){showBoxMsg('dashMsg',r.data.error||'No se pudo transferir la licencia.','err');btn.disabled=false;return;}
+        showBoxMsg('dashMsg','✅ Licencia transferida al equipo #'+clean+'. Abre CJ XPlayer en el nuevo equipo para activarlo al instante.','ok');
+        await loadDashboard(currentEmail);
+      };
+    });
+
+    const tbody=$('grantsBody');
+    if(!grants.length){
+      tbody.innerHTML='<tr><td colspan="5" class="muted">Sin registros todavía para '+escapeHtml(currentEmail)+'</td></tr>';
+    }else{
+      tbody.innerHTML=grants.map(g=>
+        '<tr>'+
+          '<td>'+fmtDate(g.created_at)+'</td>'+
+          '<td><b>'+escapeHtml(g.plan_label||g.plan_key)+'</b>'+(g.expires_at?('<div class="muted">Vence: '+fmtDate(g.expires_at)+'</div>'):'<div class="muted">De por vida</div>')+'</td>'+
+          '<td>'+Number(g.max_devices||1)+' disp.</td>'+
+          '<td><b>$'+(Number(g.amount_cents||0)/100).toFixed(2)+' USD</b></td>'+
+          '<td><span class="tag '+(g.status==='active'?'ok':'gd')+'">'+escapeHtml(String(g.status||'active').toUpperCase())+'</span></td>'+
+        '</tr>'
+      ).join('');
+    }
+  }
+
+  function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+  $('loginForm').onsubmit=e=>{
+    e.preventDefault();
+    const em=($('emailInp').value||'').trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){showBoxMsg('loginMsg','Ingresa un correo electrónico válido.','err');return;}
+    loadDashboard(em);
+  };
+  $('refreshBtn').onclick=()=>{if(currentEmail)loadDashboard(currentEmail);};
+  $('logoutBtn').onclick=()=>{
+    currentEmail='';portalData=null;
+    try{localStorage.removeItem(STORAGE_KEY);}catch(_){}
+    $('dashSec').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    $('loginSec').classList.remove('hidden');
+  };
+
+  const urlEmail=new URLSearchParams(location.search).get('email');
+  const savedEmail=urlEmail||(()=>{try{return localStorage.getItem(STORAGE_KEY)||'';}catch(_){return '';}})();
+  if(savedEmail){$('emailInp').value=savedEmail;loadDashboard(savedEmail);}
+})();
+</script>
+</body>
+</html>

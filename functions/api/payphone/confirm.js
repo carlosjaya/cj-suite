@@ -6,7 +6,7 @@ import {
   calcPayphoneSettlement,
   buildSriInvoiceXml,
   validateBillingPayload
-} from '../../lib/ecuador_sri.js';
+} from '../../../lib/ecuador_sri.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -57,6 +57,8 @@ async function fetchActivePricingConfig(sbUrl, sbKey) {
   return def;
 }
 
+const PLAN_CENTS_MAP = { annual_1: 399, lifetime_1: 899, family_3: 1999 };
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   let body;
@@ -78,7 +80,8 @@ export async function onRequestPost(context) {
   const sbUrl = String(env.SUPABASE_URL || 'https://ggivzmpgefkqvpkezsjo.supabase.co').replace(/\/+$/, '');
   const sbKey = String(env.SUPABASE_SERVICE_KEY || env.SUPABASE_ANON_KEY || 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu');
   const livePricing = env.SKIP_SUPABASE === '1' ? { priceCents: LICENSE_PRICE_CENTS, sriTaxRegime: '' } : await fetchActivePricingConfig(sbUrl, sbKey);
-  const activeCents = livePricing.priceCents;
+  const planKey = String(body.planKey || (body.billing && body.billing.planKey) || 'lifetime_1').trim().toLowerCase();
+  const activeCents = PLAN_CENTS_MAP[planKey] || livePricing.priceCents;
 
   let ppResult;
   if (effectiveMode === 'production') {
@@ -154,8 +157,6 @@ export async function onRequestPost(context) {
   const xmlHash = await sha256Hex(invoice.xml);
 
   let dbConfirmation = { ok: true, idempotent: false };
-  let emailDispatch = { ok: false, skipped: true };
-  const activeRegime = String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular');
 
   if (sbKey && env.SKIP_SUPABASE !== '1') {
     try {
@@ -184,35 +185,26 @@ export async function onRequestPost(context) {
       if (rpcRes.ok) {
         dbConfirmation = await rpcRes.json();
       }
+      // Registrar plan en Panel de Usuario (/mi-cuenta/) asociado al correo del cliente
+      if (buyer.email && buyer.email.includes('@')) {
+        await fetch(`${sbUrl}/rest/v1/rpc/cj_plan_grant_register`, {
+          method: 'POST',
+          headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            p_email: buyer.email,
+            p_plan_key: planKey,
+            p_order_id: clientTransactionId,
+            p_short_code: buyer.shortCode || '',
+            p_device_id: buyer.deviceId || '',
+            p_platform: String(body.platform || 'multiplataforma'),
+            p_client_name: buyer.name || '',
+            p_client_phone: buyer.phone || '',
+            p_provider: 'payphone'
+          })
+        }).catch(() => {});
+      }
     } catch (e) {
       console.log(JSON.stringify({ event: 'cj_payment_confirm_err', message: e.message }));
-    }
-
-    // Envío automático 24/7 de Factura SRI (RIDE HTML + XML) al correo real del cliente vía Supabase Edge Function
-    if (buyer.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email) && !buyer.email.endsWith('.local')) {
-      try {
-        const mailRes = await fetch(`${sbUrl}/functions/v1/send-cj-email`, {
-          method: 'POST',
-          headers: {
-            apikey: sbKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            mode: 'payphone_invoice',
-            orderId: clientTransactionId,
-            accessKey: invoice.claveAcceso,
-            to: buyer.email,
-            regime: activeRegime,
-            deviceId: buyer.deviceId || '',
-            buyer,
-            settlement,
-            xml: invoice.xml
-          })
-        });
-        emailDispatch = await mailRes.json().catch(() => ({ ok: mailRes.ok, status: mailRes.status }));
-      } catch (e) {
-        emailDispatch = { ok: false, error: e.message };
-      }
     }
   }
 
@@ -226,14 +218,13 @@ export async function onRequestPost(context) {
     settlement,
     sri: {
       environment: sriEnv,
-      regime: activeRegime,
-      ivaRate: activeRegime === 'rimpe_negocio_popular' ? 0 : 15,
+      regime: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular'),
+      ivaRate: String(livePricing.sriTaxRegime || env.SRI_TAX_REGIME || 'rimpe_negocio_popular') === 'rimpe_negocio_popular' ? 0 : 15,
       accessKey: invoice.claveAcceso,
-      sequential: emailDispatch.secuencial || invoice.secuencial,
+      sequential: invoice.secuencial,
       xmlHashSha256: xmlHash,
-      status: emailDispatch.ok ? 'emailed_24_7' : 'draft_ready_for_p12'
+      status: 'draft_ready_for_p12'
     },
-    email: emailDispatch,
     db: dbConfirmation
   });
 }
