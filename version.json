@@ -1,7 +1,7 @@
 {
     "version":  "v.1",
-    "updated_at":  "2026-12-30T08:42:00-05:00",
-    "android_version_code":  263,
+    "updated_at":  "2026-12-30T09:16:00-05:00",
+    "android_version_code":  264,
     "desktop_build_code":  244,
     "tv_build_code":  1076,
     "apk_url":  "https://cj-suite.pages.dev/apk",
@@ -9,5 +9,5 @@
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (Android 263 / PC-Mac-iOS-Web 244 / LG 1.0.76 / Samsung 1.0.42): boton Guia TV en Windows PC/Web, sin solicitudes automaticas ni boton Pedir cortesia para clientes (solo 30 dias gratis + planes oficiales)."
+    "changelog":  "CJ XPlayer v.1 (Android 264 / PC-Mac-iOS-Web 244 / LG 1.0.76 / Samsung 1.0.42): boton Guia TV ahora abre y oculta con el mismo toque, barra de controles en pantalla completa garantizada con mando TV original y CJ XRemote, sin solicitudes automaticas ni boton Pedir cortesia."
 }
