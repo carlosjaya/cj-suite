@@ -55,7 +55,7 @@ jobs:
             fi
           done
 
-      - name: Scaffold Official Vega SDK 2.0 App, Overlay CJ XPlayer & Build .vpkg
+      - name: Generate Official vegaWebview Project, Overlay CJ XPlayer & Build Release .vpkg
         run: |
           set -e
           if [ -n "${VEGA_ENV:-}" ] && [ -f "$VEGA_ENV" ]; then
@@ -67,60 +67,75 @@ jobs:
           WORK="/tmp/cj-xplayer-vega-app"
           rm -rf "$WORK"
 
-          echo "=== Inspecting official Vega templates ==="
-          vega project generate --help || true
-
-          # Generate official Vega 2.0 React Native project using SDK's exact template & deps
           vega project generate \
-            --template hello-world \
+            --template vegaWebview \
             --name CJXPlayerVega \
             --packageId com.cjxtream.player \
             --outputDir "$WORK" \
-            --non-interactive || \
-          vega project generate \
-            --template webview \
-            --name CJXPlayerVega \
-            --packageId com.cjxtream.player \
-            --outputDir "$WORK" || \
-          vega project generate \
-            -n CJXPlayerVega \
-            -p com.cjxtream.player \
-            -o "$WORK" || true
+            --uri "file:///pkg/assets/web/index.html"
 
-          if [ ! -f "$WORK/package.json" ]; then
-            echo "=== Checking available templates list ==="
-            vega project list-templates || vega project --help || true
-            exit 1
+          # Note: vega project generate may create a subdirectory named CJXPlayerVega inside outputDir
+          if [ -f "$WORK/CJXPlayerVega/package.json" ]; then
+            PROJ="$WORK/CJXPlayerVega"
+          elif [ -f "$WORK/package.json" ]; then
+            PROJ="$WORK"
+          else
+            PROJ="$(dirname "$(find "$WORK" -maxdepth 3 -name package.json | head -n 1)")"
           fi
-
-          cd "$WORK"
-          echo "=== Official scaffold package.json ==="
+          echo "=== Project dir: $PROJ ==="
+          cd "$PROJ"
+          ls -la
+          echo "=== Official vegaWebview package.json ==="
           cat package.json
-          echo "=== Official scaffold manifest.toml ==="
+          echo "=== Official vegaWebview manifest.toml ==="
           cat manifest.toml || true
+          echo "=== Official vegaWebview src/ ==="
+          ls -la src/ || true
+          cat src/App.tsx || true
 
-          # Overlay CJ XPlayer audited web assets, icon & App.tsx
-          mkdir -p assets/web assets/image src
+          # Overlay CJ XPlayer audited web assets & high-res app icon
+          mkdir -p assets/web assets/image
           cp -r "$GITHUB_WORKSPACE/vega-build/assets/web/"* assets/web/
           cp "$GITHUB_WORKSPACE/vega-build/assets/image/app_icon.png" assets/image/app_icon.png
-          cp "$GITHUB_WORKSPACE/vega-build/src/App.tsx" src/App.tsx
+          if [ -d assets/raw ]; then
+            cp "$GITHUB_WORKSPACE/vega-build/assets/image/app_icon.png" assets/raw/app_icon.png || true
+          fi
 
-          # Ensure @amazon-devices/webview is installed (using SDK registry / npm)
-          npm install @amazon-devices/webview --legacy-peer-deps || npm install @amazon-devices/webview@^4.0.2 --legacy-peer-deps || true
+          # Preserve official vegaWebview imports while adding our BackHandler & EXIT_APP bridge
+          node -e '
+            const fs = require("fs");
+            const appFile = fs.existsSync("src/App.tsx") ? "src/App.tsx" : "src/App.js";
+            let src = fs.readFileSync(appFile, "utf8");
+            if (!src.includes("allowSystemKeyEvents")) {
+              src = src.replace(/<WebView\b/, "<WebView\n        allowSystemKeyEvents={true}\n        hasTVPreferredFocus={true}");
+            }
+            if (!src.includes("EXIT_APP")) {
+              if (!src.includes("BackHandler")) {
+                src = src.replace(/from\s+["\x27]react-native["\x27]/, m => m);
+                src = "import { BackHandler } from \"react-native\";\n" + src;
+              }
+              src = src.replace(
+                /<WebView\b/,
+                "<WebView\n        onMessage={(ev: any) => { try { const d = typeof ev?.nativeEvent?.data === \"string\" ? JSON.parse(ev.nativeEvent.data) : ev?.nativeEvent?.data; if (d && d.type === \"EXIT_APP\") BackHandler.exitApp(); } catch (_) {} }}"
+              );
+            }
+            fs.writeFileSync(appFile, src, "utf8");
+            console.log("=== Patched " + appFile + " ===");
+            console.log(src);
+          '
 
-          # Align manifest title, version, icon & required WebView/Media services
+          # Align manifest.toml title, version, icon & required media/network services
           node -e '
             const fs = require("fs");
             let m = fs.readFileSync("manifest.toml", "utf8");
             m = m.replace(/title\s*=\s*"[^"]*"/, "title = \"CJ XPlayer v.1\"");
             m = m.replace(/version\s*=\s*"[^"]*"/, "version = \"1.0.0\"");
-            if (!/icon\s*=/.test(m)) {
-              m = m.replace(/(\[package\][^\[]*)/, "$1icon = \"@image/app_icon.png\"\n");
-            } else {
+            if (/icon\s*=/.test(m)) {
               m = m.replace(/icon\s*=\s*"[^"]*"/, "icon = \"@image/app_icon.png\"");
+            } else {
+              m = m.replace(/(\[package\][^\[]*)/, "$1icon = \"@image/app_icon.png\"\n");
             }
             const services = [
-              "com.amazon.webview.renderer_service",
               "com.amazon.media.server",
               "com.amazon.audio.control",
               "com.amazon.audio.stream",
@@ -131,22 +146,21 @@ jobs:
               if (!m.includes(s)) m += `\n[[wants.service]]\nid = "${s}"\n`;
             }
             fs.writeFileSync("manifest.toml", m, "utf8");
+            console.log("=== Final manifest.toml ===");
+            console.log(m);
           '
 
-          echo "=== Final manifest.toml ==="
-          cat manifest.toml
-
-          vega project update-manifest --os-min 1.2 --os-version 2.0 || true
-          vega project install --fix || npm install --legacy-peer-deps
+          echo "=== Installing dependencies & verifying Vega Project Doctor ==="
+          vega project install --fix || npm install
           vega project doctor || true
 
           echo "=== Building Release .vpkg ==="
-          vega build --build-type Release || npm run build:app || npm run build:release
+          vega build --build-type Release || npm run build:release || npm run build:app
 
-          echo "=== Generated .vpkg files ==="
+          echo "=== Collecting generated .vpkg files ==="
           mkdir -p "$GITHUB_WORKSPACE/vega-out"
-          find "$WORK" -maxdepth 6 -name '*.vpkg' -exec cp -v {} "$GITHUB_WORKSPACE/vega-out/" \;
-          cp "$WORK/manifest.toml" "$GITHUB_WORKSPACE/vega-out/manifest.toml"
+          find "$PROJ" -maxdepth 6 -name '*.vpkg' -exec cp -v {} "$GITHUB_WORKSPACE/vega-out/" \;
+          cp "$PROJ/manifest.toml" "$GITHUB_WORKSPACE/vega-out/manifest.toml"
           ls -lh "$GITHUB_WORKSPACE/vega-out/"
 
       - name: Upload Official Amazon Vega OS .vpkg Artifact
