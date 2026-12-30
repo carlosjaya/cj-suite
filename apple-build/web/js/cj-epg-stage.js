@@ -65,7 +65,7 @@ function parseRows(rows){
     var title=decodeB64Utf8(r.title);if(!title)continue;
     var desc=decodeB64Utf8(r.description).slice(0,180);
     out.push({title:title,startMs:st,stopMs:en,desc:desc});
-    if(out.length>=8)break;
+    if(out.length>=20)break;
   }
   out.sort(function(a,b){return (a.startMs||0)-(b.startMs||0);});
   return out;
