@@ -151,11 +151,12 @@ jobs:
           '
 
           echo "=== Installing dependencies & verifying Vega Project Doctor ==="
-          vega project install --fix || npm install
-          vega project doctor || true
+          vega project install --fix || true
+          npm install
+          vega project doctor
 
           echo "=== Building Release .vpkg ==="
-          vega build --build-type Release || npm run build:release || npm run build:app
+          npm run build:release || vega build --build-type Release
 
           echo "=== Collecting generated .vpkg files ==="
           mkdir -p "$GITHUB_WORKSPACE/vega-out"
