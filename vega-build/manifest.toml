@@ -6,7 +6,7 @@ min = "1.2"
 
 [package]
 title = "CJ XPlayer v.1"
-version = "1.0.0"
+version = "1.0.2"
 id = "com.cjxtream.player"
 icon = "@image/app_icon.png"
 
@@ -32,3 +32,13 @@ id = "com.amazon.audio.stream"
 
 [[wants.service]]
 id = "com.amazon.network.service"
+
+[[wants.service]]
+id = "com.amazon.iap.core.service"
+
+[[wants.module]]
+id = "/com.amazon.iap.core@IIAPCoreUI"
+
+[needs]
+[[needs.module]]
+id = "/com.amazon.kepler.appstore.iap.purchase.core@IAppstoreIAPPurchaseCoreService"

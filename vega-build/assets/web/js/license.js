@@ -118,7 +118,17 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         return __awaiter(this, void 0, void 0, function* () { try {
             var d = yield proveIdentity(), n = now(), fSlot = Number(store.getItem(prefix + 'founder_slot') || 0);
             if (fSlot > 0) {
-                return { allowed: true, hasPaid: true, founderSlot: fSlot, message: '🏆 Cortesía de Campaña · Fundador #' + fSlot + '/50 · Permanente del reproductor (NO incluye contenido multimedia) · Protegida · No transferible' };
+                return { allowed: true, hasPaid: true, founderSlot: fSlot, message: '🏆 Cortesía de Campaña · Fundador #' + fSlot + '/100 · Permanente del reproductor (NO incluye contenido multimedia) · Protegida' };
+            }
+            var sSku = store.getItem(prefix + 'store_sku') || '';
+            if (sSku) {
+                var sLbl = sSku === 'cj_family_3' ? 'Plan Familiar (3 TVs)' : (sSku.indexOf('annual') >= 0 ? 'Plan Anual (1 TV)' : 'Licencia Permanente (1 TV)');
+                var fCode = store.getItem(prefix + 'family_code') || '';
+                var fSlots = store.getItem(prefix + 'family_slots') || '';
+                return { allowed: true, hasPaid: true, storeSku: sSku, familyCode: fCode, familySlots: fSlots, message: sLbl + ' · Amazon Appstore' + (fCode && sSku === 'cj_family_3' ? ' · Código Familiar: ' + fCode + (fSlots ? ' (' + fSlots + ')' : '') : '') };
+            }
+            if (store.getItem(prefix + 'server_verified') === '1' && !store.getItem(prefix + 'remoteRevoked') && !store.getItem(prefix + 'transferred')) {
+                return { allowed: true, hasPaid: true, message: 'Licencia oficial · ' + (store.getItem(prefix + 'server_kind') || 'PERMANENTE') + ' · Sin vencimiento' };
             }
             var token = store.getItem(prefix + 'token');
             if (token) {
@@ -138,7 +148,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     function revokeRemote() { if (Number(store.getItem(prefix + 'founder_slot') || 0) > 0) return false; var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'remoteRevoked')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'remoteRevoked', '1'); return had; }
     function markTransferredLocal() { var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'transferred')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'transferred', '1'); store.removeItem(prefix + 'remoteRevoked'); return had; }
     function syncFirstSeen(epoch) { var e = Number(epoch || 0); if (e > 0) { var cur = Number(store.getItem(prefix + 'start') || 0); if (!cur || e < cur) store.setItem(prefix + 'start', String(e)); } }
-    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 265;
+    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 269;
     function rpc(name, body) {
         return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
             .then(function (res) { return res.text().then(function (txt) { if (!res.ok) return { ok: false, status: 'offline', code: res.status }; try { var j = JSON.parse(txt); return { ok: true, raw: j, status: j.status || 'pending', token: (j.license_token || '').trim(), shortCode: j.short_code || '' }; } catch (e) { return { ok: false, status: 'offline' }; } }); })
@@ -260,6 +270,60 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         h ^= d.charCodeAt(i);
         h = Math.imul(h, 16777619) >>> 0;
     } return String(h % 1000000).padStart(6, '0'); }
+    function syncStorePurchase(sku, receiptId, userId) {
+        return proveIdentity().then(function (d) {
+            var sc = shortCode();
+            var cleanSku = String(sku || '').trim().toLowerCase();
+            var cleanRid = String(receiptId || '').trim();
+            if (!cleanSku || !cleanRid) return { ok: false };
+            store.setItem(prefix + 'store_sku', cleanSku);
+            store.setItem(prefix + 'store_receipt', cleanRid);
+            store.removeItem(prefix + 'remoteRevoked');
+            store.removeItem(prefix + 'transferred');
+            return rpc('cj_store_purchase_sync', {
+                p_store_channel: 'amazon_vega',
+                p_sku: cleanSku,
+                p_receipt_id: cleanRid,
+                p_store_user_id: String(userId || ''),
+                p_device_id: d,
+                p_short_code: sc,
+                p_platform: 'amazon_vega',
+                p_device_model: 'Fire TV (Vega OS)',
+                p_app_version: 'v.1 (' + APP_BUILD + ')',
+                p_product: 'cj_xplayer'
+            }).then(function (r) {
+                if (r && r.ok && r.raw && r.raw.ok && r.raw.family_code) {
+                    store.setItem(prefix + 'family_code', String(r.raw.family_code));
+                    store.setItem(prefix + 'family_slots', String(r.raw.used_devices || 1) + '/' + String(r.raw.max_devices || 1));
+                }
+                return r && r.raw ? r.raw : { ok: true };
+            });
+        }).catch(function () { return { ok: false }; });
+    }
+    function claimFamilyCode(code, replaceOldest) {
+        var clean = String(code || '').replace(/[^0-9]/g, '');
+        if (clean.length !== 6) return Promise.resolve({ ok: false, message: 'Ingresa el código familiar de 6 dígitos.' });
+        return proveIdentity().then(function (d) {
+            return rpc('cj_store_family_claim', {
+                p_family_code: clean,
+                p_device_id: d,
+                p_short_code: shortCode(),
+                p_platform: 'amazon_vega',
+                p_device_model: 'Fire TV (Vega OS)',
+                p_replace_oldest: !!replaceOldest,
+                p_product: 'cj_xplayer'
+            }).then(function (r) {
+                var raw = (r && r.raw) || { ok: false, message: 'Sin conexión.' };
+                if (raw.ok) {
+                    store.setItem(prefix + 'server_verified', '1');
+                    store.setItem(prefix + 'server_kind', raw.plan_kind === 'FAMILY_3' ? 'FAMILIAR 3 TVs' : (raw.plan_kind || 'OFICIAL'));
+                    store.removeItem(prefix + 'remoteRevoked');
+                    store.removeItem(prefix + 'transferred');
+                }
+                return raw;
+            });
+        }).catch(function () { return { ok: false, message: 'Sin conexión a Internet.' }; });
+    }
     function whatsapp() { return ''; }
-    g.CJLicense = { id: id, shortCode: shortCode, ready: getIdentity, status: status, activate: activate, revokeRemote: revokeRemote, markTransferredLocal: markTransferredLocal, requestActivation: requestActivation, pollActivation: pollActivation, startGuidedTransfer: startGuidedTransfer, claimGuidedTransfer: claimGuidedTransfer, pollGuidedTransfer: pollGuidedTransfer, checkUpdate: checkUpdate, whatsappRequest: whatsappRequest, verify: verify, whatsapp: whatsapp, transfer: transfer, receipt: receipt, platform: 'amazon_vega', appBuild: APP_BUILD };
+    g.CJLicense = { id: id, shortCode: shortCode, ready: getIdentity, status: status, activate: activate, revokeRemote: revokeRemote, markTransferredLocal: markTransferredLocal, requestActivation: requestActivation, pollActivation: pollActivation, startGuidedTransfer: startGuidedTransfer, claimGuidedTransfer: claimGuidedTransfer, pollGuidedTransfer: pollGuidedTransfer, syncStorePurchase: syncStorePurchase, claimFamilyCode: claimFamilyCode, checkUpdate: checkUpdate, whatsappRequest: whatsappRequest, verify: verify, whatsapp: whatsapp, transfer: transfer, receipt: receipt, platform: 'amazon_vega', appBuild: APP_BUILD };
 })(typeof window !== 'undefined' ? window : globalThis);

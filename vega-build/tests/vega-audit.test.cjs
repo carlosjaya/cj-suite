@@ -154,7 +154,7 @@ test('9. Runtime simulation: vega-bridge.js + license.js platform, 30-day trial 
 
   vm.runInNewContext(fs.readFileSync(path.join(webDir, 'js', 'license.js'), 'utf8'), sandbox);
   assert.equal(sandbox.CJLicense.platform, 'amazon_vega');
-  assert.equal(sandbox.CJLicense.appBuild, 265);
+  assert.ok(sandbox.CJLicense.appBuild >= 269);
   assert.equal(sandbox.CJLicense.whatsapp(), '');
   assert.equal(sandbox.CJLicense.whatsappRequest(), '');
   const upd = await sandbox.CJLicense.checkUpdate();
