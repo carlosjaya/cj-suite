@@ -762,3 +762,44 @@ main{padding:14px 20px 10px!important}
 .cj-pca-ico{
   border:1px solid rgba(240,196,105,.32)!important;
 }
+
+/* Simplified Web UX: clean 1-step login + collapsible advanced options + mobile 1-tap folder picker */
+.cj-form-card{
+  border:1.5px solid rgba(240,196,105,.58)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,232,175,.16)!important;
+}
+.cj-adv-login{
+  margin-top:6px;border:1px solid rgba(240,196,105,.3);border-radius:12px;
+  background:rgba(8,14,26,.55);padding:8px 12px;text-align:left;
+}
+.cj-adv-login summary{
+  cursor:pointer;font-size:.8rem;font-weight:700;color:#efc46e;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;padding:2px 0;
+}
+.cj-adv-login summary::-webkit-details-marker{display:none}
+.cj-adv-body{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.cj-mob-folder-btn{
+  background:linear-gradient(135deg,rgba(244,207,122,.22),rgba(181,134,46,.32))!important;
+  border:1.5px solid #f4cf7a!important;color:#fff8e1!important;
+  border-radius:12px!important;padding:7px 13px!important;min-height:38px!important;
+  font-size:.82rem!important;font-weight:800!important;max-width:74%!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)!important;
+}
+@media(max-width:760px){
+  /* Put login card FIRST on phone screens & hide verbose desktop marketing copy */
+  .cj-topbar{padding:8px 10px!important;gap:6px!important}
+  .cj-topbar-actions #remoteLogin,.cj-topbar-actions #settingsLogin{display:none!important}
+  .cj-hero-stage{display:flex!important;flex-direction:column-reverse!important;gap:14px!important;padding:10px 10px 24px!important}
+  .cj-hero-badge,.cj-hero-sub,.cj-feature-chips,.cj-hero-logo{display:none!important}
+  .cj-hero-left h1{font-size:1.08rem!important;margin-bottom:8px!important}
+  /* Minimalist mobile catalog header: Logo + Search + IPTV + Settings + 6 nav tabs */
+  #toggleSidebar,#remoteCatalog,#refresh,#updateCatalog,#language{display:none!important}
+  .cj-pca-header{gap:6px!important;padding:8px 10px!important}
+  .cj-pca-brand{order:1}
+  .cj-pca-search{order:2;flex:1 1 110px!important;min-width:90px!important}
+  .cj-pca-utils{order:3;width:auto!important;flex:0 0 auto!important;gap:5px!important}
+  .cj-pca-nav{order:4;width:100%!important;flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+  .cj-pca-nav button{width:100%!important;justify-content:center!important;padding:0 6px!important;font-size:.75rem!important;height:34px!important;min-height:34px!important}
+  .cj-slim-toolbar{justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;margin-bottom:10px!important}
+}
