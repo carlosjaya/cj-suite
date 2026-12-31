@@ -25,9 +25,11 @@
   .pill.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.14);color:#86efac}
   .pill.warn{border-color:rgba(242,198,110,.55);background:rgba(242,198,110,.12);color:#ffe29b}
   .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1.5px solid rgba(242,198,110,.34);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 12px 32px rgba(0,0,0,.38)}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-  .tab{padding:9px 4px;border-radius:12px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:11.6px;cursor:pointer;text-align:center;white-space:nowrap}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+  .tab{padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:12.5px;cursor:pointer;text-align:center;white-space:nowrap}
   .tab.active{background:linear-gradient(145deg,#3f2f12,#1c2a40);border-color:var(--gold);color:#ffe6a8}
+  .nav-mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .nav-mode-pills .tab{padding:8px 4px;font-size:11.8px}
   .cat-list{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto;margin-top:9px;padding-right:2px}
   .cat-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:12px;border:1px solid rgba(242,198,110,.28);background:#091425;color:#eef4fc;font-size:13px;font-weight:700;cursor:pointer;text-align:left;width:100%}
   .cat-item:active{border-color:var(--gold);background:#172942}
@@ -50,7 +52,7 @@
   .track-opt{width:100%;text-align:left;padding:11px 12px;border-radius:11px;border:1px solid #263f5f;background:#091526;color:#f4f8fd;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:7px;display:flex;justify-content:space-between;align-items:center}
   .track-opt.sel{border-color:var(--gold);background:rgba(242,198,110,.16);color:#ffe6a8}
   .touch-area{
-    position:relative;height:255px;border-radius:18px;
+    position:relative;height:215px;border-radius:18px;
     border:2px solid rgba(242,198,110,.55);
     background:radial-gradient(circle at 50% 45%,rgba(242,198,110,.11),rgba(8,18,32,.95) 72%);
     touch-action:none;user-select:none;overflow:hidden;
@@ -211,13 +213,12 @@
     </div>
 
     <div class="tabs">
-      <button type="button" id="tabCtrl" class="tab active">🎮 Control</button>
+      <button type="button" id="tabCtrl" class="tab active">🎮 Control / Táctil</button>
       <button type="button" id="tabCat" class="tab">📺 Ver en TV</button>
-      <button type="button" id="tabTouch" class="tab">🖐️ Táctil</button>
       <button type="button" id="tabKeys" class="tab">⌨️ Teclado</button>
     </div>
 
-    <!-- PESTAÑA 1: CONTROL -->
+    <!-- PESTAÑA 1: CONTROL + TACTIL UNIFICADOS (TODOS LOS BOTONES SIEMPRE VISIBLES) -->
     <div id="paneCtrl" class="card">
       <div class="grid4">
         <button type="button" class="rkey cyan" data-cmd="SECTION:live">📺 TV</button>
@@ -226,7 +227,13 @@
         <button type="button" class="rkey cyan" data-cmd="SECTION:radio">📻 Radio</button>
       </div>
 
-      <div class="dpad-wrap">
+      <div class="nav-mode-pills">
+        <button type="button" id="nmDpad" class="tab active">✚ Flechas</button>
+        <button type="button" id="nmSwipe" class="tab">👆 Deslizar</button>
+        <button type="button" id="nmPtr" class="tab">🖱️ Puntero TV</button>
+      </div>
+
+      <div id="dpadBox" class="dpad-wrap">
         <button type="button" class="dkey ghost" tabindex="-1"></button>
         <button type="button" class="dkey" data-cmd="UP" aria-label="Arriba">▲</button>
         <button type="button" class="dkey ghost" tabindex="-1"></button>
@@ -238,6 +245,20 @@
         <button type="button" class="dkey ghost" tabindex="-1"></button>
         <button type="button" class="dkey" data-cmd="DOWN" aria-label="Abajo">▼</button>
         <button type="button" class="dkey ghost" tabindex="-1"></button>
+      </div>
+
+      <div id="touchBox" class="hidden">
+        <div id="touchArea" class="touch-area">
+          <div id="touchDot" class="touch-dot"></div>
+          <div id="touchHintTitle" style="font-size:15px;font-weight:900;color:#ffe6a8;pointer-events:none">🖐️ Panel Táctil CJ XRemote</div>
+          <div id="touchHintSub" style="font-size:12px;color:#9cb1c9;text-align:center;padding:0 16px;pointer-events:none">Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK</div>
+        </div>
+        <div class="grid4" style="margin-bottom:9px">
+          <button type="button" class="rkey gold" data-cmd="OK">OK</button>
+          <button type="button" class="rkey" data-cmd="SCROLL_UP">▲ Subir</button>
+          <button type="button" class="rkey" data-cmd="SCROLL_DOWN">▼ Bajar</button>
+          <button type="button" class="rkey" data-cmd="PTR_HIDE">Ocultar 🖱️</button>
+        </div>
       </div>
 
       <div class="grid3">
@@ -310,31 +331,6 @@
       <div id="catMsg" class="msg"></div>
       <div id="catList" class="cat-list"></div>
       <button type="button" id="catMoreBtn" class="btn sm hidden" style="margin-top:9px">⬇ Cargar más resultados</button>
-    </div>
-
-    <!-- PESTAÑA 2: PANEL TACTIL -->
-    <div id="paneTouch" class="card hidden">
-      <div class="mode-pills">
-        <button type="button" id="tmSwipe" class="tab active" style="padding:8px 6px;font-size:12px">👆 Deslizar (D-pad)</button>
-        <button type="button" id="tmPtr" class="tab" style="padding:8px 6px;font-size:12px">🖱️ Puntero en TV</button>
-      </div>
-      <div id="touchArea" class="touch-area">
-        <div id="touchDot" class="touch-dot"></div>
-        <div id="touchHintTitle" style="font-size:15px;font-weight:900;color:#ffe6a8;pointer-events:none">🖐️ Panel Táctil CJ XRemote</div>
-        <div id="touchHintSub" style="font-size:12px;color:#9cb1c9;text-align:center;padding:0 16px;pointer-events:none">Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK</div>
-      </div>
-      <div class="grid4" style="margin-bottom:8px">
-        <button type="button" class="rkey" data-cmd="BACK">◀ Atrás</button>
-        <button type="button" class="rkey gold" data-cmd="OK">OK</button>
-        <button type="button" class="rkey" data-cmd="SCROLL_UP">▲ Subir</button>
-        <button type="button" class="rkey" data-cmd="SCROLL_DOWN">▼ Bajar</button>
-      </div>
-      <div class="grid3" style="margin-bottom:0">
-        <button type="button" class="rkey" data-cmd="HOME">🏠 Inicio</button>
-        <button type="button" class="rkey" data-cmd="PLAY_PAUSE">⏯ Play</button>
-        <button type="button" class="rkey" data-cmd="PTR_HIDE">Ocultar cursor</button>
-      </div>
-      <div id="touchMsg" class="msg"></div>
     </div>
 
     <!-- PESTAÑA 3: TECLADO Y ENVIO DE DATOS -->
@@ -754,7 +750,7 @@
   }
 
   async function sendButtonCmd(cmd,label){
-    const msgId=$('paneTouch').classList.contains('hidden')?'ctrlMsg':'touchMsg';
+    const msgId='ctrlMsg';
     if(!activeDev){setMsg(msgId,'Vincula primero tu TV.','err');return;}
     if(navigator.vibrate)try{navigator.vibrate(14);}catch(_){}
     setMsg(msgId,'⏳ Enviando '+(label||cmd)+'…','info');
@@ -772,11 +768,9 @@
   function selectTab(which){
     $('tabCtrl').classList.toggle('active',which==='ctrl');
     $('tabCat').classList.toggle('active',which==='cat');
-    $('tabTouch').classList.toggle('active',which==='touch');
     $('tabKeys').classList.toggle('active',which==='keys');
     $('paneCtrl').classList.toggle('hidden',which!=='ctrl');
     $('paneCat').classList.toggle('hidden',which!=='cat');
-    $('paneTouch').classList.toggle('hidden',which!=='touch');
     $('paneKeys').classList.toggle('hidden',which!=='keys');
     if(which==='cat'&&!$('catList').children.length&&activeDev){
       loadCatalogPage(0,false);
@@ -784,8 +778,33 @@
   }
   $('tabCtrl').onclick=()=>selectTab('ctrl');
   $('tabCat').onclick=()=>selectTab('cat');
-  $('tabTouch').onclick=()=>selectTab('touch');
   $('tabKeys').onclick=()=>selectTab('keys');
+
+  // Unified Navigation Mode inside Control: Flechas / Deslizar / Puntero TV (keeps ALL TV buttons always visible!)
+  function setNavMode(m){
+    const isDpad=(m==='dpad');
+    touchMode=(m==='ptr')?'ptr':'swipe';
+    $('nmDpad').classList.toggle('active',isDpad);
+    $('nmSwipe').classList.toggle('active',m==='swipe');
+    $('nmPtr').classList.toggle('active',m==='ptr');
+    $('dpadBox').classList.toggle('hidden',!isDpad);
+    $('touchBox').classList.toggle('hidden',isDpad);
+    if(!isDpad){
+      $('touchDot').style.display=touchMode==='ptr'?'block':'none';
+      if(touchMode==='ptr'){
+        $('touchDot').style.left=(ptrX/100)+'%';
+        $('touchDot').style.top=(ptrY/100)+'%';
+        $('touchHintTitle').textContent='🖱️ Puntero 1:1 en tu TV';
+        $('touchHintSub').textContent='Arrastra para mover el cursor amarillo · Toca para hacer clic';
+      }else{
+        $('touchHintTitle').textContent='🖐️ Panel Táctil CJ XRemote';
+        $('touchHintSub').textContent='Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK';
+      }
+    }
+  }
+  $('nmDpad').onclick=()=>setNavMode('dpad');
+  $('nmSwipe').onclick=()=>setNavMode('swipe');
+  $('nmPtr').onclick=()=>setNavMode('ptr');
 
   // Voice -> TV (Web Speech API -> SEARCH:<hex>)
   (function bindVoice(){
@@ -962,25 +981,7 @@
     else loadCatalogPage(catNext,true);
   };
 
-  // Touchpad modes & gestures
-  function setTouchMode(m){
-    touchMode=m==='ptr'?'ptr':'swipe';
-    $('tmSwipe').classList.toggle('active',touchMode==='swipe');
-    $('tmPtr').classList.toggle('active',touchMode==='ptr');
-    $('touchDot').style.display=touchMode==='ptr'?'block':'none';
-    if(touchMode==='ptr'){
-      $('touchDot').style.left=(ptrX/100)+'%';
-      $('touchDot').style.top=(ptrY/100)+'%';
-      $('touchHintTitle').textContent='🖱️ Puntero 1:1 en tu TV';
-      $('touchHintSub').textContent='Arrastra para mover el cursor amarillo · Toca para hacer clic';
-    }else{
-      $('touchHintTitle').textContent='🖐️ Panel Táctil CJ XRemote';
-      $('touchHintSub').textContent='Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK';
-    }
-  }
-  $('tmSwipe').onclick=()=>setTouchMode('swipe');
-  $('tmPtr').onclick=()=>setTouchMode('ptr');
-
+  // Touchpad gestures (writes status to unified ctrlMsg)
   (function bindTouchpad(){
     const area=$('touchArea'), dot=$('touchDot');
     let sx=0, sy=0, lx=0, ly=0, moved=false, lastSwipeAt=0;
@@ -991,7 +992,7 @@
       ptrLastSent=Date.now();
       if(click){
         sendCmdRaw(activeDev,cmd,true).then(r=>{
-          setMsg('touchMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
+          setMsg('ctrlMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
         });
       }else{
         sendCmdFire(activeDev,cmd);
@@ -1039,9 +1040,9 @@
         lastSwipeAt=Date.now();
         sx=e.clientX; sy=e.clientY; moved=true;
         if(navigator.vibrate)try{navigator.vibrate(12);}catch(_){}
-        setMsg('touchMsg','⏳ '+lbl+'…','info');
+        setMsg('ctrlMsg','⏳ '+lbl+'…','info');
         sendCmdRaw(activeDev,cmd,false).then(r=>{
-          setMsg('touchMsg',r.ok?('✅ '+lbl+' enviado.'):'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
+          setMsg('ctrlMsg',r.ok?('✅ '+lbl+' enviado.'):'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
         });
       }
     });
@@ -1052,9 +1053,9 @@
         if(touchMode==='ptr'){
           sendPtrNow(true);
         }else{
-          setMsg('touchMsg','⏳ OK…','info');
+          setMsg('ctrlMsg','⏳ OK…','info');
           sendCmdRaw(activeDev,'OK',false).then(r=>{
-            setMsg('touchMsg',r.ok?'✅ OK enviado al TV.':'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
+            setMsg('ctrlMsg',r.ok?'✅ OK enviado al TV.':'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
           });
         }
       }
