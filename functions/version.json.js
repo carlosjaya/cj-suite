@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 
 const PAUSED_CODE = 149;
-const RELEASE_VERSIONS = { android: 266, windows: 246, macos: 244, tv: 1078 };
+const RELEASE_VERSIONS = { android: 267, windows: 246, macos: 244, tv: 1078 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
@@ -72,7 +72,7 @@ export async function onRequestGet(context) {
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'Prueba gratuita de 30 dias desde la instalacion sin letreros invasivos al abrir la aplicacion.',
+    changelog: 'CJ XPlayer v.1 (Android 267 / Windows 247): busqueda instantanea en TV (<0.3s) con filtros Todo/TV/Peliculas/Series, puntero Magic Remote fluido sin retraso (45ms relay), QR universal CJ XRemote Web (iPhone y Android sin instalar app) y 3 modos tactiles nativos.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
