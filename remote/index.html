@@ -93,6 +93,8 @@
     </p>
 
     <button type="button" id="scanQrBtn" class="btn gold">📷 Escanear QR del TV con la cámara</button>
+    <input id="qrFileInp" type="file" accept="image/*" capture="environment" style="display:none">
+    <button type="button" id="photoQrBtn" class="btn sm" style="margin-top:8px">📸 O tomar foto del QR (si el visor bloquea cámara)</button>
     <div id="qrCamBox" class="qr-cam-box">
       <video id="qrVideo" playsinline muted></video>
       <div class="qr-aim"></div>
@@ -622,8 +624,50 @@
       scanRaf=requestAnimationFrame(tick);
     }catch(e){
       stopScanner();
-      setMsg('pairMsg','No se pudo acceder a la cámara (permiso denegado). Puedes vincular con PIN abajo.','err');
-      $('manualPairDetails').open=true;
+      setMsg('pairMsg','Este visor interno bloquea la cámara en vivo. Ábrelo en Chrome/Safari o toca «📸 O tomar foto del QR» arriba.','err');
+    }
+  };
+
+  // Fallback: decode QR from captured photo (works even inside in-app WebViews!)
+  $('photoQrBtn').onclick=()=>$('qrFileInp').click();
+  $('qrFileInp').onchange=async function(){
+    const f=this.files&&this.files[0];
+    this.value='';
+    if(!f)return;
+    setMsg('pairMsg','⏳ Leyendo código QR de la foto…','info');
+    try{
+      const url=URL.createObjectURL(f);
+      const img=new Image();
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+      const maxDim=1400;
+      const scale=Math.min(1,maxDim/Math.max(img.width||1,img.height||1));
+      const c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(img.width*scale));
+      c.height=Math.max(1,Math.round(img.height*scale));
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      let foundText='';
+      if('BarcodeDetector' in window){
+        try{
+          const det=new window.BarcodeDetector({formats:['qr_code']});
+          const codes=await det.detect(c);
+          if(codes&&codes.length&&codes[0].rawValue)foundText=codes[0].rawValue;
+        }catch(_){}
+      }
+      if(!foundText&&typeof window.jsQR==='function'){
+        const idata=ctx.getImageData(0,0,c.width,c.height);
+        const code=window.jsQR(idata.data,idata.width,idata.height,{inversionAttempts:'attemptBoth'});
+        if(code&&code.data)foundText=code.data;
+      }
+      if(!foundText){
+        setMsg('pairMsg','⚠️ No se detectó un QR nítido en la foto. Acércate un poco más al QR del TV o abre esta página en Chrome/Safari.','err');
+        return;
+      }
+      const parsed=parseQrPayload(foundText);
+      await connectFromParsed(parsed);
+    }catch(e){
+      setMsg('pairMsg','⚠️ No se pudo procesar la foto del QR. Intenta abrir https://cj-suite.pages.dev/remote/ en Chrome o Safari.','err');
     }
   };
 
