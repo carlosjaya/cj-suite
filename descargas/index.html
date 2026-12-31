@@ -196,7 +196,6 @@
     <div class="top-actions">
       <a class="btn gold" href="https://www.amazon.com/dp/B0HXS45W1B" target="_blank" rel="noopener">🔥 Amazon Appstore (Fire TV / Vega)</a>
       <a class="btn" href="https://cj-suite.pages.dev/remote/">📱 Control Remoto Web</a>
-      <a class="btn" href="https://cj-suite.pages.dev/player/">▶ Reproductor Web</a>
       <a class="btn" href="https://cj-suite.pages.dev/guia/">📖 Manuales</a>
       <a class="btn green" href="https://wa.me/593985797412?text=Hola%20Carlos%2C%20necesito%20ayuda%20o%20activaci%C3%B3n%20de%20CJ%20XPlayer%20v.1" target="_blank" rel="noopener">💬 WhatsApp</a>
     </div>
@@ -272,22 +271,22 @@
 
   <h2 class="section-title">🌐 Todas las plataformas descargables</h2>
   <section class="grid">
-    <article class="card featured" data-platform="web">
+    <article class="card featured">
       <div>
         <div class="plat-head">
-          <h3>⚡ Reproductor Web Gratis (Sin instalar)</h3>
-          <span class="plat-badge op" data-badge="web">✅ 100 % Operativa</span>
+          <h3>📱 CJ XRemote Web (Control Remoto sin app)</h3>
+          <span class="plat-badge op">✅ 100 % Operativa</span>
         </div>
-        <p class="meta">Celular · Tablet · iPhone · iPad · PC · Mac · TV</p>
+        <p class="meta">iPhone Safari · Android Chrome · Controla tu TV o PC al instante</p>
         <div class="copy-box">
-          <code>https://cj-suite.pages.dev/player/</code>
-          <button class="btn" type="button" style="padding:5px 9px;font-size:0.8rem;" onclick="copyText('https://cj-suite.pages.dev/player/', this)">📋 Copiar</button>
+          <code>https://cj-suite.pages.dev/remote/</code>
+          <button class="btn" type="button" style="padding:5px 9px;font-size:0.8rem;" onclick="copyText('https://cj-suite.pages.dev/remote/', this)">📋 Copiar</button>
         </div>
-        <div class="plat-off-msg">🔒 Acceso web pausado temporalmente por el administrador.</div>
+        <p style="margin-top:6px;font-size:0.88rem;color:#c9d8ef;">Escanea el código QR de tu TV o PC con la cámara del celular: flechas, panel táctil, puntero Magic Remote, voz y teclado sin instalar nada.</p>
       </div>
       <div class="actions">
-        <a class="btn gold dl-link" data-href="https://cj-suite.pages.dev/player/" data-label="▶ Abrir Web Player" href="https://cj-suite.pages.dev/player/">▶ Abrir Web Player</a>
-        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#web">📖 Manual Web</a>
+        <a class="btn gold" href="https://cj-suite.pages.dev/remote/">📱 Abrir Control Remoto Web</a>
+        <a class="btn manual" href="https://cj-suite.pages.dev/guia/#xremote">📖 Manual Control Remoto</a>
       </div>
     </article>
 
@@ -333,12 +332,12 @@
           <h3>📱 iPhone &amp; iPad (iOS)</h3>
           <span class="plat-badge beta" data-badge="ios">🧪 En fase de pruebas</span>
         </div>
-        <p class="meta">Gratis en Safari (/player/) + Paquete nativo .IPA</p>
-        <p style="margin-top:4px;">En Safari abre <code>/player/</code> → <em>Compartir → Agregar a pantalla de inicio</em>, o instala el <code>.ipa</code> con AltStore / Sideloadly / Xcode.</p>
-        <div class="plat-off-msg">🔒 Instalador .IPA desactivado temporalmente. Se habilitará automáticamente al activarlo en CJ XAdmin.</div>
+        <p class="meta">Control Remoto en Safari (/remote/) + App nativa iOS próximamente</p>
+        <p style="margin-top:4px;">Controla tu Smart TV o PC desde Safari en <code>/remote/</code> sin instalar nada. App nativa para iPhone / iPad próximamente en App Store.</p>
+        <div class="plat-off-msg">🔒 Instalador .IPA desactivado temporalmente.</div>
       </div>
       <div class="actions">
-        <a class="btn gold dl-link" data-href="https://cj-suite.pages.dev/player/" data-label="▶ Abrir Safari" href="https://cj-suite.pages.dev/player/">▶ Abrir Safari</a>
+        <a class="btn gold" href="https://cj-suite.pages.dev/remote/">📱 Control Remoto Safari</a>
         <a class="btn dl-link" data-href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_iOS_v1.ipa" data-label="⬇ Descargar .IPA" href="https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_iOS_v1.ipa">⬇ Descargar .IPA</a>
         <a class="btn manual" href="https://cj-suite.pages.dev/guia/#ios">📖 Manual iOS</a>
       </div>
@@ -397,7 +396,7 @@ function copyText(txt, btn){
     var cat = (data && data.platform_catalog) || {};
     document.querySelectorAll('[data-platform]').forEach(function(el){
       var key = el.getAttribute('data-platform');
-      var cfg = cat[key] || { enabled: (key === 'android' || key === 'windows' || key === 'web'), stage: (key === 'android' || key === 'windows' || key === 'web') ? 'operational' : 'beta' };
+      var cfg = cat[key] || { enabled: (key === 'android' || key === 'windows'), stage: (key === 'android' || key === 'windows') ? 'operational' : 'beta' };
       var enabled = Boolean(cfg.enabled);
       var isOp = cfg.stage === 'operational';
       var badge = el.querySelector('[data-badge="' + key + '"]');
@@ -424,7 +423,7 @@ function copyText(txt, btn){
     });
     var bar = document.getElementById('liveCatalogBar');
     if(bar){
-      var opLbl = (data && data.functional_platforms_label) || 'Android, Windows PC y Web';
+      var opLbl = String((data && data.functional_platforms_label) || 'Android, Fire TV y Windows PC').replace(/\s*(,|y|and|&)\s*web\b/ig, '').replace(/^web\s*(,|y|and|&)?\s*/ig, '').trim() || 'Android, Fire TV y Windows PC';
       var betaLbl = (data && data.beta_platforms_label) ? String(data.beta_platforms_label).trim() : '';
       bar.innerHTML = '<span><strong>✅ 100 % Operativa:</strong> ' + opLbl + (betaLbl ? ' &nbsp;·&nbsp; <strong>🧪 En fase de pruebas (disponible):</strong> ' + betaLbl : '') + '</span><a href="https://cj-suite.pages.dev/guia/#manuales" style="color:#f5d484;font-weight:800;text-decoration:none;">📖 Manuales por plataforma →</a>';
     }
