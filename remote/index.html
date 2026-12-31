@@ -135,8 +135,11 @@
     <details id="manualPairDetails" style="margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
       <summary style="cursor:pointer;color:var(--cyan);font-weight:700;font-size:13px">🔑 O vincular manualmente con ID de TV + PIN</summary>
       <label for="inpChannel">Código / Canal del TV (4 caracteres o nombre)</label>
-      <input id="inpChannel" type="text" placeholder="Ej: 6745 o tv_6745" autocomplete="off">
-      <label for="inpPin">PIN numérico de 6 dígitos del TV</label>
+      <div style="display:flex;gap:7px">
+        <input id="inpChannel" type="text" placeholder="Ej: 894D o tv_894d" autocomplete="off" style="flex:1">
+        <button type="button" id="askPinBtn" class="btn gold sm" style="width:auto;padding:0 12px;white-space:nowrap">📲 Pedir PIN al TV</button>
+      </div>
+      <label for="inpPin">PIN numérico de 6 dígitos que aparece en el TV</label>
       <input id="inpPin" type="text" inputmode="numeric" maxlength="6" placeholder="Ej: 482910" autocomplete="off">
       <button type="button" id="manualPairBtn" class="btn" style="margin-top:10px">🔗 Conectar con PIN</button>
     </details>
@@ -697,6 +700,24 @@
     }
   };
 
+  // Ask TV to pop up its pairing QR + 6-digit PIN on screen automatically
+  $('askPinBtn').onclick=async()=>{
+    let ch=($('inpChannel').value||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'');
+    if(ch.length===4&&/^[0-9a-f]{4}$/.test(ch))ch='tv_'+ch;
+    if(ch.length<4){setMsg('pairMsg','Escribe primero el código de 4 caracteres de tu TV (ej: 894D) y luego pulsa «Pedir PIN al TV».','err');return;}
+    const btn=$('askPinBtn');
+    btn.disabled=true;
+    setMsg('pairMsg','⏳ Enviando solicitud al TV ('+ch+') para mostrar el código en pantalla…','info');
+    const resp=await relayRoundTrip(ch,'PAIR_REQ','CJ XRemote Web',5000);
+    btn.disabled=false;
+    if(resp&&resp.startsWith('OK')){
+      setMsg('pairMsg','✅ ¡Mira tu televisor! Ya apareció el PIN de 6 dígitos en pantalla. Escríbelo abajo y toca «Conectar con PIN».','ok');
+      $('inpPin').focus();
+    }else{
+      setMsg('pairMsg','⚠️ El TV ('+ch+') no respondió. Verifica que CJ XPlayer esté abierto en pantalla en tu TV con Internet.','err');
+    }
+  };
+
   // Manual PIN pair
   $('manualPairBtn').onclick=async()=>{
     let ch=($('inpChannel').value||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'');
@@ -775,28 +796,37 @@
       return;
     }
     try{
-      camStream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},
-        audio:false
-      });
+      try{
+        camStream=await navigator.mediaDevices.getUserMedia({
+          video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},
+          audio:false
+        });
+      }catch(_){
+        try{
+          camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+        }catch(__){
+          camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+        }
+      }
       camTrack=camStream.getVideoTracks()[0]||null;
       hwZoomCaps=null;
-      if(camTrack&&typeof camTrack.getCapabilities==='function'){
-        try{
+      try{
+        if(camTrack&&typeof camTrack.getCapabilities==='function'){
           const caps=camTrack.getCapabilities();
           if(caps&&caps.zoom&&caps.zoom.max>caps.zoom.min){
             hwZoomCaps=caps.zoom;
             const rng=$('qrZoomRange');
             if(rng){rng.min=String(caps.zoom.min);rng.max=String(Math.min(6,caps.zoom.max));}
           }
-        }catch(_){}
-      }
+        }
+      }catch(_){}
       const v=$('qrVideo');
       v.srcObject=camStream;
       await v.play();
       $('qrCamBox').style.display='block';
-      applyCamZoom(hwZoomCaps?Math.min(2,hwZoomCaps.max):1);
+      try{applyCamZoom(hwZoomCaps?Math.min(2,hwZoomCaps.max):1);}catch(_){}
       $('qrCamStatus').textContent='Apunta al QR de CJ XRemote en tu TV (usa 🔍 Zoom o pellizca para acercar)…';
+      setMsg('pairMsg','','info');
       scanning=true;
       const detector=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:['qr_code']}):null;
       const canvas=document.createElement('canvas');
@@ -845,7 +875,8 @@
       scanRaf=requestAnimationFrame(tick);
     }catch(e){
       stopScanner();
-      setMsg('pairMsg','Este visor interno bloquea la cámara en vivo. Ábrelo en Chrome/Safari o toca «📸 O tomar foto del QR» arriba.','err');
+      const en=String((e&&(e.name||e.message))||'');
+      setMsg('pairMsg','No se pudo abrir la cámara en vivo ('+en+'). Verifica el permiso de cámara del navegador o toca «📸 O tomar foto del QR».','err');
     }
   };
 
