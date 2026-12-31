@@ -25,9 +25,16 @@
   .pill.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.14);color:#86efac}
   .pill.warn{border-color:rgba(242,198,110,.55);background:rgba(242,198,110,.12);color:#ffe29b}
   .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1.5px solid rgba(242,198,110,.34);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 12px 32px rgba(0,0,0,.38)}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
-  .tab{padding:10px 6px;border-radius:13px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:12.8px;cursor:pointer;text-align:center}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+  .tab{padding:9px 4px;border-radius:12px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:11.6px;cursor:pointer;text-align:center;white-space:nowrap}
   .tab.active{background:linear-gradient(145deg,#3f2f12,#1c2a40);border-color:var(--gold);color:#ffe6a8}
+  .cat-list{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto;margin-top:9px;padding-right:2px}
+  .cat-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:12px;border:1px solid rgba(242,198,110,.28);background:#091425;color:#eef4fc;font-size:13px;font-weight:700;cursor:pointer;text-align:left;width:100%}
+  .cat-item:active{border-color:var(--gold);background:#172942}
+  .cat-play-tag{flex:none;padding:4px 8px;border-radius:8px;background:rgba(242,198,110,.18);border:1px solid rgba(242,198,110,.55);color:#ffe29b;font-size:11px;font-weight:800}
+  .cat-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+  .voice-btn{background:linear-gradient(135deg,#1d3557,#0f2038);border:1.5px solid #67d8f5;color:#e0f2fe}
+  .voice-btn.listening{background:linear-gradient(135deg,#991b1b,#dc2626);border-color:#fca5a5;color:#fff}
   .touch-area{
     position:relative;height:255px;border-radius:18px;
     border:2px solid rgba(242,198,110,.55);
@@ -164,6 +171,7 @@
 
     <div class="tabs">
       <button type="button" id="tabCtrl" class="tab active">🎮 Control</button>
+      <button type="button" id="tabCat" class="tab">📺 Ver en TV</button>
       <button type="button" id="tabTouch" class="tab">🖐️ Táctil</button>
       <button type="button" id="tabKeys" class="tab">⌨️ Teclado</button>
     </div>
@@ -209,13 +217,53 @@
         <button type="button" class="rkey" data-cmd="VOL_UP">🔊 Vol +</button>
       </div>
 
-      <div class="grid3" style="margin-bottom:0">
+      <div class="grid3">
         <button type="button" class="rkey" data-cmd="AUDIO">🔊 Audio</button>
         <button type="button" class="rkey" data-cmd="SUBTITLES">💬 Subtítulos</button>
         <button type="button" class="rkey" data-cmd="FAV_TOGGLE">★ Favorito</button>
       </div>
 
+      <div class="grid4">
+        <button type="button" class="rkey" data-cmd="SEEK:-30">⏪ −30s</button>
+        <button type="button" class="rkey" data-cmd="SEEK:30">⏩ +30s</button>
+        <button type="button" class="rkey" data-cmd="PREVIOUS">⏮ Ant.</button>
+        <button type="button" class="rkey" data-cmd="NEXT">⏭ Sig.</button>
+      </div>
+
+      <div class="grid3">
+        <button type="button" class="rkey cyan" data-cmd="MULTIVIEW">🪟 Multipant.</button>
+        <button type="button" class="rkey" data-cmd="MV_SWAP">⇄ Cambiar</button>
+        <button type="button" class="rkey" data-cmd="LIBRARY:continue">▶ Continuar</button>
+      </div>
+
+      <div class="grid2" style="margin-bottom:0">
+        <button type="button" id="voiceTvBtn" class="rkey voice-btn">🎤 Voz → TV</button>
+        <button type="button" class="rkey" data-cmd="LIBRARY:favorites">★ Mis Favoritos</button>
+      </div>
+
       <div id="ctrlMsg" class="msg"></div>
+    </div>
+
+    <!-- PESTAÑA 2: VER EN TV (CATALOGO DEL TV) -->
+    <div id="paneCat" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <strong style="font-size:14.5px;color:#ffe29b">📺 Explorar y Ver en tu TV</strong>
+        <button type="button" id="catBackBtn" class="btn sm hidden" style="width:auto;padding:5px 10px">◀ Volver</button>
+      </div>
+      <div class="cat-pills">
+        <button type="button" class="tab active" data-csec="live" style="padding:8px 4px;font-size:12px">📺 TV en vivo</button>
+        <button type="button" class="tab" data-csec="vod" style="padding:8px 4px;font-size:12px">🎬 Películas</button>
+        <button type="button" class="tab" data-csec="series" style="padding:8px 4px;font-size:12px">🎞 Series</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input id="catQuery" type="text" placeholder="Buscar canal, película o serie…" style="flex:1;padding:9px 11px;font-size:13.5px">
+        <button type="button" id="catSearchBtn" class="btn gold sm" style="width:auto;padding:0 12px">🔍</button>
+        <button type="button" id="catFoldersBtn" class="btn sm" style="width:auto;padding:0 10px">📁 Carpetas</button>
+      </div>
+      <div id="catSeasonBar" class="hidden" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px"></div>
+      <div id="catMsg" class="msg"></div>
+      <div id="catList" class="cat-list"></div>
+      <button type="button" id="catMoreBtn" class="btn sm hidden" style="margin-top:9px">⬇ Cargar más resultados</button>
     </div>
 
     <!-- PESTAÑA 2: PANEL TACTIL -->
@@ -302,6 +350,8 @@
   let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
   let touchMode='swipe';
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
+  let tvCtxId='', tvMultiView=false;
+  let catSec='live', catFolder='', catOffset=0, catNext=null, catMode='items', catSeriesKey='', catSeriesTitle='', catSeason=0;
 
   function setMsg(id,txt,type){
     const el=$(id);
@@ -360,10 +410,10 @@
     if(!enq||!enq.ok||!enq.req_id)return null;
     const reqId=String(enq.req_id).trim();
     const deadline=Date.now()+(maxWaitMs||4800);
-    let sleepMs=110;
+    let sleepMs=55;
     while(Date.now()<deadline){
       await new Promise(res=>setTimeout(res,sleepMs));
-      sleepMs=Math.min(240,sleepMs+35);
+      sleepMs=Math.min(180,sleepMs+30);
       const w=await rpc('cj_relay_wait',{p_req_id:reqId});
       if(!w)continue;
       if(w.done)return String(w.response||'');
@@ -475,14 +525,32 @@
     $('activeTvSub').textContent='Canal: '+dev.channel+(dev.ip?' · LAN '+dev.ip:'')+' · Cifrado HMAC';
     setPill(true,confirmed?'Conectado':'Listo');
     setMsg('ctrlMsg',confirmed?'✅ Conectado a tu TV. Ya puedes controlar CJ XPlayer desde aquí.':'','ok');
+    refreshTvStatus();
   }
 
-  async function sendCmdRaw(dev,cmd,silent){
+  function parseStatusResp(resp){
+    const raw=String(resp||'');
+    const body=raw.startsWith('OK|')?raw.slice(3):raw;
+    const map={};
+    body.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)map[p.slice(0,i)]=p.slice(i+1);});
+    if(map.pc&&/^[0-9a-f]{32}$/.test(map.pc))tvCtxId=map.pc;
+    if(map.mv==='1'||map.mv==='true')tvMultiView=true;
+    else if(map.mv==='0'||map.mv==='false')tvMultiView=false;
+    return map;
+  }
+  async function refreshTvStatus(){
+    if(!activeDev)return '';
+    const r=await sendCmdRaw(activeDev,'STATUS',true,4000);
+    if(r.ok&&r.resp)parseStatusResp(r.resp);
+    return tvCtxId;
+  }
+
+  async function sendCmdRaw(dev,cmd,silent,waitMs){
     if(!dev||!dev.channel||!dev.secret)return {ok:false,resp:'NO_DEV'};
     try{
       const nonce=randomHex(16);
       const sig=await hmacSign(dev.secret,nonce,cmd);
-      const resp=await relayRoundTrip(dev.channel,'CMD',nonce+'|'+sig+'|'+cmd,4500);
+      const resp=await relayRoundTrip(dev.channel,'CMD',nonce+'|'+sig+'|'+cmd,waitMs||4500);
       if(resp&&(resp==='OK'||resp.startsWith('OK|'))){
         if(!silent)setPill(true,'Conectado');
         return {ok:true,resp};
@@ -511,15 +579,190 @@
   // Tabs
   function selectTab(which){
     $('tabCtrl').classList.toggle('active',which==='ctrl');
+    $('tabCat').classList.toggle('active',which==='cat');
     $('tabTouch').classList.toggle('active',which==='touch');
     $('tabKeys').classList.toggle('active',which==='keys');
     $('paneCtrl').classList.toggle('hidden',which!=='ctrl');
+    $('paneCat').classList.toggle('hidden',which!=='cat');
     $('paneTouch').classList.toggle('hidden',which!=='touch');
     $('paneKeys').classList.toggle('hidden',which!=='keys');
+    if(which==='cat'&&!$('catList').children.length&&activeDev){
+      loadCatalogPage(0,false);
+    }
   }
   $('tabCtrl').onclick=()=>selectTab('ctrl');
+  $('tabCat').onclick=()=>selectTab('cat');
   $('tabTouch').onclick=()=>selectTab('touch');
   $('tabKeys').onclick=()=>selectTab('keys');
+
+  // Voice -> TV (Web Speech API -> SEARCH:<hex>)
+  (function bindVoice(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const btn=$('voiceTvBtn');
+    if(!btn)return;
+    if(!SR){btn.style.opacity='.6';}
+    let rec=null;
+    btn.onclick=()=>{
+      if(!activeDev){setMsg('ctrlMsg','Vincula primero tu TV.','err');return;}
+      if(!SR){setMsg('ctrlMsg','Tu navegador no soporta micrófono web. Usa la pestaña ⌨️ Teclado para buscar en tu TV.','info');return;}
+      if(rec){try{rec.stop();}catch(_){}rec=null;btn.classList.remove('listening');btn.textContent='🎤 Voz → TV';return;}
+      try{
+        rec=new SR();
+        rec.lang='es-EC';
+        rec.interimResults=false;
+        rec.maxAlternatives=1;
+        btn.classList.add('listening');
+        btn.textContent='🔴 Escuchando…';
+        setMsg('ctrlMsg','🎤 Habla ahora (ej. "Avengers", "ESPN", "Pausa", "Inicio")…','info');
+        rec.onresult=async ev=>{
+          const said=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();
+          btn.classList.remove('listening');btn.textContent='🎤 Voz → TV';rec=null;
+          if(!said)return;
+          const q=said.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+          const quickMap={'pausa':'PAUSE','play':'RESUME','inicio':'HOME','atras':'BACK','sube volumen':'VOL_UP','baja volumen':'VOL_DOWN','silencio':'MUTE','multipantalla':'MULTIVIEW','guia':'GUIDE','radio':'SECTION:radio','peliculas':'SECTION:vod','series':'SECTION:series','tv en vivo':'SECTION:live'};
+          const cmd=quickMap[q]||('SEARCH:'+utf8ToHex(said.slice(0,95)));
+          setMsg('ctrlMsg','⏳ Enviando voz «'+said+'» al TV…','info');
+          const r=await sendCmdRaw(activeDev,cmd,false);
+          setMsg('ctrlMsg',r.ok?('✅ Voz «'+said+'» enviada al TV.'):'⚠️ El TV no respondió al comando de voz.',r.ok?'ok':'err');
+        };
+        rec.onerror=()=>{btn.classList.remove('listening');btn.textContent='🎤 Voz → TV';rec=null;setMsg('ctrlMsg','⚠️ No se pudo usar el micrófono (verifica permisos del navegador).','err');};
+        rec.onend=()=>{btn.classList.remove('listening');btn.textContent='🎤 Voz → TV';rec=null;};
+        rec.start();
+      }catch(_){btn.classList.remove('listening');btn.textContent='🎤 Voz → TV';rec=null;}
+    };
+  })();
+
+  // Catalog ("Ver en TV") browser over encrypted relay
+  function b64DecodeUtf8(b64){
+    const bin=atob(b64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  async function playOnTv(descriptor,title){
+    setMsg('catMsg','⏳ Poniendo en tu TV: '+title+'…','info');
+    if(!tvCtxId)await refreshTvStatus();
+    if(!tvCtxId){
+      setMsg('catMsg','⚠️ No se obtuvo el estado del TV todavía. Asegúrate de tener tu cuenta cargada en CJ XPlayer en el TV e intenta de nuevo.','err');
+      return;
+    }
+    let r=await sendCmdRaw(activeDev,'CAT_PLAY:'+tvCtxId+':0.'+descriptor,false,5500);
+    if(!r.ok&&!descriptor.startsWith('series.')){
+      const [sec,key]=descriptor.split('.');
+      r=await sendCmdRaw(activeDev,'PLAYER_ASSIGN:'+tvCtxId+':'+sec+':'+key,false,5500);
+    }
+    if(r.ok){
+      setMsg('catMsg','✅ Reproduciendo ahora en tu TV: '+title,'ok');
+    }else{
+      await refreshTvStatus();
+      setMsg('catMsg','⚠️ El TV no inició la reproducción. Si cambiaste de pantalla en el TV, toca el título una vez más.','err');
+    }
+  }
+  async function loadSeriesEpisodes(seriesKey,seriesTitle,season,offset,append){
+    catMode='episodes';catSeriesKey=seriesKey;catSeriesTitle=seriesTitle;catSeason=season||0;
+    $('catBackBtn').classList.remove('hidden');
+    setMsg('catMsg','⏳ Cargando episodios de '+seriesTitle+'…','info');
+    const r=await sendCmdRaw(activeDev,'CAT_EP:'+seriesKey+':'+catSeason+':'+(offset||0),false,10500);
+    if(!r.ok||!r.resp||!r.resp.includes('EP_OK:')){
+      setMsg('catMsg','⚠️ No se pudieron cargar los episodios desde el TV.','err');
+      return;
+    }
+    try{
+      const b64=r.resp.slice(r.resp.indexOf('EP_OK:')+6).trim();
+      const page=JSON.parse(b64DecodeUtf8(b64));
+      const seasons=Array.isArray(page.seasons)?page.seasons:[];
+      const sBar=$('catSeasonBar');
+      if(seasons.length>1){
+        sBar.classList.remove('hidden');
+        sBar.innerHTML='';
+        seasons.forEach(sn=>{
+          const b=document.createElement('button');
+          b.type='button';b.className='zpill'+(sn===catSeason||(catSeason===0&&sn===seasons[0])?' active':'');
+          b.textContent='Temp. '+sn;
+          b.onclick=()=>loadSeriesEpisodes(seriesKey,seriesTitle,sn,0,false);
+          sBar.appendChild(b);
+        });
+      }else{sBar.classList.add('hidden');}
+      const list=$('catList');
+      if(!append)list.innerHTML='';
+      const rows=Array.isArray(page.rows)?page.rows:[];
+      rows.forEach(ep=>{
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='cat-item';
+        btn.innerHTML='<span>🎞 '+escapeHtml(ep.n)+'</span><span class="cat-play-tag">▶ Ver en TV</span>';
+        btn.onclick=()=>playOnTv('series.'+seriesKey+'.'+ep.k,seriesTitle+' · '+ep.n);
+        list.appendChild(btn);
+      });
+      catNext=(typeof page.next==='number'&&page.next>=0)?page.next:null;
+      $('catMoreBtn').classList.toggle('hidden',catNext===null);
+      setMsg('catMsg',rows.length?('🎞 '+seriesTitle+' ('+rows.length+' episodios listos)'):'Sin episodios en esta temporada.','ok');
+    }catch(_){
+      setMsg('catMsg','⚠️ Error al leer episodios del TV.','err');
+    }
+  }
+  async function loadCatalogPage(offset,append){
+    if(!activeDev)return;
+    const q=($('catQuery').value||'').trim().slice(0,80);
+    const qHex=utf8ToHex(q);
+    const fSuffix=catMode==='folders'?':F':(catFolder?(':'+catFolder):'');
+    const cmd='CAT_PAGE:'+catSec+':'+(offset||0)+':'+qHex+fSuffix;
+    $('catSeasonBar').classList.add('hidden');
+    $('catBackBtn').classList.toggle('hidden',catMode==='items'&&!catFolder);
+    setMsg('catMsg','⏳ Cargando catálogo desde tu TV…','info');
+    const r=await sendCmdRaw(activeDev,cmd,false,10500);
+    if(!r.ok||!r.resp||!r.resp.includes('CAT_OK:')){
+      setMsg('catMsg','⚠️ Tu TV no devolvió catálogo todavía (verifica que ya iniciaste sesión en CJ XPlayer en el TV).','err');
+      return;
+    }
+    try{
+      const b64=r.resp.slice(r.resp.indexOf('CAT_OK:')+7).trim();
+      const page=JSON.parse(b64DecodeUtf8(b64));
+      const rows=Array.isArray(page.rows)?page.rows:[];
+      const list=$('catList');
+      if(!append)list.innerHTML='';
+      rows.forEach(item=>{
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='cat-item';
+        if(catMode==='folders'){
+          btn.innerHTML='<span>📁 '+escapeHtml(item.n)+'</span><span class="cat-play-tag">Abrir →</span>';
+          btn.onclick=()=>{catMode='items';catFolder=item.k;loadCatalogPage(0,false);};
+        }else if(item.s==='series'){
+          btn.innerHTML='<span>🎞 '+escapeHtml(item.n)+'</span><span class="cat-play-tag">Episodios →</span>';
+          btn.onclick=()=>loadSeriesEpisodes(item.k,item.n,0,0,false);
+        }else{
+          const ico=item.s==='live'?'📺 ':'🎬 ';
+          btn.innerHTML='<span>'+ico+escapeHtml(item.n)+'</span><span class="cat-play-tag">▶ Ver en TV</span>';
+          btn.onclick=()=>playOnTv(item.s+'.'+item.k,item.n);
+        }
+        list.appendChild(btn);
+      });
+      catOffset=Number(page.offset||0);
+      catNext=(typeof page.next==='number'&&page.next>=0)?page.next:null;
+      $('catMoreBtn').classList.toggle('hidden',catNext===null);
+      setMsg('catMsg',rows.length?('✅ Toca cualquier título para verlo al instante en tu TV.'):'Sin resultados para esta búsqueda.','ok');
+    }catch(_){
+      setMsg('catMsg','⚠️ Error al leer el catálogo del TV.','err');
+    }
+  }
+  document.querySelectorAll('[data-csec]').forEach(b=>{
+    b.onclick=()=>{
+      catSec=b.dataset.csec;catFolder='';catMode='items';
+      document.querySelectorAll('[data-csec]').forEach(x=>x.classList.toggle('active',x===b));
+      loadCatalogPage(0,false);
+    };
+  });
+  $('catSearchBtn').onclick=()=>{if(catMode==='episodes')catMode='items';loadCatalogPage(0,false);};
+  $('catQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('catSearchBtn').click();}});
+  $('catFoldersBtn').onclick=()=>{catMode='folders';catFolder='';loadCatalogPage(0,false);};
+  $('catBackBtn').onclick=()=>{
+    if(catMode==='episodes'){catMode='items';loadCatalogPage(0,false);}
+    else{catMode='items';catFolder='';loadCatalogPage(0,false);}
+  };
+  $('catMoreBtn').onclick=()=>{
+    if(catNext===null)return;
+    if(catMode==='episodes')loadSeriesEpisodes(catSeriesKey,catSeriesTitle,catSeason,catNext,true);
+    else loadCatalogPage(catNext,true);
+  };
 
   // Touchpad modes & gestures
   function setTouchMode(m){
@@ -685,11 +928,8 @@
     if(srv)steps.push(['server',srv]);
     if(usr)steps.push(['user',usr]);
     if(pwd)steps.push(['pass',pwd]);
-    let okCount=0;
-    for(const [k,v] of steps){
-      const r=await sendCmdRaw(activeDev,'FIELD:'+k+':'+utf8ToHex(v),false);
-      if(r.ok)okCount++;
-    }
+    const results=await Promise.all(steps.map(([k,v])=>sendCmdRaw(activeDev,'FIELD:'+k+':'+utf8ToHex(v),false,5000)));
+    const okCount=results.filter(r=>r&&r.ok).length;
     btn.disabled=false;
     if(okCount===steps.length){
       setMsg('keysMsg','✅ ¡Listo! Todos los datos se cargaron en tu TV. Ahora solo pulsa OK / Iniciar sesión en el televisor.','ok');
