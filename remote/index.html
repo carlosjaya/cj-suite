@@ -726,6 +726,17 @@
     return tvCtxId;
   }
 
+  async function sendCmdFire(dev,cmd){
+    if(!dev||!dev.channel||!dev.secret)return;
+    try{
+      const nonce=randomHex(16);
+      const sig=await hmacSign(dev.secret,nonce,cmd);
+      const ch=String(dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+      if(ch.length<4)return;
+      rpc('cj_relay_enqueue',{p_channel:ch,p_kind:'CMD',p_payload:nonce+'|'+sig+'|'+cmd}).catch(()=>{});
+    }catch(_){}
+  }
+
   async function sendCmdRaw(dev,cmd,silent,waitMs){
     if(!dev||!dev.channel||!dev.secret)return {ok:false,resp:'NO_DEV'};
     try{
@@ -978,9 +989,13 @@
       const y=Math.max(0,Math.min(10000,Math.round(ptrY)));
       const cmd=(click?'PTR_CLICK:':'PTR:')+x+':'+y;
       ptrLastSent=Date.now();
-      sendCmdRaw(activeDev,cmd,true).then(r=>{
-        if(click)setMsg('touchMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
-      });
+      if(click){
+        sendCmdRaw(activeDev,cmd,true).then(r=>{
+          setMsg('touchMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
+        });
+      }else{
+        sendCmdFire(activeDev,cmd);
+      }
     }
     area.addEventListener('pointerdown',e=>{
       if(!activeDev)return;
@@ -1004,17 +1019,17 @@
       if(touchMode==='ptr'){
         e.preventDefault();
         const rect=area.getBoundingClientRect();
-        ptrX=Math.max(0,Math.min(10000,ptrX+Math.round((dx/rect.width)*11500)));
-        ptrY=Math.max(0,Math.min(10000,ptrY+Math.round((dy/rect.height)*11500)));
+        ptrX=Math.max(0,Math.min(10000,ptrX+Math.round((dx/rect.width)*13500)));
+        ptrY=Math.max(0,Math.min(10000,ptrY+Math.round((dy/rect.height)*13500)));
         lx=e.clientX; ly=e.clientY;
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
-        if(Date.now()-ptrLastSent>=150){
+        if(Date.now()-ptrLastSent>=85){
           if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
           sendPtrNow(false);
         }else if(!ptrTimer){
-          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},160);
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},95);
         }
       }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
         e.preventDefault();
