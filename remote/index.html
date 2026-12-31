@@ -1026,11 +1026,11 @@
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
-        if(Date.now()-ptrLastSent>=85){
+        if(Date.now()-ptrLastSent>=50){
           if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
           sendPtrNow(false);
         }else if(!ptrTimer){
-          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},95);
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},55);
         }
       }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
         e.preventDefault();
