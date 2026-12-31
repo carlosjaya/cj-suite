@@ -350,7 +350,7 @@
   let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
   let touchMode='swipe';
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
-  let tvCtxId='', tvMultiView=false;
+  let tvCtxId='', tvMultiView=false, tvCatStart=false;
   let catSec='live', catFolder='', catOffset=0, catNext=null, catMode='items', catSeriesKey='', catSeriesTitle='', catSeason=0;
 
   function setMsg(id,txt,type){
@@ -533,9 +533,9 @@
     const body=raw.startsWith('OK|')?raw.slice(3):raw;
     const map={};
     body.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)map[p.slice(0,i)]=p.slice(i+1);});
-    if(map.pc&&/^[0-9a-f]{32}$/.test(map.pc))tvCtxId=map.pc;
-    if(map.mv==='1'||map.mv==='true')tvMultiView=true;
-    else if(map.mv==='0'||map.mv==='false')tvMultiView=false;
+    tvCtxId=(map.pc&&/^[0-9a-f]{32}$/.test(map.pc))?map.pc:'';
+    tvMultiView=(map.mv==='1'||map.mv==='true');
+    tvCatStart=(map.cs==='1'||map.cs==='true');
     return map;
   }
   async function refreshTvStatus(){
@@ -640,22 +640,28 @@
     return new TextDecoder().decode(bytes);
   }
   async function playOnTv(descriptor,title){
-    setMsg('catMsg','⏳ Poniendo en tu TV: '+title+'…','info');
-    if(!tvCtxId)await refreshTvStatus();
+    setMsg('catMsg','⏳ Conectando y poniendo en tu TV: '+title+'…','info');
+    // Always fetch FRESH STATUS so pc (paneContext), cs (MainActivity), and mv (MultiView) match the TV's current screen!
+    await refreshTvStatus();
     if(!tvCtxId){
-      setMsg('catMsg','⚠️ No se obtuvo el estado del TV todavía. Asegúrate de tener tu cuenta cargada en CJ XPlayer en el TV e intenta de nuevo.','err');
+      setMsg('catMsg','⚠️ No se obtuvo el estado actual del TV. Asegúrate de estar dentro de CJ XPlayer en tu TV e intenta de nuevo.','err');
       return;
     }
-    let r=await sendCmdRaw(activeDev,'CAT_PLAY:'+tvCtxId+':0.'+descriptor,false,5500);
-    if(!r.ok&&!descriptor.startsWith('series.')){
-      const [sec,key]=descriptor.split('.');
-      r=await sendCmdRaw(activeDev,'PLAYER_ASSIGN:'+tvCtxId+':'+sec+':'+key,false,5500);
+    let cmd='';
+    if(tvCatStart){
+      cmd='CAT_PLAY:'+tvCtxId+':0.'+descriptor;
+    }else if(descriptor.startsWith('series.')){
+      const parts=descriptor.split('.');
+      cmd='EP_ASSIGN:0:'+tvCtxId+':'+parts[1]+':'+parts[2];
+    }else{
+      const parts=descriptor.split('.');
+      cmd=(tvMultiView?'MV_ASSIGN:0:':'PLAYER_ASSIGN:')+tvCtxId+':'+parts[0]+':'+parts[1];
     }
+    const r=await sendCmdRaw(activeDev,cmd,false,6000);
     if(r.ok){
       setMsg('catMsg','✅ Reproduciendo ahora en tu TV: '+title,'ok');
     }else{
-      await refreshTvStatus();
-      setMsg('catMsg','⚠️ El TV no inició la reproducción. Si cambiaste de pantalla en el TV, toca el título una vez más.','err');
+      setMsg('catMsg','⚠️ El TV no inició la reproducción. Intenta tocar el título una vez más.','err');
     }
   }
   async function loadSeriesEpisodes(seriesKey,seriesTitle,season,offset,append){
