@@ -121,6 +121,39 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       font-size: 0.88rem; color: #dbeafe;
     }
+    .founders-card {
+      margin-top: 16px; padding: 18px 20px; border-radius: 20px;
+      background: linear-gradient(150deg, rgba(44,34,12,0.94), rgba(13,26,48,0.96));
+      border: 2px solid #f2c66e; box-shadow: 0 12px 30px rgba(0,0,0,0.34);
+    }
+    .founders-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .founders-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(242,198,110,0.18); border: 1.5px solid #f2c66e;
+      color: #ffe29b; font-weight: 900; font-size: 0.86rem;
+    }
+    .founders-buckets {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 12px;
+    }
+    .fb-item {
+      background: rgba(7,16,30,0.84); border: 1px solid rgba(242,198,110,0.42);
+      border-radius: 13px; padding: 10px 12px;
+    }
+    .fb-item .fb-name { font-size: 0.8rem; color: #cfe0f5; font-weight: 700; }
+    .fb-item .fb-cnt { font-size: 1.05rem; font-weight: 900; color: #7ddcf5; margin-top: 2px; }
+    .fb-item.full .fb-cnt { color: #94a3b8; }
+    .founders-steps {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center;
+      margin-top: 8px;
+    }
+    .founders-steps p { font-size: 0.88rem; color: #dce8f7; line-height: 1.5; }
+    @media (max-width: 820px) {
+      .founders-buckets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .founders-steps { grid-template-columns: 1fr; }
+      .founders-steps .btn { width: 100%; }
+    }
     .btn.manual { background: rgba(15,35,66,0.92); border-color: rgba(103,216,245,0.55); color: #bae6fd; }
     .copy-box {
       display: flex; align-items: center; gap: 8px; margin-top: 8px;
@@ -171,6 +204,31 @@
     <span>🔄 Verificando disponibilidad oficial en tiempo real…</span>
     <a href="https://cj-suite.pages.dev/guia/#manuales" style="color:#f5d484;font-weight:800;text-decoration:none;">📖 Ver todos los manuales →</a>
   </div>
+
+  <section id="foundersCampaignCard" class="founders-card" style="display:none">
+    <div class="founders-head">
+      <div>
+        <h2 style="font-size:clamp(1.1rem,2.4vw,1.35rem);font-weight:900;color:#ffe29b;">🏆 Campaña 100 Fundadores · Licencia Permanente GRATIS</h2>
+        <p style="color:#dce8f7;font-size:0.9rem;margin-top:3px;">Además de tus <strong>30 días de prueba gratis</strong>, los primeros <strong>100 usuarios en TV / PC</strong> pueden activar su licencia permanente <strong>sin pagar</strong> antes de que terminen los 30 días.</p>
+      </div>
+      <span id="foundersTotalPill" class="founders-pill">⏳ Cargando cupos…</span>
+    </div>
+    <div id="foundersBucketsRow" class="founders-buckets">
+      <div class="fb-item" data-fb="android_fire"><div class="fb-name">📺 Android / Fire TV / Vega</div><div class="fb-cnt">-- / 40</div></div>
+      <div class="fb-item" data-fb="lg_webos"><div class="fb-name">📺 LG webOS</div><div class="fb-cnt">-- / 20</div></div>
+      <div class="fb-item" data-fb="samsung_tizen"><div class="fb-name">📺 Samsung Tizen</div><div class="fb-cnt">-- / 20</div></div>
+      <div class="fb-item" data-fb="desktop_other"><div class="fb-name">💻 Windows / macOS</div><div class="fb-cnt">-- / 20</div></div>
+    </div>
+    <div class="founders-steps">
+      <p>
+        <strong>¿Cómo activar tu cupo GRATIS de Fundador?</strong><br>
+        1️⃣ Instala <strong>CJ XPlayer v.1</strong> abajo (o usa Downloader <strong>9289580</strong> en TV).<br>
+        2️⃣ En tu TV o PC entra a <strong>⚙ Configuración → Licencia CJ</strong> y escanea el código QR (o entra a <strong>cj-suite.pages.dev/activar/</strong> con tu código de 6 dígitos).<br>
+        <span style="color:#a9bcda;font-size:0.8rem;">Sin pagos ni tarjeta mientras queden cupos · Máx. 3 equipos por persona · Licencia exclusiva del reproductor (no incluye contenido IPTV).</span>
+      </p>
+      <a class="btn gold" href="https://cj-suite.pages.dev/activar/" style="padding:12px 18px;font-size:0.94rem;">🏆 Activar mi cupo GRATIS →</a>
+    </div>
+  </section>
 
   <h2 class="section-title">✦ Afiche Oficial para Compartir (Descargas y Guía en 1 Hoja)</h2>
   <section class="card featured afiche-card">
@@ -375,6 +433,29 @@ function copyText(txt, btn){
   }).then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){ if(d) applyCatalog(d); })
     .catch(function(){ applyCatalog(null); });
+
+  fetch(SUPABASE_URL + '/rest/v1/rpc/cj_founder_status', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_platform: 'android_tv', p_source: 'portal' })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(f){
+      var card = document.getElementById('foundersCampaignCard');
+      if(!card || !f || !f.active || Number(f.remaining || 0) <= 0) return;
+      card.style.display = 'block';
+      var pill = document.getElementById('foundersTotalPill');
+      if(pill) pill.textContent = '✨ Quedan ' + f.remaining + ' de ' + (f.max_slots || 100) + ' cupos GRATIS';
+      var bs = f.buckets || {};
+      ['android_fire','lg_webos','samsung_tizen','desktop_other'].forEach(function(k){
+        var el = card.querySelector('[data-fb="' + k + '"]');
+        var b = bs[k];
+        if(!el || !b) return;
+        var rem = Number(b.remaining || 0), mx = Number(b.max || 20);
+        el.classList.toggle('full', rem <= 0);
+        var cnt = el.querySelector('.fb-cnt');
+        if(cnt) cnt.textContent = rem > 0 ? (rem + ' / ' + mx + ' libres') : 'Completado';
+      });
+    }).catch(function(){});
 })();
 </script>
 </body>
