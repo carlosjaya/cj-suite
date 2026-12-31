@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b14">
+<title>CJ XRemote Web · Control Remoto para CJ XPlayer v.1</title>
+<meta name="description" content="Control remoto web oficial de CJ XPlayer v.1 para iPhone y Android sin instalar aplicaciones. Controla tu Fire TV, Android TV, LG, Samsung o PC desde tu navegador.">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#050b14;--bg2:#0a1526;--card:#0e1b2e;--card2:#0a1424;
+    --line:#243a57;--gold:#f2c66e;--gold2:#ffe3a3;--cyan:#67d8f5;
+    --txt:#f4f8fd;--muted:#9cb1c9;--ok:#4ade80;--err:#f87171;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:radial-gradient(ellipse at 50% -10%,#173252 0,#071120 48%,var(--bg) 100%);color:var(--txt);font:400 15px/1.4 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+  .wrap{width:100%;max-width:460px;margin:0 auto;padding:14px 14px 36px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#140e06;font-weight:900;font-size:16px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(242,198,110,.28)}
+  .brand h1{margin:0;font-size:17px;line-height:1.15;color:#fff7e0}
+  .brand small{color:var(--gold);font-weight:700;font-size:11.5px;display:block}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid var(--line);background:#0c192b;color:var(--muted);white-space:nowrap}
+  .pill.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.14);color:#86efac}
+  .pill.warn{border-color:rgba(242,198,110,.55);background:rgba(242,198,110,.12);color:#ffe29b}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1.5px solid rgba(242,198,110,.34);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 12px 32px rgba(0,0,0,.38)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .tab{padding:11px 8px;border-radius:13px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:13.5px;cursor:pointer;text-align:center}
+  .tab.active{background:linear-gradient(145deg,#3f2f12,#1c2a40);border-color:var(--gold);color:#ffe6a8}
+  label{display:block;font-size:12.5px;font-weight:700;color:#cfe0f2;margin:10px 0 5px}
+  input,textarea{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid #2b4463;background:#07111e;color:#fff;font-size:15px;outline:none;font-family:inherit}
+  input:focus,textarea:focus{border-color:var(--gold)}
+  .btn{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid rgba(242,198,110,.45);background:#102036;color:#f4f8fd;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s ease,background .12s ease}
+  .btn:active{transform:scale(.97)}
+  .btn.gold{background:linear-gradient(135deg,#ffe2a3,#cf963b);color:#140e06;border-color:#fff0c2;box-shadow:0 6px 18px rgba(242,198,110,.22)}
+  .btn.ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041a0c;border-color:#86efac}
+  .btn.sm{padding:9px 10px;font-size:12.5px;border-radius:11px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:11px;font-size:12.5px;display:none;line-height:1.4}
+  .msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.5);color:#bbf7d0}
+  .msg.err{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+  .msg.info{display:block;background:rgba(103,216,245,.12);border:1px solid rgba(103,216,245,.45);color:#cffafe}
+
+  /* D-pad */
+  .dpad-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:290px;margin:6px auto 14px}
+  .dkey{height:64px;border-radius:16px;border:1.5px solid rgba(242,198,110,.4);background:linear-gradient(160deg,#152740,#0c182a);color:#fff6dc;font-size:21px;font-weight:900;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.32);user-select:none}
+  .dkey:active{transform:scale(.94);background:#253c5c}
+  .dkey.ok-btn{background:linear-gradient(135deg,#ffe2a3,#cf963b);color:#140e06;border-color:#fff2c9;font-size:18px;box-shadow:0 0 22px rgba(242,198,110,.32)}
+  .dkey.ghost{visibility:hidden;pointer-events:none}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+  .rkey{padding:11px 6px;border-radius:12px;border:1.5px solid rgba(242,198,110,.3);background:#0c182b;color:#eef4fc;font-size:12.5px;font-weight:800;cursor:pointer;text-align:center;user-select:none}
+  .rkey:active{transform:scale(.95);border-color:var(--gold);background:#1b2f4d}
+  .rkey.gold{background:linear-gradient(135deg,#ffe2a3,#cf963b);color:#140e06;border-color:#fff0c2}
+  .rkey.cyan{border-color:rgba(103,216,245,.45);color:#bae6fd}
+
+  .qr-cam-box{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--gold);background:#000;margin-top:10px;display:none}
+  .qr-cam-box video{width:100%;max-height:270px;object-fit:cover;display:block}
+  .qr-aim{position:absolute;inset:20%;border:2px solid rgba(242,198,110,.9);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.38);pointer-events:none}
+
+  .saved-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:12px;background:#081220;border:1px solid #223854;margin-top:7px;font-size:13px}
+  .saved-row strong{color:#ffe6a8;display:block;font-size:13.5px}
+  .saved-row small{color:var(--muted);font-size:11.5px}
+  .hidden{display:none !important}
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .foot a{color:var(--gold);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="badge">CJ</div>
+      <div>
+        <h1>CJ XRemote Web</h1>
+        <small>Control Remoto · Sin instalar app</small>
+      </div>
+    </div>
+    <span id="connPill" class="pill warn">● Sin vincular</span>
+  </header>
+
+  <!-- CONEXION / VINCULACION -->
+  <section id="pairSec" class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <strong style="font-size:15px;color:#ffe29b">📱 Vincular con tu TV / PC</strong>
+      <button type="button" id="backToPadBtn" class="btn sm hidden" style="width:auto;padding:6px 11px">◀ Volver al mando</button>
+    </div>
+    <p style="margin:0 0 11px;font-size:12.8px;color:#cfe0f5">
+      En tu TV abre <b>CJ XPlayer v.1 → Control remoto (CJ XRemote)</b> y escanea el código QR con este botón (funciona en <b>iPhone y Android</b>):
+    </p>
+
+    <button type="button" id="scanQrBtn" class="btn gold">📷 Escanear QR del TV con la cámara</button>
+    <div id="qrCamBox" class="qr-cam-box">
+      <video id="qrVideo" playsinline muted></video>
+      <div class="qr-aim"></div>
+      <div style="padding:8px;background:#081220;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span id="qrCamStatus" style="font-size:12px;color:#ffe29b">Apunta al QR de CJ XRemote en tu TV…</span>
+        <button type="button" id="stopQrBtn" class="btn sm" style="width:auto;padding:6px 10px">✕ Cerrar</button>
+      </div>
+    </div>
+
+    <details id="manualPairDetails" style="margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
+      <summary style="cursor:pointer;color:var(--cyan);font-weight:700;font-size:13px">🔑 O vincular manualmente con ID de TV + PIN</summary>
+      <label for="inpChannel">Código / Canal del TV (4 caracteres o nombre)</label>
+      <input id="inpChannel" type="text" placeholder="Ej: 6745 o tv_6745" autocomplete="off">
+      <label for="inpPin">PIN numérico de 6 dígitos del TV</label>
+      <input id="inpPin" type="text" inputmode="numeric" maxlength="6" placeholder="Ej: 482910" autocomplete="off">
+      <button type="button" id="manualPairBtn" class="btn" style="margin-top:10px">🔗 Conectar con PIN</button>
+    </details>
+
+    <div id="savedWrap" class="hidden" style="margin-top:13px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
+      <div style="font-size:12px;font-weight:800;color:var(--gold)">TVs guardados en este navegador:</div>
+      <div id="savedList"></div>
+    </div>
+
+    <div id="pairMsg" class="msg"></div>
+  </section>
+
+  <!-- CONTROL REMOTO ACTIVO -->
+  <section id="padSec" class="hidden">
+    <div class="card" style="padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="min-width:0">
+        <div id="activeTvTitle" style="font-weight:900;font-size:14px;color:#ffe6a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">TV conectado</div>
+        <div id="activeTvSub" style="font-size:11.5px;color:var(--muted)">Canal cifrado HMAC-SHA256</div>
+      </div>
+      <button type="button" id="switchTvBtn" class="btn sm" style="width:auto;padding:7px 11px">⇄ Cambiar TV</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabCtrl" class="tab active">🎮 Control TV</button>
+      <button type="button" id="tabKeys" class="tab">⌨️ Teclado / Login</button>
+    </div>
+
+    <!-- PESTAÑA 1: CONTROL -->
+    <div id="paneCtrl" class="card">
+      <div class="grid4">
+        <button type="button" class="rkey cyan" data-cmd="SECTION:live">📺 TV</button>
+        <button type="button" class="rkey cyan" data-cmd="SECTION:vod">🎬 Pelis</button>
+        <button type="button" class="rkey cyan" data-cmd="SECTION:series">🎞 Series</button>
+        <button type="button" class="rkey cyan" data-cmd="SECTION:radio">📻 Radio</button>
+      </div>
+
+      <div class="dpad-wrap">
+        <button type="button" class="dkey ghost" tabindex="-1"></button>
+        <button type="button" class="dkey" data-cmd="UP" aria-label="Arriba">▲</button>
+        <button type="button" class="dkey ghost" tabindex="-1"></button>
+
+        <button type="button" class="dkey" data-cmd="LEFT" aria-label="Izquierda">◀</button>
+        <button type="button" class="dkey ok-btn" data-cmd="OK">OK</button>
+        <button type="button" class="dkey" data-cmd="RIGHT" aria-label="Derecha">▶</button>
+
+        <button type="button" class="dkey ghost" tabindex="-1"></button>
+        <button type="button" class="dkey" data-cmd="DOWN" aria-label="Abajo">▼</button>
+        <button type="button" class="dkey ghost" tabindex="-1"></button>
+      </div>
+
+      <div class="grid3">
+        <button type="button" class="rkey" data-cmd="BACK">◀ Atrás</button>
+        <button type="button" class="rkey gold" data-cmd="PLAY_PAUSE">⏯ Play / Pausa</button>
+        <button type="button" class="rkey" data-cmd="HOME">🏠 Inicio</button>
+      </div>
+
+      <div class="grid3">
+        <button type="button" class="rkey" data-cmd="CH_PREV">CH −</button>
+        <button type="button" class="rkey" data-cmd="GUIDE">📅 Guía TV</button>
+        <button type="button" class="rkey" data-cmd="CH_NEXT">CH +</button>
+      </div>
+
+      <div class="grid3">
+        <button type="button" class="rkey" data-cmd="VOL_DOWN">🔉 Vol −</button>
+        <button type="button" class="rkey" data-cmd="MUTE">🔇 Silencio</button>
+        <button type="button" class="rkey" data-cmd="VOL_UP">🔊 Vol +</button>
+      </div>
+
+      <div class="grid3" style="margin-bottom:0">
+        <button type="button" class="rkey" data-cmd="AUDIO">🔊 Audio</button>
+        <button type="button" class="rkey" data-cmd="SUBTITLES">💬 Subtítulos</button>
+        <button type="button" class="rkey" data-cmd="FAV_TOGGLE">★ Favorito</button>
+      </div>
+
+      <div id="ctrlMsg" class="msg"></div>
+    </div>
+
+    <!-- PESTAÑA 2: TECLADO Y ENVIO DE DATOS -->
+    <div id="paneKeys" class="card hidden">
+      <strong style="font-size:14.5px;color:#ffe29b">⌨️ Escribir directo en tu TV</strong>
+      <p style="margin:4px 0 8px;font-size:12.2px;color:var(--muted)">Escribe cualquier texto (búsqueda, contraseña o URL) y envíalo al campo activo del televisor:</p>
+      <div style="display:flex;gap:7px">
+        <input id="quickText" type="text" placeholder="Ej: Avengers, usuario, URL…" style="flex:1">
+        <button type="button" id="sendQuickTextBtn" class="btn gold" style="width:auto;padding:0 16px">Enviar</button>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)">
+        <strong style="font-size:14.5px;color:#ffe29b">📺 Enviar acceso completo al TV (1 paso)</strong>
+        <p style="margin:4px 0 6px;font-size:12.2px;color:var(--muted)">Pega tu enlace M3U/Xtream o llena los campos para evitar escribir con el control del televisor:</p>
+
+        <label for="fServer">URL del servidor o enlace M3U completo</label>
+        <input id="fServer" type="text" placeholder="https://tu-servidor.com o enlace get.php?..." autocomplete="off">
+
+        <div class="grid2" style="margin-top:2px;margin-bottom:0">
+          <div>
+            <label for="fUser">Usuario</label>
+            <input id="fUser" type="text" placeholder="Opcional si ya está en URL" autocomplete="off">
+          </div>
+          <div>
+            <label for="fPass">Contraseña</label>
+            <input id="fPass" type="text" placeholder="Contraseña" autocomplete="off">
+          </div>
+        </div>
+
+        <label for="fProfile">Nombre del perfil (opcional)</label>
+        <input id="fProfile" type="text" placeholder="Ej: TV Sala" autocomplete="off">
+
+        <button type="button" id="sendLoginBtn" class="btn ok" style="margin-top:12px">⚡ Enviar todos los datos al TV</button>
+      </div>
+
+      <div id="keysMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>🔒 Comunicación cifrada <b>HMAC-SHA256</b> · Las claves nunca salen de tu dispositivo.</div>
+    <div style="margin-top:5px">
+      <a href="https://cj-suite.pages.dev/descargas/">⬇ Descargas Oficiales</a> ·
+      <a href="https://www.amazon.com/dp/B0HXS45W1B" target="_blank" rel="noopener">🔥 Amazon Appstore</a> ·
+      <a href="https://cj-suite.pages.dev/activar/">🏆 Activar Licencia</a>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+<script>
+(function(){
+  const SUPABASE_URL='https://ggivzmpgefkqvpkezsjo.supabase.co';
+  const SUPABASE_KEY='sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+  const STORE_KEY='cj_xremote_web_devices_v1';
+  const $=id=>document.getElementById(id);
+
+  let activeDev=null;
+  let camStream=null, scanRaf=0, scanning=false;
+
+  function setMsg(id,txt,type){
+    const el=$(id);
+    if(!el)return;
+    if(!txt){el.className='msg';el.textContent='';return;}
+    el.textContent=txt;
+    el.className='msg '+(type||'info');
+  }
+  function setPill(connected,label){
+    const p=$('connPill');
+    p.className='pill '+(connected?'ok':'warn');
+    p.textContent=(connected?'● ':'● ')+label;
+  }
+
+  function hexToBytes(hex){
+    const out=new Uint8Array(hex.length/2);
+    for(let i=0;i<out.length;i++)out[i]=parseInt(hex.substr(i*2,2),16);
+    return out;
+  }
+  function bytesToHex(buf){
+    const arr=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+    let s='';
+    for(let i=0;i<arr.length;i++)s+=arr[i].toString(16).padStart(2,'0');
+    return s;
+  }
+  function utf8ToHex(str){
+    return bytesToHex(new TextEncoder().encode(str));
+  }
+  function randomHex(byteLen){
+    const a=new Uint8Array(byteLen);
+    crypto.getRandomValues(a);
+    return bytesToHex(a);
+  }
+  async function hmacSign(secretHex,nonceHex,cmd){
+    const keyBytes=hexToBytes(secretHex);
+    const cryptoKey=await crypto.subtle.importKey('raw',keyBytes,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const data=new TextEncoder().encode('CJ1:'+nonceHex+':'+cmd);
+    const sig=await crypto.subtle.sign('HMAC',cryptoKey,data);
+    return bytesToHex(sig);
+  }
+
+  async function rpc(fn,body){
+    const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok)return null;
+    return await r.json().catch(()=>null);
+  }
+
+  async function relayRoundTrip(channel,kind,payload,maxWaitMs){
+    const ch=String(channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+    if(ch.length<4)return null;
+    const enq=await rpc('cj_relay_enqueue',{p_channel:ch,p_kind:kind,p_payload:payload});
+    if(!enq||!enq.ok||!enq.req_id)return null;
+    const reqId=String(enq.req_id).trim();
+    const deadline=Date.now()+(maxWaitMs||4800);
+    let sleepMs=110;
+    while(Date.now()<deadline){
+      await new Promise(res=>setTimeout(res,sleepMs));
+      sleepMs=Math.min(240,sleepMs+35);
+      const w=await rpc('cj_relay_wait',{p_req_id:reqId});
+      if(!w)continue;
+      if(w.done)return String(w.response||'');
+      if(w.found===false)return null;
+    }
+    return null;
+  }
+
+  function loadSaved(){
+    try{const arr=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');return Array.isArray(arr)?arr:[];}catch(_){return [];}
+  }
+  function saveDevice(dev){
+    const list=loadSaved().filter(x=>x.channel!==dev.channel);
+    list.unshift(dev);
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(list.slice(0,6)));}catch(_){}
+    renderSaved();
+  }
+  function removeDevice(ch){
+    const list=loadSaved().filter(x=>x.channel!==ch);
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(list));}catch(_){}
+    renderSaved();
+  }
+  function renderSaved(){
+    const list=loadSaved();
+    const wrap=$('savedWrap'), box=$('savedList');
+    if(!list.length){wrap.classList.add('hidden');box.innerHTML='';return;}
+    wrap.classList.remove('hidden');
+    box.innerHTML='';
+    list.forEach(d=>{
+      const row=document.createElement('div');
+      row.className='saved-row';
+      const left=document.createElement('div');
+      left.innerHTML='<strong>📺 '+escapeHtml(d.label||d.channel)+'</strong><small>Canal: '+escapeHtml(d.channel)+(d.ip?' · '+escapeHtml(d.ip):'')+'</small>';
+      const right=document.createElement('div');
+      right.style.display='flex';right.style.gap='6px';
+      const b1=document.createElement('button');
+      b1.type='button';b1.className='btn gold sm';b1.style.width='auto';b1.textContent='Abrir';
+      b1.onclick=()=>activateDevice(d,false);
+      const b2=document.createElement('button');
+      b2.type='button';b2.className='btn sm';b2.style.width='auto';b2.textContent='✕';
+      b2.onclick=()=>removeDevice(d.channel);
+      right.append(b1,b2);
+      row.append(left,right);
+      box.appendChild(row);
+    });
+  }
+  function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+  function parseQrPayload(raw){
+    let s=String(raw||'').trim();
+    const hashIdx=s.indexOf('#CJREM1|');
+    if(hashIdx>=0)s=s.slice(hashIdx+1);
+    else{
+      try{s=decodeURIComponent(s);}catch(_){}
+      const idx=s.indexOf('CJREM1|');
+      if(idx>=0)s=s.slice(idx);
+    }
+    const parts=s.split('|');
+    if(parts.length<5||parts[0]!=='CJREM1')return null;
+    const ip=(parts[1]||'').trim();
+    const port=(parts[2]||'').trim();
+    const pin=(parts[3]||'').trim();
+    const secret=(parts[4]||'').trim().toLowerCase();
+    const channel=(parts[5]||'').trim().toLowerCase();
+    if(!/^[0-9a-f]{32}$/.test(secret))return null;
+    return {ip,port,pin,secret,channel};
+  }
+
+  async function connectFromParsed(p){
+    if(!p){setMsg('pairMsg','⚠️ Este QR no es de CJ XRemote. Abre Control remoto (CJ XRemote) en tu TV.','err');return;}
+    if(!p.channel||p.channel.length<4){
+      setMsg('pairMsg','⚠️ Este TV no publicó canal en la nube. Actualiza CJ XPlayer v.1 en tu TV o vincula con PIN manual.','err');
+      return;
+    }
+    setMsg('pairMsg','⏳ Conectando con tu televisor…','info');
+    let finalSecret=p.secret;
+    if(/^\d{6}$/.test(p.pin)){
+      const pairResp=await relayRoundTrip(p.channel,'PAIR',p.pin,4200);
+      if(pairResp&&pairResp.startsWith('OK|KEY:')){
+        const k=pairResp.slice(7).trim().toLowerCase();
+        if(/^[0-9a-f]{32}$/.test(k))finalSecret=k;
+      }
+    }
+    const dev={
+      channel:p.channel,
+      secret:finalSecret,
+      ip:p.ip||'',
+      label:'CJ XPlayer ('+p.channel.toUpperCase()+')'
+    };
+    const pingOk=await sendCmdRaw(dev,'PING',true);
+    if(pingOk.ok){
+      saveDevice(dev);
+      activateDevice(dev,true);
+      try{if(location.hash)history.replaceState(null,'',location.pathname);}catch(_){}
+    }else{
+      saveDevice(dev);
+      activateDevice(dev,false);
+      setMsg('ctrlMsg','⚠️ TV vinculado ('+dev.channel+'), pero no respondió al PING todavía. Asegúrate de que CJ XPlayer esté abierto en pantalla en tu TV y prueba tocar cualquier botón.','info');
+    }
+  }
+
+  function activateDevice(dev,confirmed){
+    activeDev=dev;
+    stopScanner();
+    $('pairSec').classList.add('hidden');
+    $('padSec').classList.remove('hidden');
+    $('backToPadBtn').classList.remove('hidden');
+    $('activeTvTitle').textContent=dev.label||('TV '+dev.channel);
+    $('activeTvSub').textContent='Canal: '+dev.channel+(dev.ip?' · LAN '+dev.ip:'')+' · Cifrado HMAC';
+    setPill(true,confirmed?'Conectado':'Listo');
+    setMsg('ctrlMsg',confirmed?'✅ Conectado a tu TV. Ya puedes controlar CJ XPlayer desde aquí.':'','ok');
+  }
+
+  async function sendCmdRaw(dev,cmd,silent){
+    if(!dev||!dev.channel||!dev.secret)return {ok:false,resp:'NO_DEV'};
+    try{
+      const nonce=randomHex(16);
+      const sig=await hmacSign(dev.secret,nonce,cmd);
+      const resp=await relayRoundTrip(dev.channel,'CMD',nonce+'|'+sig+'|'+cmd,4500);
+      if(resp&&(resp==='OK'||resp.startsWith('OK|'))){
+        if(!silent)setPill(true,'Conectado');
+        return {ok:true,resp};
+      }
+      return {ok:false,resp:resp||'TIMEOUT'};
+    }catch(e){
+      return {ok:false,resp:String(e&&e.message||e)};
+    }
+  }
+
+  async function sendButtonCmd(cmd,label){
+    if(!activeDev){setMsg('ctrlMsg','Vincula primero tu TV.','err');return;}
+    if(navigator.vibrate)try{navigator.vibrate(14);}catch(_){}
+    setMsg('ctrlMsg','⏳ Enviando '+(label||cmd)+'…','info');
+    const r=await sendCmdRaw(activeDev,cmd,false);
+    if(r.ok){
+      setMsg('ctrlMsg','✅ '+(label||cmd)+' enviado al TV.','ok');
+    }else if(r.resp==='NO'){
+      setMsg('ctrlMsg','⚠️ El TV rechazó la clave (pudo cambiar el PIN). Pulsa "Cambiar TV" y escanea el QR nuevamente.','err');
+    }else{
+      setMsg('ctrlMsg','⚠️ El TV no respondió a tiempo. Verifica que CJ XPlayer esté abierto en el televisor con Internet.','err');
+    }
+  }
+
+  // Tabs
+  $('tabCtrl').onclick=()=>{
+    $('tabCtrl').classList.add('active');$('tabKeys').classList.remove('active');
+    $('paneCtrl').classList.remove('hidden');$('paneKeys').classList.add('hidden');
+  };
+  $('tabKeys').onclick=()=>{
+    $('tabKeys').classList.add('active');$('tabCtrl').classList.remove('active');
+    $('paneKeys').classList.remove('hidden');$('paneCtrl').classList.add('hidden');
+  };
+  $('switchTvBtn').onclick=()=>{
+    $('padSec').classList.add('hidden');
+    $('pairSec').classList.remove('hidden');
+    setMsg('pairMsg','','info');
+  };
+  $('backToPadBtn').onclick=()=>{
+    if(activeDev){$('pairSec').classList.add('hidden');$('padSec').classList.remove('hidden');}
+  };
+
+  // Remote buttons
+  document.querySelectorAll('[data-cmd]').forEach(btn=>{
+    btn.onclick=()=>sendButtonCmd(btn.dataset.cmd,btn.textContent.trim());
+  });
+
+  // Quick text
+  $('sendQuickTextBtn').onclick=async()=>{
+    const txt=($('quickText').value||'').trim();
+    if(!txt){setMsg('keysMsg','Escribe primero el texto que deseas enviar al TV.','err');return;}
+    const hex=utf8ToHex(txt);
+    if(hex.length>4096){setMsg('keysMsg','Texto demasiado largo.','err');return;}
+    setMsg('keysMsg','⏳ Enviando texto al TV…','info');
+    const r=await sendCmdRaw(activeDev,'TEXT:'+hex,false);
+    if(r.ok){
+      $('quickText').value='';
+      setMsg('keysMsg','✅ Texto escrito en tu TV.','ok');
+    }else{
+      setMsg('keysMsg','⚠️ No se pudo enviar el texto al TV. Verifica que esté abierto.','err');
+    }
+  };
+
+  // Auto-extract get.php?username=...&password=... in fServer
+  function parseXtreamUrl(raw){
+    const s=String(raw||'').trim();
+    if(!/^https?:\/\//i.test(s))return null;
+    try{
+      const u=new URL(s);
+      const un=u.searchParams.get('username')||u.searchParams.get('user')||'';
+      const pw=u.searchParams.get('password')||u.searchParams.get('pass')||'';
+      if(un&&pw&&/get\.php|player_api\.php/i.test(u.pathname)){
+        return {server:u.protocol+'//'+u.host,user:un,pass:pw};
+      }
+    }catch(_){}
+    return null;
+  }
+  $('fServer').addEventListener('change',()=>{
+    const ex=parseXtreamUrl($('fServer').value);
+    if(ex){
+      $('fServer').value=ex.server;
+      if(!$('fUser').value)$('fUser').value=ex.user;
+      if(!$('fPass').value)$('fPass').value=ex.pass;
+      setMsg('keysMsg','✨ Detectamos tu servidor, usuario y contraseña automáticamente. Toca "Enviar todos los datos al TV".','ok');
+    }
+  });
+
+  $('sendLoginBtn').onclick=async()=>{
+    let srv=($('fServer').value||'').trim();
+    let usr=($('fUser').value||'').trim();
+    let pwd=($('fPass').value||'');
+    const prof=($('fProfile').value||'').trim();
+    const ex=parseXtreamUrl(srv);
+    if(ex){srv=ex.server;if(!usr)usr=ex.user;if(!pwd)pwd=ex.pass;}
+    if(!srv&&!usr&&!pwd&&!prof){setMsg('keysMsg','Ingresa al menos el enlace o servidor antes de enviar.','err');return;}
+    const btn=$('sendLoginBtn');
+    btn.disabled=true;
+    setMsg('keysMsg','⏳ Enviando campos al televisor…','info');
+    const steps=[];
+    if(prof)steps.push(['profile',prof]);
+    if(srv)steps.push(['server',srv]);
+    if(usr)steps.push(['user',usr]);
+    if(pwd)steps.push(['pass',pwd]);
+    let okCount=0;
+    for(const [k,v] of steps){
+      const r=await sendCmdRaw(activeDev,'FIELD:'+k+':'+utf8ToHex(v),false);
+      if(r.ok)okCount++;
+    }
+    btn.disabled=false;
+    if(okCount===steps.length){
+      setMsg('keysMsg','✅ ¡Listo! Todos los datos se cargaron en tu TV. Ahora solo pulsa OK / Iniciar sesión en el televisor.','ok');
+    }else if(okCount>0){
+      setMsg('keysMsg','⚠️ Se enviaron '+okCount+' de '+steps.length+' campos. Intenta enviar de nuevo si faltó alguno.','info');
+    }else{
+      setMsg('keysMsg','⚠️ No se pudo entregar al TV. Asegúrate de estar en la pantalla de acceso de CJ XPlayer en tu TV.','err');
+    }
+  };
+
+  // Manual PIN pair
+  $('manualPairBtn').onclick=async()=>{
+    let ch=($('inpChannel').value||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'');
+    const pin=($('inpPin').value||'').replace(/[^0-9]/g,'').slice(0,6);
+    if(ch.length===4&&/^[0-9a-f]{4}$/.test(ch))ch='tv_'+ch;
+    if(ch.length<4){setMsg('pairMsg','Ingresa el código de 4 caracteres de tu TV (ej: 6745) o el canal completo (tv_6745).','err');return;}
+    if(pin.length!==6){setMsg('pairMsg','Ingresa el PIN numérico de 6 dígitos que aparece en el TV.','err');return;}
+    const btn=$('manualPairBtn');
+    btn.disabled=true;
+    setMsg('pairMsg','⏳ Validando PIN con tu TV ('+ch+')…','info');
+    const resp=await relayRoundTrip(ch,'PAIR',pin,5000);
+    btn.disabled=false;
+    if(resp&&resp.startsWith('OK|KEY:')){
+      const key=resp.slice(7).trim().toLowerCase();
+      if(/^[0-9a-f]{32}$/.test(key)){
+        const dev={channel:ch,secret:key,ip:'',label:'CJ XPlayer ('+ch.toUpperCase()+')'};
+        saveDevice(dev);
+        activateDevice(dev,true);
+        return;
+      }
+    }
+    setMsg('pairMsg','⚠️ PIN incorrecto o TV sin respuesta. Abre "Control remoto (CJ XRemote)" en tu TV para ver el PIN vigente.','err');
+  };
+
+  // Camera QR Scanner (native BarcodeDetector + jsQR fallback)
+  function stopScanner(){
+    scanning=false;
+    if(scanRaf){cancelAnimationFrame(scanRaf);scanRaf=0;}
+    if(camStream){try{camStream.getTracks().forEach(t=>t.stop());}catch(_){}camStream=null;}
+    $('qrCamBox').style.display='none';
+  }
+  $('stopQrBtn').onclick=stopScanner;
+  $('scanQrBtn').onclick=async()=>{
+    if(scanning){stopScanner();return;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setMsg('pairMsg','Tu navegador no permitió abrir la cámara. Usa el enlace directo escaneando con la cámara normal o vincula con PIN abajo.','err');
+      $('manualPairDetails').open=true;
+      return;
+    }
+    try{
+      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      const v=$('qrVideo');
+      v.srcObject=camStream;
+      await v.play();
+      $('qrCamBox').style.display='block';
+      $('qrCamStatus').textContent='Apunta al código QR de CJ XRemote en tu TV…';
+      scanning=true;
+      const detector=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:['qr_code']}):null;
+      const canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      const tick=async()=>{
+        if(!scanning)return;
+        try{
+          if(v.readyState>=2&&v.videoWidth>0){
+            let foundText='';
+            if(detector){
+              const codes=await detector.detect(v).catch(()=>[]);
+              if(codes&&codes.length&&codes[0].rawValue)foundText=codes[0].rawValue;
+            }else if(typeof window.jsQR==='function'){
+              canvas.width=v.videoWidth;canvas.height=v.videoHeight;
+              ctx.drawImage(v,0,0,canvas.width,canvas.height);
+              const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+              const code=window.jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+              if(code&&code.data)foundText=code.data;
+            }
+            if(foundText){
+              const parsed=parseQrPayload(foundText);
+              if(parsed){
+                stopScanner();
+                await connectFromParsed(parsed);
+                return;
+              }else{
+                $('qrCamStatus').textContent='QR detectado, pero no es de CJ XRemote…';
+              }
+            }
+          }
+        }catch(_){}
+        scanRaf=requestAnimationFrame(tick);
+      };
+      scanRaf=requestAnimationFrame(tick);
+    }catch(e){
+      stopScanner();
+      setMsg('pairMsg','No se pudo acceder a la cámara (permiso denegado). Puedes vincular con PIN abajo.','err');
+      $('manualPairDetails').open=true;
+    }
+  };
+
+  // Boot: check URL hash (#CJREM1|...) first, else render saved TVs
+  renderSaved();
+  const hashParsed=parseQrPayload(location.hash||'');
+  if(hashParsed){
+    connectFromParsed(hashParsed);
+  }
+})();
+</script>
+</body>
+</html>
