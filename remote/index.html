@@ -25,9 +25,28 @@
   .pill.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.14);color:#86efac}
   .pill.warn{border-color:rgba(242,198,110,.55);background:rgba(242,198,110,.12);color:#ffe29b}
   .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1.5px solid rgba(242,198,110,.34);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 12px 32px rgba(0,0,0,.38)}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-  .tab{padding:11px 8px;border-radius:13px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:13.5px;cursor:pointer;text-align:center}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+  .tab{padding:10px 6px;border-radius:13px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:12.8px;cursor:pointer;text-align:center}
   .tab.active{background:linear-gradient(145deg,#3f2f12,#1c2a40);border-color:var(--gold);color:#ffe6a8}
+  .touch-area{
+    position:relative;height:255px;border-radius:18px;
+    border:2px solid rgba(242,198,110,.55);
+    background:radial-gradient(circle at 50% 45%,rgba(242,198,110,.11),rgba(8,18,32,.95) 72%);
+    touch-action:none;user-select:none;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    margin-bottom:10px;cursor:pointer;
+  }
+  .touch-dot{
+    position:absolute;width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle,#fff7c2 0,#f2c66e 60%,rgba(242,198,110,.15) 100%);
+    border:2px solid #fff;box-shadow:0 0 14px rgba(242,198,110,.85);
+    transform:translate(-50%,-50%);pointer-events:none;display:none;
+  }
+  .mode-pills{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .zoom-bar{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#060e1a;border-top:1px solid rgba(242,198,110,.25)}
+  .zoom-bar input[type=range]{flex:1;padding:0;height:6px;accent-color:#f2c66e;background:#1a2d47;border:0}
+  .zpill{padding:4px 8px;border-radius:8px;border:1px solid rgba(242,198,110,.45);background:#102036;color:#ffe6a8;font-size:11.5px;font-weight:800;cursor:pointer}
+  .zpill.active{background:#f2c66e;color:#140e06}
   label{display:block;font-size:12.5px;font-weight:700;color:#cfe0f2;margin:10px 0 5px}
   input,textarea{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid #2b4463;background:#07111e;color:#fff;font-size:15px;outline:none;font-family:inherit}
   input:focus,textarea:focus{border-color:var(--gold)}
@@ -96,10 +115,19 @@
     <input id="qrFileInp" type="file" accept="image/*" capture="environment" style="display:none">
     <button type="button" id="photoQrBtn" class="btn sm" style="margin-top:8px">📸 O tomar foto del QR (si el visor bloquea cámara)</button>
     <div id="qrCamBox" class="qr-cam-box">
-      <video id="qrVideo" playsinline muted></video>
-      <div class="qr-aim"></div>
-      <div style="padding:8px;background:#081220;display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span id="qrCamStatus" style="font-size:12px;color:#ffe29b">Apunta al QR de CJ XRemote en tu TV…</span>
+      <div style="position:relative;overflow:hidden;background:#000">
+        <video id="qrVideo" playsinline muted style="transform-origin:center center;transition:transform .1s ease"></video>
+        <div class="qr-aim"></div>
+      </div>
+      <div class="zoom-bar">
+        <span style="font-size:11.5px;font-weight:800;color:#ffe29b;white-space:nowrap">🔍 Zoom</span>
+        <input id="qrZoomRange" type="range" min="1" max="4" step="0.1" value="1">
+        <button type="button" class="zpill active" data-zoom="1">1×</button>
+        <button type="button" class="zpill" data-zoom="2">2×</button>
+        <button type="button" class="zpill" data-zoom="3">3×</button>
+      </div>
+      <div style="padding:8px 10px;background:#081220;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span id="qrCamStatus" style="font-size:12px;color:#ffe29b">Apunta al QR de CJ XRemote en tu TV (usa Zoom si estás lejos)…</span>
         <button type="button" id="stopQrBtn" class="btn sm" style="width:auto;padding:6px 10px">✕ Cerrar</button>
       </div>
     </div>
@@ -132,8 +160,9 @@
     </div>
 
     <div class="tabs">
-      <button type="button" id="tabCtrl" class="tab active">🎮 Control TV</button>
-      <button type="button" id="tabKeys" class="tab">⌨️ Teclado / Login</button>
+      <button type="button" id="tabCtrl" class="tab active">🎮 Control</button>
+      <button type="button" id="tabTouch" class="tab">🖐️ Táctil</button>
+      <button type="button" id="tabKeys" class="tab">⌨️ Teclado</button>
     </div>
 
     <!-- PESTAÑA 1: CONTROL -->
@@ -186,7 +215,32 @@
       <div id="ctrlMsg" class="msg"></div>
     </div>
 
-    <!-- PESTAÑA 2: TECLADO Y ENVIO DE DATOS -->
+    <!-- PESTAÑA 2: PANEL TACTIL -->
+    <div id="paneTouch" class="card hidden">
+      <div class="mode-pills">
+        <button type="button" id="tmSwipe" class="tab active" style="padding:8px 6px;font-size:12px">👆 Deslizar (D-pad)</button>
+        <button type="button" id="tmPtr" class="tab" style="padding:8px 6px;font-size:12px">🖱️ Puntero en TV</button>
+      </div>
+      <div id="touchArea" class="touch-area">
+        <div id="touchDot" class="touch-dot"></div>
+        <div id="touchHintTitle" style="font-size:15px;font-weight:900;color:#ffe6a8;pointer-events:none">🖐️ Panel Táctil CJ XRemote</div>
+        <div id="touchHintSub" style="font-size:12px;color:#9cb1c9;text-align:center;padding:0 16px;pointer-events:none">Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK</div>
+      </div>
+      <div class="grid4" style="margin-bottom:8px">
+        <button type="button" class="rkey" data-cmd="BACK">◀ Atrás</button>
+        <button type="button" class="rkey gold" data-cmd="OK">OK</button>
+        <button type="button" class="rkey" data-cmd="SCROLL_UP">▲ Subir</button>
+        <button type="button" class="rkey" data-cmd="SCROLL_DOWN">▼ Bajar</button>
+      </div>
+      <div class="grid3" style="margin-bottom:0">
+        <button type="button" class="rkey" data-cmd="HOME">🏠 Inicio</button>
+        <button type="button" class="rkey" data-cmd="PLAY_PAUSE">⏯ Play</button>
+        <button type="button" class="rkey" data-cmd="PTR_HIDE">Ocultar cursor</button>
+      </div>
+      <div id="touchMsg" class="msg"></div>
+    </div>
+
+    <!-- PESTAÑA 3: TECLADO Y ENVIO DE DATOS -->
     <div id="paneKeys" class="card hidden">
       <strong style="font-size:14.5px;color:#ffe29b">⌨️ Escribir directo en tu TV</strong>
       <p style="margin:4px 0 8px;font-size:12.2px;color:var(--muted)">Escribe cualquier texto (búsqueda, contraseña o URL) y envíalo al campo activo del televisor:</p>
@@ -242,7 +296,9 @@
   const $=id=>document.getElementById(id);
 
   let activeDev=null;
-  let camStream=null, scanRaf=0, scanning=false;
+  let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
+  let touchMode='swipe';
+  let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
 
   function setMsg(id,txt,type){
     const el=$(id);
@@ -435,28 +491,127 @@
   }
 
   async function sendButtonCmd(cmd,label){
-    if(!activeDev){setMsg('ctrlMsg','Vincula primero tu TV.','err');return;}
+    const msgId=$('paneTouch').classList.contains('hidden')?'ctrlMsg':'touchMsg';
+    if(!activeDev){setMsg(msgId,'Vincula primero tu TV.','err');return;}
     if(navigator.vibrate)try{navigator.vibrate(14);}catch(_){}
-    setMsg('ctrlMsg','⏳ Enviando '+(label||cmd)+'…','info');
+    setMsg(msgId,'⏳ Enviando '+(label||cmd)+'…','info');
     const r=await sendCmdRaw(activeDev,cmd,false);
     if(r.ok){
-      setMsg('ctrlMsg','✅ '+(label||cmd)+' enviado al TV.','ok');
+      setMsg(msgId,'✅ '+(label||cmd)+' enviado al TV.','ok');
     }else if(r.resp==='NO'){
-      setMsg('ctrlMsg','⚠️ El TV rechazó la clave (pudo cambiar el PIN). Pulsa "Cambiar TV" y escanea el QR nuevamente.','err');
+      setMsg(msgId,'⚠️ El TV rechazó la clave (pudo cambiar el PIN). Pulsa "Cambiar TV" y escanea el QR nuevamente.','err');
     }else{
-      setMsg('ctrlMsg','⚠️ El TV no respondió a tiempo. Verifica que CJ XPlayer esté abierto en el televisor con Internet.','err');
+      setMsg(msgId,'⚠️ El TV no respondió a tiempo. Verifica que CJ XPlayer esté abierto en el televisor con Internet.','err');
     }
   }
 
   // Tabs
-  $('tabCtrl').onclick=()=>{
-    $('tabCtrl').classList.add('active');$('tabKeys').classList.remove('active');
-    $('paneCtrl').classList.remove('hidden');$('paneKeys').classList.add('hidden');
-  };
-  $('tabKeys').onclick=()=>{
-    $('tabKeys').classList.add('active');$('tabCtrl').classList.remove('active');
-    $('paneKeys').classList.remove('hidden');$('paneCtrl').classList.add('hidden');
-  };
+  function selectTab(which){
+    $('tabCtrl').classList.toggle('active',which==='ctrl');
+    $('tabTouch').classList.toggle('active',which==='touch');
+    $('tabKeys').classList.toggle('active',which==='keys');
+    $('paneCtrl').classList.toggle('hidden',which!=='ctrl');
+    $('paneTouch').classList.toggle('hidden',which!=='touch');
+    $('paneKeys').classList.toggle('hidden',which!=='keys');
+  }
+  $('tabCtrl').onclick=()=>selectTab('ctrl');
+  $('tabTouch').onclick=()=>selectTab('touch');
+  $('tabKeys').onclick=()=>selectTab('keys');
+
+  // Touchpad modes & gestures
+  function setTouchMode(m){
+    touchMode=m==='ptr'?'ptr':'swipe';
+    $('tmSwipe').classList.toggle('active',touchMode==='swipe');
+    $('tmPtr').classList.toggle('active',touchMode==='ptr');
+    $('touchDot').style.display=touchMode==='ptr'?'block':'none';
+    if(touchMode==='ptr'){
+      $('touchDot').style.left=(ptrX/100)+'%';
+      $('touchDot').style.top=(ptrY/100)+'%';
+      $('touchHintTitle').textContent='🖱️ Puntero 1:1 en tu TV';
+      $('touchHintSub').textContent='Arrastra para mover el cursor amarillo · Toca para hacer clic';
+    }else{
+      $('touchHintTitle').textContent='🖐️ Panel Táctil CJ XRemote';
+      $('touchHintSub').textContent='Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK';
+    }
+  }
+  $('tmSwipe').onclick=()=>setTouchMode('swipe');
+  $('tmPtr').onclick=()=>setTouchMode('ptr');
+
+  (function bindTouchpad(){
+    const area=$('touchArea'), dot=$('touchDot');
+    let sx=0, sy=0, lx=0, ly=0, moved=false, lastSwipeAt=0;
+    function sendPtrNow(click){
+      const x=Math.max(0,Math.min(10000,Math.round(ptrX)));
+      const y=Math.max(0,Math.min(10000,Math.round(ptrY)));
+      const cmd=(click?'PTR_CLICK:':'PTR:')+x+':'+y;
+      ptrLastSent=Date.now();
+      sendCmdRaw(activeDev,cmd,true).then(r=>{
+        if(click)setMsg('touchMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
+      });
+    }
+    area.addEventListener('pointerdown',e=>{
+      if(!activeDev)return;
+      e.preventDefault();
+      try{area.setPointerCapture(e.pointerId);}catch(_){}
+      sx=lx=e.clientX; sy=ly=e.clientY; moved=false;
+      if(touchMode==='ptr'){
+        const rect=area.getBoundingClientRect();
+        ptrX=Math.max(0,Math.min(10000,Math.round(((e.clientX-rect.left)/rect.width)*10000)));
+        ptrY=Math.max(0,Math.min(10000,Math.round(((e.clientY-rect.top)/rect.height)*10000)));
+        dot.style.display='block';
+        dot.style.left=(ptrX/100)+'%';
+        dot.style.top=(ptrY/100)+'%';
+      }
+    });
+    area.addEventListener('pointermove',e=>{
+      if(!activeDev||e.buttons===0&&e.pointerType==='mouse')return;
+      const dx=e.clientX-lx, dy=e.clientY-ly;
+      const totalDist=Math.hypot(e.clientX-sx,e.clientY-sy);
+      if(totalDist>10)moved=true;
+      if(touchMode==='ptr'){
+        e.preventDefault();
+        const rect=area.getBoundingClientRect();
+        ptrX=Math.max(0,Math.min(10000,ptrX+Math.round((dx/rect.width)*11500)));
+        ptrY=Math.max(0,Math.min(10000,ptrY+Math.round((dy/rect.height)*11500)));
+        lx=e.clientX; ly=e.clientY;
+        dot.style.display='block';
+        dot.style.left=(ptrX/100)+'%';
+        dot.style.top=(ptrY/100)+'%';
+        if(Date.now()-ptrLastSent>=150){
+          if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
+          sendPtrNow(false);
+        }else if(!ptrTimer){
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},160);
+        }
+      }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
+        e.preventDefault();
+        const adx=e.clientX-sx, ady=e.clientY-sy;
+        const cmd=Math.abs(adx)>Math.abs(ady)?(adx>0?'RIGHT':'LEFT'):(ady>0?'DOWN':'UP');
+        const lbl={UP:'▲ Arriba',DOWN:'▼ Abajo',LEFT:'◀ Izquierda',RIGHT:'▶ Derecha'}[cmd];
+        lastSwipeAt=Date.now();
+        sx=e.clientX; sy=e.clientY; moved=true;
+        if(navigator.vibrate)try{navigator.vibrate(12);}catch(_){}
+        setMsg('touchMsg','⏳ '+lbl+'…','info');
+        sendCmdRaw(activeDev,cmd,false).then(r=>{
+          setMsg('touchMsg',r.ok?('✅ '+lbl+' enviado.'):'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
+        });
+      }
+    });
+    area.addEventListener('pointerup',e=>{
+      if(!activeDev)return;
+      if(!moved){
+        if(navigator.vibrate)try{navigator.vibrate(16);}catch(_){}
+        if(touchMode==='ptr'){
+          sendPtrNow(true);
+        }else{
+          setMsg('touchMsg','⏳ OK…','info');
+          sendCmdRaw(activeDev,'OK',false).then(r=>{
+            setMsg('touchMsg',r.ok?'✅ OK enviado al TV.':'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
+          });
+        }
+      }
+    });
+  })();
   $('switchTvBtn').onclick=()=>{
     $('padSec').classList.add('hidden');
     $('pairSec').classList.remove('hidden');
@@ -566,28 +721,82 @@
     setMsg('pairMsg','⚠️ PIN incorrecto o TV sin respuesta. Abre "Control remoto (CJ XRemote)" en tu TV para ver el PIN vigente.','err');
   };
 
-  // Camera QR Scanner (native BarcodeDetector + jsQR fallback)
+  // Camera QR Scanner (native BarcodeDetector + jsQR fallback + hardware/digital Zoom)
+  function applyCamZoom(val){
+    const z=Math.max(1,Math.min(4,Number(val)||1));
+    curZoom=z;
+    if($('qrZoomRange'))$('qrZoomRange').value=String(z.toFixed(1));
+    document.querySelectorAll('.zpill').forEach(b=>b.classList.toggle('active',Math.abs(Number(b.dataset.zoom)-z)<0.25));
+    const v=$('qrVideo');
+    if(camTrack&&hwZoomCaps){
+      const hz=Math.max(hwZoomCaps.min,Math.min(hwZoomCaps.max,z));
+      camTrack.applyConstraints({advanced:[{zoom:hz}]}).then(()=>{
+        if(v)v.style.transform='scale(1)';
+      }).catch(()=>{
+        if(v)v.style.transform='scale('+z+')';
+      });
+    }else if(v){
+      v.style.transform='scale('+z+')';
+    }
+  }
+  if($('qrZoomRange'))$('qrZoomRange').oninput=e=>applyCamZoom(e.target.value);
+  document.querySelectorAll('.zpill').forEach(b=>b.onclick=()=>applyCamZoom(b.dataset.zoom));
+  (function bindPinchZoom(){
+    const v=$('qrVideo');
+    let startDist=0, startZoom=1;
+    v.addEventListener('touchstart',e=>{
+      if(e.touches.length===2){
+        startDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+        startZoom=curZoom;
+      }
+    },{passive:true});
+    v.addEventListener('touchmove',e=>{
+      if(e.touches.length===2&&startDist>10){
+        const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+        applyCamZoom(startZoom*(d/startDist));
+      }
+    },{passive:true});
+  })();
+
   function stopScanner(){
     scanning=false;
     if(scanRaf){cancelAnimationFrame(scanRaf);scanRaf=0;}
     if(camStream){try{camStream.getTracks().forEach(t=>t.stop());}catch(_){}camStream=null;}
+    camTrack=null;hwZoomCaps=null;curZoom=1;
+    if($('qrVideo'))$('qrVideo').style.transform='scale(1)';
     $('qrCamBox').style.display='none';
   }
   $('stopQrBtn').onclick=stopScanner;
   $('scanQrBtn').onclick=async()=>{
     if(scanning){stopScanner();return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-      setMsg('pairMsg','Tu navegador no permitió abrir la cámara. Usa el enlace directo escaneando con la cámara normal o vincula con PIN abajo.','err');
+      setMsg('pairMsg','Tu navegador no permitió abrir la cámara. Usa el botón «📸 O tomar foto del QR» o vincula con PIN abajo.','err');
       $('manualPairDetails').open=true;
       return;
     }
     try{
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      camStream=await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},
+        audio:false
+      });
+      camTrack=camStream.getVideoTracks()[0]||null;
+      hwZoomCaps=null;
+      if(camTrack&&typeof camTrack.getCapabilities==='function'){
+        try{
+          const caps=camTrack.getCapabilities();
+          if(caps&&caps.zoom&&caps.zoom.max>caps.zoom.min){
+            hwZoomCaps=caps.zoom;
+            const rng=$('qrZoomRange');
+            if(rng){rng.min=String(caps.zoom.min);rng.max=String(Math.min(6,caps.zoom.max));}
+          }
+        }catch(_){}
+      }
       const v=$('qrVideo');
       v.srcObject=camStream;
       await v.play();
       $('qrCamBox').style.display='block';
-      $('qrCamStatus').textContent='Apunta al código QR de CJ XRemote en tu TV…';
+      applyCamZoom(hwZoomCaps?Math.min(2,hwZoomCaps.max):1);
+      $('qrCamStatus').textContent='Apunta al QR de CJ XRemote en tu TV (usa 🔍 Zoom o pellizca para acercar)…';
       scanning=true;
       const detector=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:['qr_code']}):null;
       const canvas=document.createElement('canvas');
@@ -597,12 +806,24 @@
         try{
           if(v.readyState>=2&&v.videoWidth>0){
             let foundText='';
+            // If digital zoom is active (no hw zoom), crop center for sharper QR detection
+            const useDigitalCrop=(!hwZoomCaps&&curZoom>1.1);
+            if(useDigitalCrop){
+              const sw=Math.round(v.videoWidth/curZoom), sh=Math.round(v.videoHeight/curZoom);
+              const sx=Math.round((v.videoWidth-sw)/2), sy=Math.round((v.videoHeight-sh)/2);
+              canvas.width=sw;canvas.height=sh;
+              ctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+            }
             if(detector){
-              const codes=await detector.detect(v).catch(()=>[]);
+              const src=useDigitalCrop?canvas:v;
+              const codes=await detector.detect(src).catch(()=>[]);
               if(codes&&codes.length&&codes[0].rawValue)foundText=codes[0].rawValue;
-            }else if(typeof window.jsQR==='function'){
-              canvas.width=v.videoWidth;canvas.height=v.videoHeight;
-              ctx.drawImage(v,0,0,canvas.width,canvas.height);
+            }
+            if(!foundText&&typeof window.jsQR==='function'){
+              if(!useDigitalCrop){
+                canvas.width=v.videoWidth;canvas.height=v.videoHeight;
+                ctx.drawImage(v,0,0,canvas.width,canvas.height);
+              }
               const img=ctx.getImageData(0,0,canvas.width,canvas.height);
               const code=window.jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
               if(code&&code.data)foundText=code.data;
