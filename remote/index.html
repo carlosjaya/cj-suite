@@ -35,6 +35,20 @@
   .cat-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
   .voice-btn{background:linear-gradient(135deg,#1d3557,#0f2038);border:1.5px solid #67d8f5;color:#e0f2fe}
   .voice-btn.listening{background:linear-gradient(135deg,#991b1b,#dc2626);border-color:#fca5a5;color:#fff}
+  .now-card{background:linear-gradient(155deg,#17273f,#0b1526);border:1.5px solid rgba(242,198,110,.55);border-radius:16px;padding:12px 14px;margin-bottom:11px}
+  .now-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .now-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;background:rgba(242,198,110,.18);border:1px solid rgba(242,198,110,.55);color:#ffe29b;white-space:nowrap}
+  .now-badge.live{background:rgba(239,68,68,.2);border-color:rgba(248,113,113,.65);color:#fecaca}
+  .now-title{font-size:14.5px;font-weight:900;color:#fff7e0;margin:5px 0 6px;line-height:1.25;word-break:break-word}
+  .seek-row{display:flex;align-items:center;gap:8px}
+  .seek-row span{font-size:11.5px;font-weight:800;color:#cfe0f2;font-variant-numeric:tabular-nums;min-width:46px}
+  .seek-row span:last-child{text-align:right}
+  .seek-row input[type=range]{flex:1;padding:0;height:6px;accent-color:#f2c66e;background:#1c304d;border:0;cursor:pointer}
+  .mv-box{background:rgba(10,24,42,.92);border:1.5px solid rgba(103,216,245,.45);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  .modal-back{position:fixed;inset:0;background:rgba(2,6,14,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+  .modal-card{width:100%;max-width:400px;background:linear-gradient(160deg,#122238,#091424);border:1.5px solid var(--gold);border-radius:18px;padding:16px;max-height:80vh;overflow-y:auto}
+  .track-opt{width:100%;text-align:left;padding:11px 12px;border-radius:11px;border:1px solid #263f5f;background:#091526;color:#f4f8fd;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:7px;display:flex;justify-content:space-between;align-items:center}
+  .track-opt.sel{border-color:var(--gold);background:rgba(242,198,110,.16);color:#ffe6a8}
   .touch-area{
     position:relative;height:255px;border-radius:18px;
     border:2px solid rgba(242,198,110,.55);
@@ -169,6 +183,33 @@
       <button type="button" id="switchTvBtn" class="btn sm" style="width:auto;padding:7px 11px">⇄ Cambiar TV</button>
     </div>
 
+    <!-- AHORA REPRODUCIENDO EN TV (TITULO + TIEMPO REAL + BARRA SEEK) -->
+    <div id="nowPlayingCard" class="now-card hidden">
+      <div class="now-top">
+        <span id="nowBadge" class="now-badge">▶ REPRODUCIENDO</span>
+        <button type="button" id="refreshNowBtn" class="zpill" style="padding:3px 8px">↻ Sincronizar</button>
+      </div>
+      <div id="nowTitle" class="now-title">Conectado a tu televisor</div>
+      <div id="seekWrap" class="seek-row hidden">
+        <span id="nowPos">00:00</span>
+        <input id="nowSeek" type="range" min="0" max="100" step="1" value="0">
+        <span id="nowDur">00:00</span>
+      </div>
+    </div>
+
+    <!-- MULTIPANTALLA ACTIVA (SOLO SI TV ESTA EN MULTIVIEW) -->
+    <div id="mvPanel" class="mv-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <strong style="font-size:12.5px;color:#7ddcf5">🪟 Multipantalla activa en TV</strong>
+        <button type="button" class="zpill" data-cmd="MV_SWAP">⇄ Intercambiar</button>
+      </div>
+      <div id="mvPanesRow" class="grid3" style="margin-bottom:7px"></div>
+      <div class="grid2" style="margin-bottom:0">
+        <button type="button" class="rkey" style="padding:7px 4px;font-size:11.5px" data-cmd="MV_MUTE_ALL">🔇 Silenciar todas</button>
+        <button type="button" class="rkey" style="padding:7px 4px;font-size:11.5px" data-cmd="MV_RESTORE_ALL">🔊 Restaurar audio</button>
+      </div>
+    </div>
+
     <div class="tabs">
       <button type="button" id="tabCtrl" class="tab active">🎮 Control</button>
       <button type="button" id="tabCat" class="tab">📺 Ver en TV</button>
@@ -213,14 +254,14 @@
 
       <div class="grid3">
         <button type="button" class="rkey" data-cmd="VOL_DOWN">🔉 Vol −</button>
-        <button type="button" class="rkey" data-cmd="MUTE">🔇 Silencio</button>
+        <button type="button" id="muteBtn" class="rkey" data-cmd="MUTE">🔇 Silencio</button>
         <button type="button" class="rkey" data-cmd="VOL_UP">🔊 Vol +</button>
       </div>
 
       <div class="grid3">
-        <button type="button" class="rkey" data-cmd="AUDIO">🔊 Audio</button>
-        <button type="button" class="rkey" data-cmd="SUBTITLES">💬 Subtítulos</button>
-        <button type="button" class="rkey" data-cmd="FAV_TOGGLE">★ Favorito</button>
+        <button type="button" id="audioTracksBtn" class="rkey">🔊 Audio</button>
+        <button type="button" id="subTracksBtn" class="rkey">💬 Subtítulos</button>
+        <button type="button" id="favBtn" class="rkey" data-cmd="FAV_TOGGLE">★ Favorito</button>
       </div>
 
       <div class="grid4">
@@ -232,13 +273,18 @@
 
       <div class="grid3">
         <button type="button" class="rkey cyan" data-cmd="MULTIVIEW">🪟 Multipant.</button>
-        <button type="button" class="rkey" data-cmd="MV_SWAP">⇄ Cambiar</button>
-        <button type="button" class="rkey" data-cmd="LIBRARY:continue">▶ Continuar</button>
+        <button type="button" id="aspectBtn" class="rkey">⛶ Pantalla</button>
+        <button type="button" class="rkey" data-cmd="STOP">⏹ Detener</button>
       </div>
 
-      <div class="grid2" style="margin-bottom:0">
-        <button type="button" id="voiceTvBtn" class="rkey voice-btn">🎤 Voz → TV</button>
-        <button type="button" class="rkey" data-cmd="LIBRARY:favorites">★ Mis Favoritos</button>
+      <div class="grid3">
+        <button type="button" class="rkey" data-cmd="LIBRARY:continue">▶ Continuar</button>
+        <button type="button" class="rkey" data-cmd="LIBRARY:favorites">★ Favoritos</button>
+        <button type="button" class="rkey" data-cmd="LIBRARY:history">🕒 Historial</button>
+      </div>
+
+      <div style="margin-bottom:0">
+        <button type="button" id="voiceTvBtn" class="rkey voice-btn" style="width:100%;padding:12px">🎤 Hablar por Voz → TV</button>
       </div>
 
       <div id="ctrlMsg" class="msg"></div>
@@ -338,6 +384,17 @@
   </footer>
 </div>
 
+<!-- MODAL SELECTOR DE PISTAS AUDIO / SUBTITULOS -->
+<div id="trackModal" class="modal-back hidden">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+      <strong id="trackModalTitle" style="font-size:15px;color:#ffe29b">Pistas disponibles</strong>
+      <button type="button" id="trackModalClose" class="btn sm" style="width:auto;padding:5px 10px">✕</button>
+    </div>
+    <div id="trackModalBody"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 <script>
 (function(){
@@ -351,6 +408,8 @@
   let touchMode='swipe';
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
   let tvCtxId='', tvMultiView=false, tvCatStart=false;
+  let tvState={playing:false,seekable:false,posMs:0,durMs:0,sec:'catalog',title:'',muted:false,fav:-1,audioTracks:[],subTracks:[],activePaneMask:0,selectedPane:0,paneTitles:{},updatedAt:0};
+  let statusPollTimer=0, clockTickTimer=0, userSeeking=false, aspectCover=false;
   let catSec='live', catFolder='', catOffset=0, catNext=null, catMode='items', catSeriesKey='', catSeriesTitle='', catSeason=0;
 
   function setMsg(id,txt,type){
@@ -525,9 +584,112 @@
     $('activeTvSub').textContent='Canal: '+dev.channel+(dev.ip?' · LAN '+dev.ip:'')+' · Cifrado HMAC';
     setPill(true,confirmed?'Conectado':'Listo');
     setMsg('ctrlMsg',confirmed?'✅ Conectado a tu TV. Ya puedes controlar CJ XPlayer desde aquí.':'','ok');
-    refreshTvStatus();
+    startStatusSync();
   }
 
+  function hexToUtf8(hex){
+    if(!hex||hex.length%2!==0||!/^[0-9a-fA-F]+$/.test(hex))return '';
+    try{return new TextDecoder().decode(hexToBytes(hex));}catch(_){return '';}
+  }
+  function fmtTimeMs(ms){
+    const s=Math.max(0,Math.floor((Number(ms)||0)/1000));
+    const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    const p=n=>String(n).padStart(2,'0');
+    return h>0?(h+':'+p(m)+':'+p(sec)):(p(m)+':'+p(sec));
+  }
+  function decodeTracks(raw){
+    if(!raw)return [];
+    return String(raw).split(',').map(item=>{
+      const p=item.split(':');
+      if(p.length!==3)return null;
+      const idx=parseInt(p[0],10);
+      if(isNaN(idx))return null;
+      return {idx,sel:p[1]==='1',label:hexToUtf8(p[2])||('Pista '+(idx+1))};
+    }).filter(Boolean);
+  }
+  function decodePaneTitles(raw){
+    const out={};
+    if(!raw)return out;
+    String(raw).split(',').forEach(item=>{
+      const i=item.indexOf(':');
+      if(i>0){
+        const idx=parseInt(item.slice(0,i),10);
+        if(!isNaN(idx))out[idx]=hexToUtf8(item.slice(i+1))||('Pantalla '+(idx+1));
+      }
+    });
+    return out;
+  }
+  function renderNowPlaying(){
+    const card=$('nowPlayingCard');
+    if(!card||!activeDev)return;
+    const hasTitle=Boolean(tvState.title&&tvState.title.trim());
+    const hasMedia=hasTitle||tvState.playing||tvState.durMs>0||tvState.sec==='live'||tvState.sec==='vod'||tvState.sec==='series'||tvState.sec==='radio';
+    card.classList.toggle('hidden',!hasMedia);
+    if(!hasMedia)return;
+    const badge=$('nowBadge');
+    const isLive=(tvState.sec==='live'&&!tvState.seekable);
+    badge.className='now-badge'+(isLive?' live':'');
+    if(isLive){badge.textContent=tvState.playing?'🔴 EN VIVO':'⏸ PAUSADO · EN VIVO';}
+    else if(tvState.sec==='radio'){badge.textContent=tvState.playing?'📻 RADIO EN VIVO':'⏸ RADIO PAUSADA';}
+    else if(tvState.sec==='vod'||tvState.sec==='series'){badge.textContent=tvState.playing?'▶ REPRODUCIENDO':'⏸ PAUSADO';}
+    else{badge.textContent='📺 EN PANTALLA';}
+    $('nowTitle').textContent=hasTitle?tvState.title:'CJ XPlayer en tu televisor';
+
+    const canSeek=Boolean(tvState.seekable&&tvState.durMs>1000);
+    $('seekWrap').classList.toggle('hidden',!canSeek);
+    if(canSeek&&!userSeeking){
+      const elapsed=tvState.playing?(Date.now()-tvState.updatedAt):0;
+      const curPos=Math.min(tvState.durMs,tvState.posMs+Math.max(0,elapsed));
+      const pct=Math.max(0,Math.min(100,Math.round((curPos/tvState.durMs)*100)));
+      $('nowPos').textContent=fmtTimeMs(curPos);
+      $('nowDur').textContent=fmtTimeMs(tvState.durMs);
+      $('nowSeek').value=String(pct);
+    }
+
+    if($('muteBtn')){
+      $('muteBtn').textContent=tvState.muted?'🔊 Quitar sil.':'🔇 Silencio';
+      $('muteBtn').dataset.cmd=tvState.muted?'UNMUTE':'MUTE';
+    }
+    if($('favBtn')){
+      $('favBtn').classList.toggle('gold',tvState.fav===1);
+      $('favBtn').textContent=tvState.fav===1?'★ En Favoritos':'☆ Favorito';
+    }
+
+    const mv=$('mvPanel');
+    if(mv){
+      mv.classList.toggle('hidden',!tvMultiView);
+      if(tvMultiView){
+        const row=$('mvPanesRow');
+        row.innerHTML='';
+        for(let i=0;i<3;i++){
+          if(tvState.activePaneMask&&!(tvState.activePaneMask&(1<<i)))continue;
+          const b=document.createElement('button');
+          b.type='button';
+          b.className='rkey'+(tvState.selectedPane===i?' gold':'');
+          b.style.padding='7px 4px';b.style.fontSize='11px';
+          const pt=tvState.paneTitles[i]||('Pantalla '+(i+1));
+          b.textContent=(i+1)+'. '+pt.slice(0,14);
+          b.onclick=async()=>{
+            if(!tvCtxId)return;
+            await sendCmdRaw(activeDev,'MV_CTL:select:'+i+':'+tvCtxId,false);
+            refreshTvStatus();
+          };
+          row.appendChild(b);
+        }
+      }
+    }
+  }
+  function startStatusSync(){
+    if(statusPollTimer)clearInterval(statusPollTimer);
+    if(clockTickTimer)clearInterval(clockTickTimer);
+    refreshTvStatus();
+    statusPollTimer=setInterval(()=>{
+      if(activeDev&&!document.hidden&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
+    },4500);
+    clockTickTimer=setInterval(()=>{
+      if(activeDev&&tvState.playing&&tvState.seekable&&tvState.durMs>1000&&!userSeeking)renderNowPlaying();
+    },1000);
+  }
   function parseStatusResp(resp){
     const raw=String(resp||'');
     const body=raw.startsWith('OK|')?raw.slice(3):raw;
@@ -536,6 +698,25 @@
     tvCtxId=(map.pc&&/^[0-9a-f]{32}$/.test(map.pc))?map.pc:'';
     tvMultiView=(map.mv==='1'||map.mv==='true');
     tvCatStart=(map.cs==='1'||map.cs==='true');
+    if(map.pos!==undefined||map.sec!==undefined){
+      tvState={
+        playing:map.p==='1',
+        seekable:map.s==='1',
+        posMs:Math.max(0,parseInt(map.pos||'0',10)||0),
+        durMs:Math.max(0,parseInt(map.dur||'0',10)||0),
+        sec:map.sec||'catalog',
+        title:hexToUtf8(map.t||''),
+        muted:map.m==='1',
+        fav:parseInt(map.fv||'-1',10),
+        audioTracks:decodeTracks(map.at||''),
+        subTracks:decodeTracks(map.st||''),
+        activePaneMask:parseInt(map.pm||'0',10)||0,
+        selectedPane:parseInt(map.ps||'0',10)||0,
+        paneTitles:decodePaneTitles(map.pt||''),
+        updatedAt:Date.now()
+      };
+      renderNowPlaying();
+    }
     return map;
   }
   async function refreshTvStatus(){
@@ -875,8 +1056,70 @@
 
   // Remote buttons
   document.querySelectorAll('[data-cmd]').forEach(btn=>{
-    btn.onclick=()=>sendButtonCmd(btn.dataset.cmd,btn.textContent.trim());
+    btn.onclick=async()=>{
+      await sendButtonCmd(btn.dataset.cmd,btn.textContent.trim());
+      setTimeout(()=>{if(activeDev)refreshTvStatus();},450);
+    };
   });
+  $('refreshNowBtn').onclick=()=>refreshTvStatus();
+  $('nowSeek').addEventListener('input',()=>{
+    userSeeking=true;
+    const pct=Number($('nowSeek').value||0);
+    $('nowPos').textContent=fmtTimeMs((pct/100)*tvState.durMs);
+  });
+  $('nowSeek').addEventListener('change',async()=>{
+    const pct=Math.max(0,Math.min(100,Math.round(Number($('nowSeek').value||0))));
+    userSeeking=false;
+    setMsg('ctrlMsg','⏳ Saltando al '+pct+'% ('+fmtTimeMs((pct/100)*tvState.durMs)+')…','info');
+    const r=await sendCmdRaw(activeDev,'SEEK_PCT:'+pct,false);
+    setMsg('ctrlMsg',r.ok?'✅ Tiempo actualizado en el TV.':'⚠️ El TV no permitió adelantar este contenido.',r.ok?'ok':'err');
+    setTimeout(()=>refreshTvStatus(),600);
+  });
+  $('aspectBtn').onclick=async()=>{
+    aspectCover=!aspectCover;
+    const cmd=aspectCover?'PICTURE:cover':'PICTURE:contain';
+    await sendButtonCmd(cmd,aspectCover?'⛶ Rellenar':'⛶ Ajustar');
+  };
+  function openTrackModal(title,items,onPick){
+    $('trackModalTitle').textContent=title;
+    const body=$('trackModalBody');
+    body.innerHTML='';
+    items.forEach(it=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='track-opt'+(it.sel?' sel':'');
+      b.innerHTML='<span>'+escapeHtml(it.label)+'</span><span>'+(it.sel?'✓ Activa':'')+'</span>';
+      b.onclick=()=>{closeTrackModal();onPick(it);};
+      body.appendChild(b);
+    });
+    $('trackModal').classList.remove('hidden');
+  }
+  function closeTrackModal(){$('trackModal').classList.add('hidden');}
+  $('trackModalClose').onclick=closeTrackModal;
+  $('trackModal').onclick=e=>{if(e.target===$('trackModal'))closeTrackModal();};
+  $('audioTracksBtn').onclick=async()=>{
+    await refreshTvStatus();
+    if(tvState.audioTracks&&tvState.audioTracks.length){
+      openTrackModal('🔊 Seleccionar pista de Audio',tvState.audioTracks,async it=>{
+        await sendButtonCmd('SET_AUDIO:'+it.idx,'🔊 '+it.label);
+        setTimeout(()=>refreshTvStatus(),500);
+      });
+    }else{
+      await sendButtonCmd('AUDIO','🔊 Audio');
+    }
+  };
+  $('subTracksBtn').onclick=async()=>{
+    await refreshTvStatus();
+    if(tvState.subTracks&&tvState.subTracks.length){
+      const opts=[{idx:-1,sel:!tvState.subTracks.some(x=>x.sel),label:'🚫 Desactivar subtítulos'}].concat(tvState.subTracks);
+      openTrackModal('💬 Seleccionar Subtítulos',opts,async it=>{
+        await sendButtonCmd('SET_SUBS:'+it.idx,'💬 '+it.label);
+        setTimeout(()=>refreshTvStatus(),500);
+      });
+    }else{
+      await sendButtonCmd('SUBTITLES','💬 Subtítulos');
+    }
+  };
 
   // Quick text
   $('sendQuickTextBtn').onclick=async()=>{
