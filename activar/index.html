@@ -789,7 +789,7 @@
       if('01234567890123456789'.includes(d)||'98765432109876543210'.includes(d))return false;
       if(new Set(d.split('')).size<4)return false;
       if(d.startsWith('09')&&d.length!==10)return false;
-      if(d.startsWith('5939')&&d.length!==12)return false;
+      if(d.startsWith('593')&&(!d.startsWith('5939')||d.length!==12))return false;
       return true;
     }
     function validRealDoc(c){
@@ -801,7 +801,7 @@
     function validRealEmail(em){
       if(!/^[a-z0-9._%+-]{2,}@[a-z0-9.-]{3,}\.[a-z]{2,10}$/i.test(em))return false;
       const [loc,dom]=em.split('@');
-      if(/^(test|prueba|fake|asdf|qwer|ejemplo|example|none|sin|correo)$/i.test(loc))return false;
+      if(/^(test|prueba|fake|asdf|qwer|ejemplo|example|none|sin|correo)\d*$/i.test(loc))return false;
       if(/(mailinator|yopmail|tempmail|guerrillamail|10minutemail|trashmail|sharklasers|dispostable|example\.com|test\.com|asdf\.|fake\.)/i.test(dom))return false;
       return true;
     }
