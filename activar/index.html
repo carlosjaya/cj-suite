@@ -70,7 +70,22 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="voucherCard" style="display:none;border:2px solid var(--gold);background:linear-gradient(150deg,#231d0c,#0e1b2c);">
+    <div style="font-size:11.5px;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.9px">⚡ Código de Activación Oficial (Link Mágico)</div>
+    <div style="font-size:22px;font-weight:900;color:#ffe49e;letter-spacing:1.5px;margin:4px 0 8px" id="vBadgeCode">CJ-XXXX-XXXX</div>
+    <div style="font-size:13px;color:#dce8f7;line-height:1.45;margin-bottom:10px">
+      Ingresa el <b>código de 6 u 8 dígitos</b> que aparece en tu TV al abrir <b>CJ XPlayer v.1</b> y pulsa Activar. Tu TV quedará habilitado al instante sin pagos adicionales.
+    </div>
+    <label for="vShortCode" style="margin-top:6px">Código de tu TV (6 u 8 dígitos) *</label>
+    <input id="vShortCode" inputmode="numeric" maxlength="8" placeholder="Ej: 577011" style="font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">
+    <button type="button" class="btn" id="vRedeemBtn">⚡ Activar mi TV ahora</button>
+    <div class="msg" id="vMsgBox"></div>
+    <div style="margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center">
+      Licencia exclusiva del reproductor multimedia CJ XPlayer v.1 (no incluye listas ni contenido).
+    </div>
+  </div>
+
+  <div class="card" id="mainActCard">
     <div class="devbox" id="autoBox">
       <div id="autoTitle" style="font-size:11.5px;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:.9px">Dispositivo detectado automáticamente</div>
       <div class="devcode" id="showCode">------</div>
@@ -1085,6 +1100,44 @@
     openWhatsAppSafe(lastWaUrl,waText);
     setTimeout(()=>{btn.disabled=false;},1800);
   };
+
+  // Activación instantánea por Link Mágico de Reseller (?v=CJ-XXXX-XXXX)
+  (function handleResellerVoucher(){
+    const vCode=(qp.get('v')||'').trim().toUpperCase().slice(0,32);
+    if(!vCode)return;
+    const vc=$('voucherCard'),mc=$('mainActCard');
+    if(!vc)return;
+    vc.style.display='block';
+    if(mc)mc.style.display='none';
+    $('vBadgeCode').textContent=vCode;
+    if(shortCode)$('vShortCode').value=shortCode;
+    const vBtn=$('vRedeemBtn'),vMsg=$('vMsgBox');
+    function showVMsg(txt,cls){vMsg.textContent=txt;vMsg.className='msg '+(cls||'ok');}
+    vBtn.onclick=async()=>{
+      const sc=($('vShortCode').value||'').replace(/[^0-9]/g,'');
+      if(sc.length!==6&&sc.length!==8){showVMsg('⚠️ Ingresa el código de 6 u 8 dígitos que aparece en tu TV.','err');$('vShortCode').focus();return;}
+      vBtn.disabled=true;vBtn.textContent='⏳ Activando tu TV…';
+      try{
+        const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/cj_voucher_redeem',{
+          method:'POST',
+          headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({p_voucher_code:vCode,p_short_code:sc})
+        });
+        const res=await r.json().catch(()=>null);
+        if(res&&res.ok){
+          const expTxt=res.expires_at?new Date(res.expires_at).toLocaleDateString('es-EC',{year:'numeric',month:'short',day:'numeric'}):'';
+          showVMsg('✅ ¡TV #'+sc+' ACTIVADO por '+res.months+' mes(es)'+(expTxt?' (hasta '+expTxt+')':'')+'! Abre CJ XPlayer en tu TV y disfruta al instante.','ok');
+          vBtn.textContent='✅ TV Activado';
+        }else{
+          showVMsg('❌ '+(res&&res.error||'No se pudo activar este código. Verifica que CJ XPlayer esté abierto con Internet en tu TV.'),'err');
+          vBtn.disabled=false;vBtn.textContent='⚡ Activar mi TV ahora';
+        }
+      }catch(_){
+        showVMsg('⚠️ Error de conexión. Revisa tu Internet e intenta nuevamente.','err');
+        vBtn.disabled=false;vBtn.textContent='⚡ Activar mi TV ahora';
+      }
+    };
+  })();
 
   // Retorno automático desde la Cajita Oficial de PayPhone (?id=...&clientTransactionId=...)
   (async function handlePayphoneReturn(){

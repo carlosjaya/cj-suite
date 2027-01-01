@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#050b14">
+<title>CJ XPlayer v.1 · Portal de Resellers y Distribuidores</title>
+<style>
+  :root{color-scheme:dark;--bg:#050b14;--card:#0e1b2e;--card2:#0a1424;--line:#243a57;--gold:#f2c66e;--cyan:#67d8f5;--txt:#f4f8fd;--muted:#9cb1c9;--ok:#4ade80;--err:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173252 0,#071120 48%,var(--bg) 100%);color:var(--txt);font:400 14.5px/1.45 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ffe2a3,#ce9846);color:#140e06;font-weight:900;font-size:17px;display:grid;place-items:center}
+  h1{margin:0;font-size:19px;color:#fff7e0}
+  small{color:var(--muted)}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1.5px solid rgba(242,198,110,.32);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#091526;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .kpi strong{display:block;font-size:22px;color:#ffe6a8;margin-top:2px}
+  .tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .tab{padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#0a1526;color:#d6e3f5;font-weight:800;font-size:13px;cursor:pointer}
+  .tab.active{background:linear-gradient(145deg,#3f2f12,#1c2a40);border-color:var(--gold);color:#ffe6a8}
+  label{display:block;font-size:12.5px;font-weight:700;color:#cfe0f2;margin:10px 0 4px}
+  input,select{width:100%;padding:11px 12px;border-radius:11px;border:1.5px solid #2b4463;background:#07111e;color:#fff;font-size:14.5px;outline:none;font-family:inherit}
+  input:focus,select:focus{border-color:var(--gold)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:600px){.row2{grid-template-columns:1fr}}
+  .btn{padding:11px 16px;border-radius:12px;border:1.5px solid rgba(242,198,110,.45);background:#102036;color:#f4f8fd;font-size:13.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.gold{background:linear-gradient(135deg,#ffe2a3,#cf963b);color:#140e06;border-color:#fff0c2}
+  .btn.ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041a0c;border-color:#86efac}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:11px;font-size:13px;display:none}
+  .msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.5);color:#bbf7d0}
+  .msg.err{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+  .msg.info{display:block;background:rgba(103,216,245,.12);border:1px solid rgba(103,216,245,.45);color:#cffafe}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#081220;border:1px solid #223854;margin-top:8px}
+  .pill{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+  .pill.av{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(74,222,128,.45)}
+  .pill.used{background:rgba(148,163,184,.15);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
+  pre{background:#060f1c;border:1px solid #223854;border-radius:12px;padding:12px;overflow-x:auto;font-size:12px;color:#bae6fd;margin:8px 0}
+  .hidden{display:none !important}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="badge">CJ</div>
+      <div>
+        <h1>Portal de Resellers · CJ XPlayer v.1</h1>
+        <small>Activaciones 24/7 por meses y anual · Reproductor 100% neutral</small>
+      </div>
+    </div>
+    <div id="topActions" class="hidden" style="display:flex;gap:8px;align-items:center">
+      <button type="button" id="refreshBtn" class="btn sm">↻ Actualizar</button>
+      <button type="button" id="logoutBtn" class="btn sm">Salir</button>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <section id="loginSec" class="card" style="max-width:460px;margin:24px auto">
+    <strong style="font-size:16px;color:#ffe6a8">🔐 Acceso Distribuidores Autorizados</strong>
+    <p style="margin:6px 0 12px;font-size:13px;color:var(--muted)">Ingresa con el correo y contraseña asignados por administración de <b>CJ Suite v.1</b>.</p>
+    <label for="lEmail">Correo electrónico</label>
+    <input id="lEmail" type="email" placeholder="distribuidor@correo.com" autocomplete="username">
+    <label for="lPass">Contraseña</label>
+    <input id="lPass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button type="button" id="loginBtn" class="btn gold" style="width:100%;margin-top:14px">Ingresar al Panel</button>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashSec" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><span>👤 Distribuidor</span><strong id="kName" style="font-size:16px">—</strong><small id="kRole"></small></div>
+      <div class="kpi"><span>🎟️ Saldo disponible</span><strong id="kBal">0</strong><small>créditos (1 cr. = 1 mes-TV)</small></div>
+      <div class="kpi"><span>📺 TVs activados</span><strong id="kAct">0</strong><small>total histórico</small></div>
+      <div class="kpi"><span>🔗 Links disponibles</span><strong id="kVouch">0</strong><small>listos para entregar</small></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-t="act">⚡ Activar TV</button>
+      <button type="button" class="tab" data-t="links">🔗 Links Mágicos (Auto)</button>
+      <button type="button" class="tab hidden" id="tabSubsBtn" data-t="subs">👑 Sub-Resellers</button>
+      <button type="button" class="tab" data-t="api">🔌 API / Historial</button>
+    </div>
+
+    <!-- TAB 1: ACTIVAR TV DIRECTO -->
+    <div id="pane_act" class="card">
+      <strong style="font-size:15.5px;color:#ffe6a8">⚡ Activar TV al instante (2 segundos)</strong>
+      <p style="margin:5px 0 10px;font-size:12.8px;color:var(--muted)">Escribe el código numérico de 6 u 8 dígitos que aparece en <b>CJ XPlayer v.1</b> del televisor del cliente (Fire TV, Vega OS, Android TV, LG, Samsung o Windows):</p>
+      <div class="row2">
+        <div>
+          <label for="actCode">Código del TV (6 u 8 dígitos)</label>
+          <input id="actCode" type="text" inputmode="numeric" maxlength="10" placeholder="Ej: 577011">
+        </div>
+        <div>
+          <label for="actMonths">Duración a acreditar</label>
+          <select id="actMonths">
+            <option value="1">1 mes (1 crédito)</option>
+            <option value="3">3 meses (3 créditos)</option>
+            <option value="6">6 meses (6 créditos)</option>
+            <option value="12">1 año · 12 meses (12 créditos)</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" id="actBtn" class="btn gold" style="margin-top:14px">⚡ Activar TV ahora</button>
+      <div id="actMsg" class="msg"></div>
+    </div>
+
+    <!-- TAB 2: LINKS MAGICOS -->
+    <div id="pane_links" class="card hidden">
+      <strong style="font-size:15.5px;color:#ffe6a8">🔗 Generar Links Mágicos de 1 solo uso (100% automático)</strong>
+      <p style="margin:5px 0 10px;font-size:12.8px;color:var(--muted)">Envía 1 link a tu cliente por WhatsApp. <b>El cliente solo escribe el código de su TV y se activa solo 24/7</b> sin que tengas que pedirle nada. Cada link sirve para 1 solo TV.</p>
+      <div class="row2">
+        <div>
+          <label for="vMonths">Duración de cada link</label>
+          <select id="vMonths">
+            <option value="1">1 mes (1 crédito c/u)</option>
+            <option value="3">3 meses (3 créditos c/u)</option>
+            <option value="6">6 meses (6 créditos c/u)</option>
+            <option value="12">1 año · 12 meses (12 créditos c/u)</option>
+          </select>
+        </div>
+        <div>
+          <label for="vCount">Cantidad de links a generar (1–50)</label>
+          <input id="vCount" type="number" min="1" max="50" value="1">
+        </div>
+      </div>
+      <button type="button" id="genVouchBtn" class="btn ok" style="margin-top:14px">🔗 Generar Links Mágicos</button>
+      <div id="vMsg" class="msg"></div>
+      <div id="vList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- TAB 3: SUB-RESELLERS (SOLO MASTER) -->
+    <div id="pane_subs" class="card hidden">
+      <strong style="font-size:15.5px;color:#ffe6a8">👑 Mis Sub-Resellers (Cuenta Master)</strong>
+      <p style="margin:5px 0 10px;font-size:12.8px;color:var(--muted)">Crea sub-cuentas para tu equipo y transfiéreles créditos desde tu saldo Master al instante:</p>
+      <div class="row2">
+        <div><label for="sName">Nombre del sub-reseller</label><input id="sName" type="text" placeholder="Ej: Carlos M."></div>
+        <div><label for="sEmail">Correo de acceso</label><input id="sEmail" type="email" placeholder="sub@correo.com"></div>
+      </div>
+      <div class="row2">
+        <div><label for="sPass">Contraseña inicial (mín. 6)</label><input id="sPass" type="text" placeholder="Clave segura"></div>
+        <div><label for="sCred">Créditos iniciales (de tu saldo)</label><input id="sCred" type="number" min="0" value="0"></div>
+      </div>
+      <button type="button" id="createSubBtn" class="btn gold" style="margin-top:12px">➕ Crear Sub-Reseller</button>
+      <div id="subMsg" class="msg"></div>
+      <div id="subList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- TAB 4: API & HISTORIAL -->
+    <div id="pane_api" class="card hidden">
+      <strong style="font-size:15.5px;color:#ffe6a8">🔌 Integración Automática (API para bots / paneles propios)</strong>
+      <p style="margin:5px 0 8px;font-size:12.8px;color:var(--muted)">Tu API Key privada (no la compartas públicamente):</p>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="apiKeyBox" type="text" readonly>
+        <button type="button" id="copyKeyBtn" class="btn sm gold">📋 Copiar</button>
+      </div>
+      <pre id="apiExample"></pre>
+      <strong style="font-size:14.5px;color:#ffe6a8;display:block;margin-top:16px">🧾 Últimos movimientos de saldo</strong>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    CJ XPlayer v.1 es un reproductor multimedia 100% neutral (no incluye ni vende listas ni contenido).<br>
+    Soporte distribuidores: <a href="https://wa.me/593985797412" style="color:var(--gold);text-decoration:none;font-weight:700">WhatsApp +593 98 579 7412</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const SB='https://ggivzmpgefkqvpkezsjo.supabase.co';
+  const KEY='sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
+  const SESS='cj_reseller_api_key_v1';
+  const $=id=>document.getElementById(id);
+  let state=null;
+
+  function msg(id,txt,cls){const el=$(id);if(!el)return;if(!txt){el.className='msg';el.textContent='';return;}el.textContent=txt;el.className='msg '+(cls||'info');}
+  function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+  async function rpc(fn,body){
+    const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    return await r.json().catch(()=>({ok:false,error:'Error de red'}));
+  }
+  function magicUrl(code){return 'https://cj-suite.pages.dev/activar/?v='+encodeURIComponent(code);}
+
+  function render(){
+    if(!state||!state.reseller)return;
+    const r=state.reseller;
+    $('loginSec').classList.add('hidden');
+    $('dashSec').classList.remove('hidden');
+    $('topActions').classList.remove('hidden');
+    $('kName').textContent=r.name;
+    $('kRole').textContent=(r.role==='master'?'👑 Master Reseller':'🤝 Reseller')+' · '+r.email;
+    $('kBal').textContent=String(r.credits_balance||0);
+    $('kAct').textContent=String(r.total_activations||0);
+    const vouchers=Array.isArray(state.vouchers)?state.vouchers:[];
+    $('kVouch').textContent=String(vouchers.filter(v=>v.status==='available').length);
+    $('tabSubsBtn').classList.toggle('hidden',r.role!=='master');
+    $('apiKeyBox').value=r.api_key||'';
+    $('apiExample').textContent=
+`// Ejemplo 1: Generar 1 Link Mágico de 1 mes (POST JSON)
+fetch('${SB}/rest/v1/rpc/cj_reseller_generate_vouchers', {
+  method: 'POST',
+  headers: { 'apikey': '${KEY}', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ p_api_key: '${r.api_key}', p_months: 1, p_count: 1 })
+});
+// Respuesta: { ok: true, codes: ["CJ-XXXX-XXXX"], credits_balance: ... }
+// Link para tu cliente: https://cj-suite.pages.dev/activar/?v=CJ-XXXX-XXXX`;
+
+    // Render vouchers
+    const vl=$('vList');vl.innerHTML='';
+    if(!vouchers.length){vl.innerHTML='<small>Aún no has generado links mágicos.</small>';}
+    vouchers.forEach(v=>{
+      const url=magicUrl(v.code);
+      const div=document.createElement('div');div.className='item';
+      const stBadge=v.status==='available'?'<span class="pill av">Disponible</span>':'<span class="pill used">Usado'+(v.redeemed_short_code?' · TV #'+esc(v.redeemed_short_code):'')+'</span>';
+      div.innerHTML='<div><strong>'+esc(v.code)+'</strong> · '+v.months+' mes(es) '+stBadge+'<br><small>'+esc(url)+'</small></div>';
+      if(v.status==='available'){
+        const act=document.createElement('div');act.style.cssText='display:flex;gap:6px';
+        const bc=document.createElement('button');bc.className='btn sm gold';bc.textContent='📋 Copiar link';
+        bc.onclick=()=>{navigator.clipboard.writeText(url);msg('vMsg','✅ Link copiado: '+url,'ok');};
+        const bw=document.createElement('button');bw.className='btn sm ok';bw.textContent='💬 WhatsApp';
+        bw.onclick=()=>{const txt='✅ Activa tu reproductor CJ XPlayer v.1 ('+v.months+' mes/es) aquí solo escribiendo el código de tu TV:\n'+url;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
+        act.append(bc,bw);div.appendChild(act);
+      }
+      vl.appendChild(div);
+    });
+
+    // Render sub-resellers
+    const sl=$('subList');sl.innerHTML='';
+    const subs=Array.isArray(state.sub_resellers)?state.sub_resellers:[];
+    if(!subs.length){sl.innerHTML='<small>Todavía no has creado sub-resellers.</small>';}
+    subs.forEach(s=>{
+      const div=document.createElement('div');div.className='item';
+      div.innerHTML='<div><strong>'+esc(s.name)+'</strong> <small>('+esc(s.email)+')</small><br><small>🎟️ Saldo: <b>'+s.credits_balance+'</b> cr. · 📺 Activados: '+s.total_activations+'</small></div>';
+      const b=document.createElement('button');b.className='btn sm gold';b.textContent='➕ Transferir créditos';
+      b.onclick=async()=>{
+        const raw=prompt('¿Cuántos créditos transferir de tu saldo Master a '+s.name+'?','10');
+        const n=parseInt(raw||'0',10);if(!n||n<=0)return;
+        const res=await rpc('cj_reseller_transfer_credits',{p_api_key:r.api_key,p_sub_id:s.id,p_credits:n});
+        if(res&&res.ok){msg('subMsg','✅ Transferidos '+n+' créditos a '+s.name,'ok');loadDash(r.api_key);}
+        else msg('subMsg','⚠️ '+(res&&res.error||'Error'),'err');
+      };
+      div.appendChild(b);sl.appendChild(div);
+    });
+
+    // Render ledger
+    const ll=$('ledgerList');ll.innerHTML='';
+    const led=Array.isArray(state.ledger)?state.ledger:[];
+    if(!led.length){ll.innerHTML='<small>Sin movimientos registrados todavía.</small>';}
+    led.forEach(l=>{
+      const div=document.createElement('div');div.className='item';
+      const d=l.credits_delta>=0?('+'+l.credits_delta):String(l.credits_delta);
+      div.innerHTML='<div><strong>'+esc(l.ref_note||l.action)+'</strong><br><small>'+new Date(l.created_at).toLocaleString('es-EC')+'</small></div><div><strong style="color:'+(l.credits_delta>=0?'#86efac':'#fde68a')+'">'+d+' cr.</strong> <small>(Saldo: '+l.balance_after+')</small></div>';
+      ll.appendChild(div);
+    });
+  }
+
+  async function loadDash(apiKey){
+    const res=await rpc('cj_reseller_dashboard',{p_api_key:apiKey});
+    if(res&&res.ok){state=res;localStorage.setItem(SESS,apiKey);render();}
+    else{localStorage.removeItem(SESS);$('dashSec').classList.add('hidden');$('topActions').classList.add('hidden');$('loginSec').classList.remove('hidden');}
+  }
+
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+      ['act','links','subs','api'].forEach(k=>$('pane_'+k).classList.toggle('hidden',t.dataset.t!==k));
+    };
+  });
+
+  $('loginBtn').onclick=async()=>{
+    msg('loginMsg','⏳ Verificando acceso…','info');
+    const res=await rpc('cj_reseller_login',{p_email:$('lEmail').value,p_password:$('lPass').value});
+    if(res&&res.ok&&res.reseller){state=res;localStorage.setItem(SESS,res.reseller.api_key);msg('loginMsg','','');render();}
+    else msg('loginMsg','⚠️ '+(res&&res.error||'Acceso denegado'),'err');
+  };
+  $('refreshBtn').onclick=()=>{const k=localStorage.getItem(SESS);if(k)loadDash(k);};
+  $('logoutBtn').onclick=()=>{localStorage.removeItem(SESS);state=null;$('dashSec').classList.add('hidden');$('topActions').classList.add('hidden');$('loginSec').classList.remove('hidden');};
+  $('copyKeyBtn').onclick=()=>{navigator.clipboard.writeText($('apiKeyBox').value);alert('✅ API Key copiada');};
+
+  $('actBtn').onclick=async()=>{
+    if(!state||!state.reseller)return;
+    msg('actMsg','⏳ Activando TV…','info');
+    const res=await rpc('cj_reseller_activate_tv',{p_api_key:state.reseller.api_key,p_short_code:$('actCode').value,p_months:parseInt($('actMonths').value,10)});
+    if(res&&res.ok){
+      $('actCode').value='';
+      msg('actMsg','✅ TV #'+res.short_code+' activado por '+res.months+' mes(es) (vigente hasta '+new Date(res.expires_at).toLocaleDateString('es-EC')+').','ok');
+      loadDash(state.reseller.api_key);
+    }else msg('actMsg','⚠️ '+(res&&res.error||'No se pudo activar'),'err');
+  };
+
+  $('genVouchBtn').onclick=async()=>{
+    if(!state||!state.reseller)return;
+    msg('vMsg','⏳ Generando links mágicos…','info');
+    const res=await rpc('cj_reseller_generate_vouchers',{p_api_key:state.reseller.api_key,p_months:parseInt($('vMonths').value,10),p_count:parseInt($('vCount').value||'1',10)});
+    if(res&&res.ok){
+      msg('vMsg','✅ Generados '+res.codes.length+' link(s) único(s) de '+res.months+' mes(es).','ok');
+      loadDash(state.reseller.api_key);
+    }else msg('vMsg','⚠️ '+(res&&res.error||'Error generando links'),'err');
+  };
+
+  $('createSubBtn').onclick=async()=>{
+    if(!state||!state.reseller)return;
+    msg('subMsg','⏳ Creando sub-reseller…','info');
+    const res=await rpc('cj_reseller_create_sub',{p_api_key:state.reseller.api_key,p_name:$('sName').value,p_email:$('sEmail').value,p_password:$('sPass').value,p_phone:'',p_initial_credits:parseInt($('sCred').value||'0',10)});
+    if(res&&res.ok){
+      $('sName').value='';$('sEmail').value='';$('sPass').value='';$('sCred').value='0';
+      msg('subMsg','✅ Sub-reseller creado correctamente.','ok');
+      loadDash(state.reseller.api_key);
+    }else msg('subMsg','⚠️ '+(res&&res.error||'Error creando sub-reseller'),'err');
+  };
+
+  const saved=localStorage.getItem(SESS);
+  if(saved)loadDash(saved);
+})();
+</script>
+</body>
+</html>
