@@ -641,7 +641,7 @@
             ?(testPayMode?(lang==='en'?'🧪 Pay USD '+priceDot()+' with PayPhone (Sandbox $0)':'🧪 Pagar USD '+priceDot()+' con PayPhone (Simulación $0 reales)'):(lang==='en'?'💳 Pay USD '+priceDot()+' with PayPhone (Instant)':'💳 Pagar USD '+priceDot()+' con PayPhone (Automático)'))
             :(lang==='en'?'🏦 Submit Bank Transfer Receipt':'🏦 Enviar comprobante de transferencia para validar'))
           :T[lang].submit));
-    const platLblLive=(livePricing&&livePricing.functional_platforms_label)||'Android, Windows PC y Web';
+    const platLblLive=(livePricing&&livePricing.functional_platforms_label)||'Android, Fire TV y Windows PC';
     $('betaNote').innerHTML=lang==='en'
       ?('✅ Operational on '+platLblLive+' · Official downloads: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · TV Downloader code: <b style="color:#ffe29b">9289580</b>')
       :('✅ Operativo en '+platLblLive+' · Descargas oficiales: <a href="https://cj-suite.pages.dev/descargas/" style="color:#7ddcf5;font-weight:700">cj-suite.pages.dev/descargas/</a> · Código Downloader TV: <b style="color:#ffe29b">9289580</b>');
@@ -769,15 +769,50 @@
     const email2=($('billingEmail2')?.value||'').trim().toLowerCase();
     const address=($('billingAddress')?.value||'').trim();
     const city=($('billingCity')?.value||'').trim();
-    function validEcCedula(c){if(!/^\d{10}$/.test(c))return false;const pr=parseInt(c.slice(0,2),10);if(pr<1||(pr>24&&pr!==30))return false;if(parseInt(c[2],10)>=6)return false;const k=[2,1,2,1,2,1,2,1,2];let s=0;for(let i=0;i<9;i++){let v=parseInt(c[i],10)*k[i];if(v>=10)v-=9;s+=v;}return ((10-(s%10))%10)===parseInt(c[9],10);}
+    function validEcCedula(c){if(!/^\d{10}$/.test(c))return false;if(/^(\d)\1{9}$/.test(c))return false;const pr=parseInt(c.slice(0,2),10);if(pr<1||(pr>24&&pr!==30))return false;if(parseInt(c[2],10)>=6)return false;const k=[2,1,2,1,2,1,2,1,2];let s=0;for(let i=0;i<9;i++){let v=parseInt(c[i],10)*k[i];if(v>=10)v-=9;s+=v;}return ((10-(s%10))%10)===parseInt(c[9],10);}
+    function validRealName(n){
+      if(/\d/.test(n))return false;
+      const parts=n.split(/\s+/).filter(Boolean);
+      if(parts.length<2)return false;
+      const bad=/^(test|prueba|asdf|qwer|zxcv|admin|usuario|cliente|anonimo|fake|xxx|zzz|aaa|bbb|ccc|nnn|sin|nombre|apellido)$/i;
+      for(const w of parts){
+        const clean=w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ'-]/g,'');
+        if(clean.length<2)return false;
+        if(/(.)\1{3,}/i.test(clean))return false;
+        if(bad.test(clean))return false;
+      }
+      return true;
+    }
+    function validRealPhone(d){
+      if(d.length<8||d.length>15)return false;
+      if(/^(\d)\1+$/.test(d))return false;
+      if('01234567890123456789'.includes(d)||'98765432109876543210'.includes(d))return false;
+      if(new Set(d.split('')).size<4)return false;
+      if(d.startsWith('09')&&d.length!==10)return false;
+      if(d.startsWith('5939')&&d.length!==12)return false;
+      return true;
+    }
+    function validRealDoc(c){
+      if(c.length<5)return false;
+      if(/^(.)\1+$/.test(c))return false;
+      if('0123456789012345'.includes(c)||'9876543210'.includes(c))return false;
+      return new Set(c.toLowerCase().split('')).size>=3;
+    }
+    function validRealEmail(em){
+      if(!/^[a-z0-9._%+-]{2,}@[a-z0-9.-]{3,}\.[a-z]{2,10}$/i.test(em))return false;
+      const [loc,dom]=em.split('@');
+      if(/^(test|prueba|fake|asdf|qwer|ejemplo|example|none|sin|correo)$/i.test(loc))return false;
+      if(/(mailinator|yopmail|tempmail|guerrillamail|10minutemail|trashmail|sharklasers|dispostable|example\.com|test\.com|asdf\.|fake\.)/i.test(dom))return false;
+      return true;
+    }
     if(!founderLoaded&&!testPayMode){showMsg(lang==='en'?'⏳ Checking Founder availability, please wait 1 second…':'⏳ Verificando disponibilidad de Fundadores, espera un segundo…','ok');return;}
     if(code.length!==6){showMsg(L.errCode,'err');return;}
-    if(name.length<3){showMsg(L.errName,'err');$('clientName').focus();return;}
-    if(phoneDigits.length<8){showMsg(L.errPhone,'err');$('clientPhone').focus();return;}
+    if(!validRealName(name)){showMsg(lang==='en'?'Please enter your real full name (First and Last name, letters only).':'Ingresa tu nombre y apellido reales (mínimo 2 palabras, sin números ni textos de prueba).','err');$('clientName').focus();return;}
+    if(!validRealPhone(phoneDigits)){showMsg(lang==='en'?'Please enter a valid active WhatsApp / phone number.':'Ingresa un número de WhatsApp real y válido (ej. 098XXXXXXX o con código de país).','err');$('clientPhone').focus();return;}
     if(idType==='cedula'&&(!isFounderFlow&&country==='EC'||isFounderFlow)&&!validEcCedula(docClean)){showMsg(isFounderFlow?'Cédula ecuatoriana inválida (verifica los 10 dígitos o cambia el tipo a Pasaporte / Identificación extranjera).':'Cédula ecuatoriana inválida (verifica los 10 dígitos). Sin datos de facturación válidos no se procesa el pago.','err');$('clientDoc').focus();return;}
-    if(idType==='ruc'&&(!/^\d{13}$/.test(docClean)||docClean.endsWith('000'))){showMsg('RUC ecuatoriano inválido (debe tener 13 dígitos).','err');$('clientDoc').focus();return;}
-    if(docClean.length<5){showMsg(lang==='en'?'Please enter your National ID / Passport (at least 5 characters).':'Ingresa tu número de cédula, RUC o pasaporte (mínimo 5 caracteres).','err');$('clientDoc').focus();return;}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showMsg(isFounderFlow?'Ingresa un correo electrónico válido para registrar tu licencia.':'Ingresa un correo electrónico válido para facturación.','err');$('billingEmail').focus();return;}
+    if(idType==='ruc'&&(!/^\d{13}$/.test(docClean)||docClean.endsWith('000')||!validRealDoc(docClean))){showMsg('RUC ecuatoriano inválido (debe tener 13 dígitos reales).','err');$('clientDoc').focus();return;}
+    if(!validRealDoc(docClean)){showMsg(lang==='en'?'Please enter a valid National ID / Passport (at least 5 real characters).':'Ingresa un número real de cédula, RUC o pasaporte (sin secuencias falsas).','err');$('clientDoc').focus();return;}
+    if(!validRealEmail(email)){showMsg(isFounderFlow?'Ingresa un correo electrónico real y válido (no correos temporales ni de prueba).':'Ingresa un correo electrónico real y válido para facturación.','err');$('billingEmail').focus();return;}
     if(email!==email2){showMsg('La confirmación de correo electrónico no coincide.','err');$('billingEmail2').focus();return;}
     if(!isFounderFlow&&(address.length<4||city.length<2)){showMsg('Dirección y ciudad de facturación son obligatorias antes de procesar el pago.','err');$('billingAddress').focus();return;}
     const isPayphoneFlow=(kind==='activation'&&!isFounderFlow&&payMethod==='payphone');
