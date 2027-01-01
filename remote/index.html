@@ -402,7 +402,7 @@
   let activeDev=null;
   let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
   let touchMode='swipe';
-  let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
+  let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0, ptrInFlight=false, ptrPending=null, ptrDragging=false;
   let tvCtxId='', tvMultiView=false, tvCatStart=false;
   let tvState={playing:false,seekable:false,posMs:0,durMs:0,sec:'catalog',title:'',muted:false,fav:-1,audioTracks:[],subTracks:[],activePaneMask:0,selectedPane:0,paneTitles:{},updatedAt:0};
   let statusPollTimer=0, clockTickTimer=0, statusInFlight=false, userSeeking=false, aspectCover=false;
@@ -680,8 +680,8 @@
     if(clockTickTimer)clearInterval(clockTickTimer);
     refreshTvStatus();
     statusPollTimer=setInterval(()=>{
-      if(activeDev&&!document.hidden&&!statusInFlight&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
-    },5500);
+      if(activeDev&&!document.hidden&&!statusInFlight&&!ptrDragging&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
+    },7000);
     clockTickTimer=setInterval(()=>{
       if(activeDev&&tvState.playing&&tvState.seekable&&tvState.durMs>1000&&!userSeeking)renderNowPlaying();
     },1000);
@@ -735,6 +735,29 @@
 
   async function sendCmdFire(dev,cmd){
     if(!dev||!dev.channel||!dev.secret)return;
+    // Cola single-flight para PTR:: evita que peticiones HTTP paralelas lleguen desordenadas y provoquen saltos hacia atrás
+    if(cmd.startsWith('PTR:')){
+      ptrPending={dev,cmd};
+      if(ptrInFlight)return;
+      ptrInFlight=true;
+      try{
+        while(ptrPending){
+          const job=ptrPending;
+          ptrPending=null;
+          try{
+            const nonce=randomHex(16);
+            const sig=await hmacSign(job.dev.secret,nonce,job.cmd);
+            const ch=String(job.dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+            if(ch.length>=4){
+              await rpc('cj_relay_enqueue',{p_channel:ch,p_kind:'CMD',p_payload:nonce+'|'+sig+'|'+job.cmd});
+            }
+          }catch(_){}
+        }
+      }finally{
+        ptrInFlight=false;
+      }
+      return;
+    }
     try{
       const nonce=randomHex(16);
       const sig=await hmacSign(dev.secret,nonce,cmd);
@@ -1002,6 +1025,8 @@
       const cmd=(click?'PTR_CLICK:':'PTR:')+x+':'+y;
       ptrLastSent=Date.now();
       if(click){
+        ptrPending=null;
+        if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
         sendCmdRaw(activeDev,cmd,true).then(r=>{
           setMsg('ctrlMsg',r.ok?'✅ Clic enviado al TV.':'⚠️ El TV no respondió al clic.',r.ok?'ok':'err');
         });
@@ -1013,7 +1038,7 @@
       if(!activeDev)return;
       e.preventDefault();
       try{area.setPointerCapture(e.pointerId);}catch(_){}
-      sx=lx=e.clientX; sy=ly=e.clientY; moved=false;
+      sx=lx=e.clientX; sy=ly=e.clientY; moved=false; ptrDragging=(touchMode==='ptr');
       if(touchMode==='ptr'){
         // Trackpad relativo: NO sobrescribir ptrX/ptrY al bajar el dedo (así al tocar en el centro hace clic donde dejaste el cursor)
         dot.style.display='block';
@@ -1035,11 +1060,11 @@
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
-        if(Date.now()-ptrLastSent>=90){
+        if(Date.now()-ptrLastSent>=75){
           if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
           sendPtrNow(false);
         }else if(!ptrTimer){
-          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},95);
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},80);
         }
       }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
         e.preventDefault();
@@ -1056,6 +1081,7 @@
       }
     });
     area.addEventListener('pointerup',e=>{
+      ptrDragging=false;
       if(!activeDev)return;
       if(!moved){
         if(navigator.vibrate)try{navigator.vibrate(16);}catch(_){}
@@ -1067,8 +1093,11 @@
             setMsg('ctrlMsg',r.ok?'✅ OK enviado al TV.':'⚠️ Sin respuesta del TV.',r.ok?'ok':'err');
           });
         }
+      }else if(touchMode==='ptr'){
+        sendPtrNow(false);
       }
     });
+    area.addEventListener('pointercancel',()=>{ptrDragging=false;});
   })();
   $('switchTvBtn').onclick=()=>{
     $('padSec').classList.add('hidden');
@@ -1080,10 +1109,14 @@
   };
 
   // Remote buttons
+  const noStatusRefreshCmds=new Set(['UP','DOWN','LEFT','RIGHT','VOL_UP','VOL_DOWN','SCROLL_UP','SCROLL_DOWN','PTR_HIDE']);
   document.querySelectorAll('[data-cmd]').forEach(btn=>{
     btn.onclick=async()=>{
-      await sendButtonCmd(btn.dataset.cmd,btn.textContent.trim());
-      setTimeout(()=>{if(activeDev)refreshTvStatus();},450);
+      const cmd=btn.dataset.cmd;
+      await sendButtonCmd(cmd,btn.textContent.trim());
+      if(!noStatusRefreshCmds.has(cmd)){
+        setTimeout(()=>{if(activeDev&&!ptrDragging)refreshTvStatus();},450);
+      }
     };
   });
   $('refreshNowBtn').onclick=()=>refreshTvStatus();
