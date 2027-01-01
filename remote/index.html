@@ -404,7 +404,9 @@
   let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
   let touchMode='swipe';
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0, ptrInFlight=false, ptrPending=null, ptrDragging=false;
-  let ws=null, wsChannel='', wsJoined=false, wsTvReady=false, wsRefSeq=1, wsHbTimer=0, wsReconnTimer=0;
+  let ws=null, wsChannel='', wsJoined=false, wsTvReady=false, wsRefSeq=1, wsHbTimer=0, wsReconnTimer=0, wsIdleSleeping=false;
+  let lastUserActionAt=Date.now();
+  const IDLE_SLEEP_MS=5*60*1000;
   const wsWaiters=new Map();
   let tvCtxId='', tvMultiView=false, tvCatStart=false;
   let tvState={playing:false,seekable:false,posMs:0,durMs:0,sec:'catalog',title:'',muted:false,fav:-1,audioTracks:[],subTracks:[],activePaneMask:0,selectedPane:0,paneTitles:{},updatedAt:0};
@@ -461,11 +463,20 @@
     return await r.json().catch(()=>null);
   }
 
+  function touchUserActivity(){
+    lastUserActionAt=Date.now();
+    if(wsIdleSleeping&&activeDev){
+      wsIdleSleeping=false;
+      ensureRealtimeWs(activeDev.channel);
+      setPill(true,'Conectado');
+      updateSubBadge();
+    }
+  }
   function updateSubBadge(){
     if(!activeDev)return;
     const sub=$('activeTvSub');
     if(!sub)return;
-    const modeTxt=(wsJoined&&wsTvReady)?'⚡ Tiempo real WebSocket':'Canal cifrado HMAC';
+    const modeTxt=wsIdleSleeping?'En reposo (0 conexiones) · toca para reconectar':((wsJoined&&wsTvReady)?'⚡ Tiempo real WebSocket':'Canal cifrado HMAC');
     sub.textContent='Canal: '+activeDev.channel+(activeDev.ip?' · LAN '+activeDev.ip:'')+' · '+modeTxt;
   }
 
@@ -790,16 +801,30 @@
     if(clockTickTimer)clearInterval(clockTickTimer);
     refreshTvStatus();
     statusPollTimer=setInterval(()=>{
-      if(activeDev&&!document.hidden&&!statusInFlight&&!ptrDragging&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
+      if(!activeDev||document.hidden||$('padSec').classList.contains('hidden'))return;
+      if(Date.now()-lastUserActionAt>=IDLE_SLEEP_MS){
+        if(!wsIdleSleeping){
+          wsIdleSleeping=true;
+          closeRealtimeWs();
+          setPill(false,'En reposo');
+          updateSubBadge();
+        }
+        return;
+      }
+      if(!statusInFlight&&!ptrDragging)refreshTvStatus();
     },7000);
     clockTickTimer=setInterval(()=>{
       if(activeDev&&tvState.playing&&tvState.seekable&&tvState.durMs>1000&&!userSeeking)renderNowPlaying();
     },1000);
   }
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&activeDev&&!$('padSec').classList.contains('hidden')){
+    if(document.hidden){
+      closeRealtimeWs();
+      return;
+    }
+    if(activeDev&&!$('padSec').classList.contains('hidden')){
       statusInFlight=false;
-      ensureRealtimeWs(activeDev.channel);
+      touchUserActivity();
       refreshTvStatus();
     }
   });
@@ -905,6 +930,7 @@
   async function sendButtonCmd(cmd,label){
     const msgId='ctrlMsg';
     if(!activeDev){setMsg(msgId,'Vincula primero tu TV.','err');return;}
+    touchUserActivity();
     if(navigator.vibrate)try{navigator.vibrate(14);}catch(_){}
     setMsg(msgId,'⏳ Enviando '+(label||cmd)+'…','info');
     const r=await sendCmdRaw(activeDev,cmd,false);
@@ -1155,6 +1181,7 @@
     }
     area.addEventListener('pointerdown',e=>{
       if(!activeDev)return;
+      touchUserActivity();
       e.preventDefault();
       try{area.setPointerCapture(e.pointerId);}catch(_){}
       sx=lx=e.clientX; sy=ly=e.clientY; moved=false; ptrDragging=(touchMode==='ptr');
@@ -1239,7 +1266,7 @@
       }
     };
   });
-  $('refreshNowBtn').onclick=()=>refreshTvStatus();
+  $('refreshNowBtn').onclick=()=>{touchUserActivity();refreshTvStatus();};
   $('nowSeek').addEventListener('input',()=>{
     userSeeking=true;
     const pct=Number($('nowSeek').value||0);
