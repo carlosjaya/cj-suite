@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 
 const PAUSED_CODE = 149;
-const RELEASE_VERSIONS = { android: 272, windows: 247, macos: 244, tv: 1078 };
+const RELEASE_VERSIONS = { android: 273, windows: 247, macos: 244, tv: 1078 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
@@ -67,12 +67,14 @@ export async function onRequestGet(context) {
     tv_build_code: tvCode,
     ota_flags: otaFlags,
     ota_test_device_matched: testDeviceMatched,
+    relay_ws_url: '',
+    relay_ws_proto: 'phoenix',
     apk_url: 'https://cj-suite.pages.dev/apk',
     win_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe',
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'CJ XPlayer v.1 (Android 267 / Windows 247): busqueda instantanea en TV (<0.3s) con filtros Todo/TV/Peliculas/Series, puntero Magic Remote fluido sin retraso (45ms relay), QR universal CJ XRemote Web (iPhone y Android sin instalar app) y 3 modos tactiles nativos.',
+    changelog: 'CJ XPlayer v.1 (Android 273 / Windows 247): control remoto web WebSocket 50 FPS bajo demanda con auto-reposo (0 conexiones en espera), URL remota configurable y puntero trackpad preciso en esquinas.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
