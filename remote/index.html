@@ -405,7 +405,7 @@
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0;
   let tvCtxId='', tvMultiView=false, tvCatStart=false;
   let tvState={playing:false,seekable:false,posMs:0,durMs:0,sec:'catalog',title:'',muted:false,fav:-1,audioTracks:[],subTracks:[],activePaneMask:0,selectedPane:0,paneTitles:{},updatedAt:0};
-  let statusPollTimer=0, clockTickTimer=0, userSeeking=false, aspectCover=false;
+  let statusPollTimer=0, clockTickTimer=0, statusInFlight=false, userSeeking=false, aspectCover=false;
   let catSec='live', catFolder='', catOffset=0, catNext=null, catMode='items', catSeriesKey='', catSeriesTitle='', catSeason=0;
 
   function setMsg(id,txt,type){
@@ -680,12 +680,18 @@
     if(clockTickTimer)clearInterval(clockTickTimer);
     refreshTvStatus();
     statusPollTimer=setInterval(()=>{
-      if(activeDev&&!document.hidden&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
-    },4500);
+      if(activeDev&&!document.hidden&&!statusInFlight&&!$('padSec').classList.contains('hidden'))refreshTvStatus();
+    },5500);
     clockTickTimer=setInterval(()=>{
       if(activeDev&&tvState.playing&&tvState.seekable&&tvState.durMs>1000&&!userSeeking)renderNowPlaying();
     },1000);
   }
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&activeDev&&!$('padSec').classList.contains('hidden')){
+      statusInFlight=false;
+      refreshTvStatus();
+    }
+  });
   function parseStatusResp(resp){
     const raw=String(resp||'');
     const body=raw.startsWith('OK|')?raw.slice(3):raw;
@@ -716,10 +722,15 @@
     return map;
   }
   async function refreshTvStatus(){
-    if(!activeDev)return '';
-    const r=await sendCmdRaw(activeDev,'STATUS',true,4000);
-    if(r.ok&&r.resp)parseStatusResp(r.resp);
-    return tvCtxId;
+    if(!activeDev||statusInFlight)return tvCtxId;
+    statusInFlight=true;
+    try{
+      const r=await sendCmdRaw(activeDev,'STATUS',true,4000);
+      if(r.ok&&r.resp)parseStatusResp(r.resp);
+      return tvCtxId;
+    }finally{
+      statusInFlight=false;
+    }
   }
 
   async function sendCmdFire(dev,cmd){
@@ -795,7 +806,7 @@
         $('touchDot').style.left=(ptrX/100)+'%';
         $('touchDot').style.top=(ptrY/100)+'%';
         $('touchHintTitle').textContent='🖱️ Puntero 1:1 en tu TV';
-        $('touchHintSub').textContent='Arrastra para mover el cursor amarillo · Toca para hacer clic';
+        $('touchHintSub').textContent='Arrastra para mover el cursor amarillo · Toca en cualquier punto para hacer clic';
       }else{
         $('touchHintTitle').textContent='🖐️ Panel Táctil CJ XRemote';
         $('touchHintSub').textContent='Desliza ▲ ▼ ◀ ▶ para navegar · Toca para pulsar OK';
@@ -1004,9 +1015,7 @@
       try{area.setPointerCapture(e.pointerId);}catch(_){}
       sx=lx=e.clientX; sy=ly=e.clientY; moved=false;
       if(touchMode==='ptr'){
-        const rect=area.getBoundingClientRect();
-        ptrX=Math.max(0,Math.min(10000,Math.round(((e.clientX-rect.left)/rect.width)*10000)));
-        ptrY=Math.max(0,Math.min(10000,Math.round(((e.clientY-rect.top)/rect.height)*10000)));
+        // Trackpad relativo: NO sobrescribir ptrX/ptrY al bajar el dedo (así al tocar en el centro hace clic donde dejaste el cursor)
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
@@ -1026,11 +1035,11 @@
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
-        if(Date.now()-ptrLastSent>=50){
+        if(Date.now()-ptrLastSent>=90){
           if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
           sendPtrNow(false);
         }else if(!ptrTimer){
-          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},55);
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},95);
         }
       }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
         e.preventDefault();
