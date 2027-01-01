@@ -355,9 +355,12 @@
       display: flex;
       width: max-content;
       gap: 14px;
-      animation: cjMarquee 36s linear infinite;
+      animation: cjMarquee 34s linear infinite;
+      will-change: transform;
     }
-    .marquee-viewport:hover .marquee-track { animation-play-state: paused; }
+    @media (hover: hover) and (pointer: fine) {
+      .marquee-viewport:hover .marquee-track { animation-play-state: paused; }
+    }
     @keyframes cjMarquee {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
@@ -379,16 +382,26 @@
     }
     .plat-chip:hover { border-color: var(--gold); transform: translateY(-2px); }
     .plat-ico {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(240, 196, 107, 0.12);
-      border: 1px solid rgba(240, 196, 107, 0.35);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--gold2);
       display: grid;
       place-items: center;
       flex: none;
     }
+    .plat-ico.fire { background: linear-gradient(135deg, rgba(255,153,0,.26), rgba(234,88,12,.14)); border-color: rgba(255,153,0,.55); color: #ffad33; }
+    .plat-ico.vega { background: linear-gradient(135deg, rgba(56,189,248,.24), rgba(251,146,60,.2)); border-color: rgba(56,189,248,.55); color: #38bdf8; }
+    .plat-ico.play { background: linear-gradient(135deg, rgba(52,211,153,.22), rgba(59,130,246,.2)); border-color: rgba(52,211,153,.5); color: #4ade80; }
+    .plat-ico.droid { background: linear-gradient(135deg, rgba(61,220,132,.25), rgba(16,185,129,.12)); border-color: rgba(61,220,132,.55); color: #3ddc84; }
+    .plat-ico.win { background: linear-gradient(135deg, rgba(0,164,239,.26), rgba(37,99,235,.15)); border-color: rgba(56,189,248,.55); color: #38bdf8; }
+    .plat-ico.lg { background: linear-gradient(135deg, rgba(165,0,52,.34), rgba(244,63,94,.18)); border-color: rgba(244,63,94,.55); color: #fb7185; }
+    .plat-ico.sam { background: linear-gradient(135deg, rgba(20,40,160,.38), rgba(59,130,246,.22)); border-color: rgba(96,165,250,.58); color: #93c5fd; }
+    .plat-ico.mac { background: linear-gradient(135deg, rgba(226,232,240,.22), rgba(148,163,184,.12)); border-color: rgba(226,232,240,.45); color: #f1f5f9; }
+    .plat-ico.hua { background: linear-gradient(135deg, rgba(220,38,38,.3), rgba(248,113,113,.15)); border-color: rgba(248,113,113,.55); color: #fca5a5; }
+    .plat-ico.ios { background: linear-gradient(135deg, rgba(14,165,233,.28), rgba(99,102,241,.2)); border-color: rgba(125,211,252,.55); color: #7dd3fc; }
     .plat-chip strong { display: block; font-size: 14px; line-height: 1.15; color: #fff; }
     .plat-tag {
       display: inline-block;
@@ -587,7 +600,6 @@
     <div class="nav-links">
       <a href="descargas/" data-i18n="nav_dl">Descargas</a>
       <a href="#funciones" data-i18n="nav_feat">Funciones</a>
-      <a href="remote/" data-i18n="nav_remote">Control Remoto</a>
       <a href="mi-cuenta/" data-i18n="nav_acct">Mis Licencias</a>
       <a href="activar/" data-i18n="nav_act">Activar</a>
       <a href="guia/" data-i18n="nav_guide">Guía</a>
@@ -602,7 +614,6 @@
 
   <div class="mobile-drawer" id="mobileDrawer">
     <a href="descargas/" data-i18n="nav_dl">⬇️ Descargas Oficiales</a>
-    <a href="remote/" data-i18n="nav_remote">📱 Control Remoto Web</a>
     <a href="mi-cuenta/" data-i18n="nav_acct">👤 Mis Licencias y Compras</a>
     <a href="activar/" data-i18n="nav_act">⚡ Activar Licencia</a>
     <a href="guia/" data-i18n="nav_guide">📖 Guía de Uso</a>
@@ -623,7 +634,7 @@
       <div class="hero-cta">
         <a class="btn gold" href="descargas/" data-i18n="cta_download">⬇️ Descargar CJ XPlayer v.1</a>
         <a class="btn" href="mi-cuenta/" data-i18n="cta_account">👤 Mis Licencias y Compras</a>
-        <a class="btn" href="remote/" data-i18n="cta_remote">📱 Control Remoto Web</a>
+        <a class="btn" href="activar/" data-i18n="cta_activate">⚡ Activar Dispositivo</a>
       </div>
 
       <div class="dl-pill">
@@ -645,90 +656,86 @@
       <div class="marquee-track" id="marqueeTrack">
         <!-- Set 1 -->
         <a class="plat-chip" href="descargas/" data-live-plat="amazon_store">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 1-5 1-7z"/></svg></span>
+          <span class="plat-ico fire"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 2.4c.4 2.7 3.8 4.4 5.1 7.6 1 2.4.5 5.4-1.3 7.3-1.2 1.3-2.9 2.1-4.8 2.1-3.5 0-6.2-2.7-6.2-6.1 0-2.5 1.3-4.6 2.9-6.3.2 1.6.9 2.7 1.9 3.1-.3-2.6.6-5.4 2.4-7.7z"/></svg></span>
           <span><strong>Amazon Fire TV</strong><span class="plat-tag" data-i18n="st_live">● En Vivo · Appstore</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="amazon_store">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span class="plat-ico vega"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2L4 13.5h6.6L9.5 22 20 10.5h-6.6L13.5 2z"/></svg></span>
           <span><strong>Amazon Vega OS</strong><span class="plat-tag" data-i18n="st_live_vega">● En Vivo · Appstore</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="google_play">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-          <span><strong>Android TV / Google TV</strong><span class="plat-tag cyan" data-i18n="st_atv">● APK + Play Beta</span></span>
+          <span class="plat-ico play"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4.5 3.6L14.2 12 4.5 20.4c-.3-.3-.5-.8-.5-1.4V5c0-.6.2-1.1.5-1.4z" fill="#34d399"/><path d="M14.2 12l3.1-2.7 2.6 1.5c.8.5.8 1.9 0 2.4l-2.6 1.5-3.1-2.7z" fill="#fbbf24"/><path d="M4.5 3.6c.4-.4 1-.5 1.6-.2l11.2 5.9-3.1 2.7L4.5 3.6z" fill="#38bdf8"/><path d="M4.5 20.4l9.7-8.4 3.1 2.7-11.2 5.9c-.6.3-1.2.2-1.6-.2z" fill="#f87171"/></svg></span>
+          <span><strong>Google Play · Android TV</strong><span class="plat-tag gold" data-i18n="st_atv">● Prueba Cerrada</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="android">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-          <span><strong>Celular Android</strong><span class="plat-tag" data-i18n="st_free">● 100% Gratis</span></span>
+          <span class="plat-ico droid"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5l1.6-2.7a.6.6 0 1 0-1-.6l-1.6 2.8a9.2 9.2 0 0 0-9.2 0L5.8 6.2a.6.6 0 1 0-1 .6l1.6 2.7A8.3 8.3 0 0 0 3 16h18a8.3 8.3 0 0 0-3.4-6.5zM8.5 13.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span>
+          <span><strong>Android · APK Oficial</strong><span class="plat-tag" data-i18n="st_free">● En Vivo · Celular Gratis</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="windows">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span>
+          <span class="plat-ico win"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.8l8.2-1.2v7.9H3V4.8zm9.3-1.4L21 2.1v9.4h-8.7V3.4zM3 12.6h8.2v7.9L3 19.3v-6.7zm9.3 0H21v9.3l-8.7-1.3v-8z"/></svg></span>
           <span><strong>Windows PC</strong><span class="plat-tag" data-i18n="st_win">● Instalador Oficial</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="lg">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><circle cx="12" cy="10.5" r="2.5"/><path d="M8 21h8"/></svg></span>
+          <span class="plat-ico lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5v7h4.5M14.5 12h3"/><circle cx="9.2" cy="9.5" r="0.8" fill="currentColor"/></svg></span>
           <span><strong>LG webOS Smart TV</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="samsung">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M7 20h10M10 10l4 2-4 2v-4z"/></svg></span>
+          <span class="plat-ico sam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="12" rx="2.5"/><path d="M8 20h8M10 9.5l5 2-5 2v-4z" fill="currentColor"/></svg></span>
           <span><strong>Samsung Tizen TV</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="macos">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg></span>
+          <span class="plat-ico mac"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.2 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.8-1 2.4-1.9.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1zM14.5 6.4c.5-.7.9-1.6.8-2.5-.8 0-1.8.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1.1z"/></svg></span>
           <span><strong>macOS (M1–M4 / Intel)</strong><span class="plat-tag cyan" data-i18n="st_mac">● DMG Oficial</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="huawei_appgallery">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+          <span class="plat-ico hua"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1.2 12H6.2L5 8z" fill="currentColor" fill-opacity="0.22"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5c1.5 1.3 3.5 1.3 5 0"/></svg></span>
           <span><strong>Huawei AppGallery</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
         <a class="plat-chip" href="descargas/" data-live-plat="ios">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg></span>
+          <span class="plat-ico ios"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M12 7l4.2 8.5M12 7L7.8 15.5M8.5 13.2h7"/></svg></span>
           <span><strong>iPhone / iPad (iOS)</strong><span class="plat-tag gold" data-i18n="st_ios">● Próximamente App Store</span></span>
-        </a>
-        <a class="plat-chip" href="remote/">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
-          <span><strong>CJ XRemote Web</strong><span class="plat-tag" data-i18n="st_web">● Sin Instalar</span></span>
         </a>
 
         <!-- Set 2 (duplicate for seamless infinite loop) -->
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 1-5 1-7z"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="amazon_store" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico fire"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 2.4c.4 2.7 3.8 4.4 5.1 7.6 1 2.4.5 5.4-1.3 7.3-1.2 1.3-2.9 2.1-4.8 2.1-3.5 0-6.2-2.7-6.2-6.1 0-2.5 1.3-4.6 2.9-6.3.2 1.6.9 2.7 1.9 3.1-.3-2.6.6-5.4 2.4-7.7z"/></svg></span>
           <span><strong>Amazon Fire TV</strong><span class="plat-tag" data-i18n="st_live">● En Vivo · Appstore</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="amazon_store" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico vega"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2L4 13.5h6.6L9.5 22 20 10.5h-6.6L13.5 2z"/></svg></span>
           <span><strong>Amazon Vega OS</strong><span class="plat-tag" data-i18n="st_live_vega">● En Vivo · Appstore</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-          <span><strong>Android TV / Google TV</strong><span class="plat-tag cyan" data-i18n="st_atv">● APK + Play Beta</span></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="google_play" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico play"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4.5 3.6L14.2 12 4.5 20.4c-.3-.3-.5-.8-.5-1.4V5c0-.6.2-1.1.5-1.4z" fill="#34d399"/><path d="M14.2 12l3.1-2.7 2.6 1.5c.8.5.8 1.9 0 2.4l-2.6 1.5-3.1-2.7z" fill="#fbbf24"/><path d="M4.5 3.6c.4-.4 1-.5 1.6-.2l11.2 5.9-3.1 2.7L4.5 3.6z" fill="#38bdf8"/><path d="M4.5 20.4l9.7-8.4 3.1 2.7-11.2 5.9c-.6.3-1.2.2-1.6-.2z" fill="#f87171"/></svg></span>
+          <span><strong>Google Play · Android TV</strong><span class="plat-tag gold" data-i18n="st_atv">● Prueba Cerrada</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-          <span><strong>Celular Android</strong><span class="plat-tag" data-i18n="st_free">● 100% Gratis</span></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="android" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico droid"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5l1.6-2.7a.6.6 0 1 0-1-.6l-1.6 2.8a9.2 9.2 0 0 0-9.2 0L5.8 6.2a.6.6 0 1 0-1 .6l1.6 2.7A8.3 8.3 0 0 0 3 16h18a8.3 8.3 0 0 0-3.4-6.5zM8.5 13.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span>
+          <span><strong>Android · APK Oficial</strong><span class="plat-tag" data-i18n="st_free">● En Vivo · Celular Gratis</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="windows" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico win"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.8l8.2-1.2v7.9H3V4.8zm9.3-1.4L21 2.1v9.4h-8.7V3.4zM3 12.6h8.2v7.9L3 19.3v-6.7zm9.3 0H21v9.3l-8.7-1.3v-8z"/></svg></span>
           <span><strong>Windows PC</strong><span class="plat-tag" data-i18n="st_win">● Instalador Oficial</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><circle cx="12" cy="10.5" r="2.5"/><path d="M8 21h8"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="lg" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5v7h4.5M14.5 12h3"/><circle cx="9.2" cy="9.5" r="0.8" fill="currentColor"/></svg></span>
           <span><strong>LG webOS Smart TV</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M7 20h10M10 10l4 2-4 2v-4z"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="samsung" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico sam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="12" rx="2.5"/><path d="M8 20h8M10 9.5l5 2-5 2v-4z" fill="currentColor"/></svg></span>
           <span><strong>Samsung Tizen TV</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="macos" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico mac"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.2 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.8-1 2.4-1.9.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1zM14.5 6.4c.5-.7.9-1.6.8-2.5-.8 0-1.8.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1.1z"/></svg></span>
           <span><strong>macOS (M1–M4 / Intel)</strong><span class="plat-tag cyan" data-i18n="st_mac">● DMG Oficial</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="descargas/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="huawei_appgallery" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico hua"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1.2 12H6.2L5 8z" fill="currentColor" fill-opacity="0.22"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5c1.5 1.3 3.5 1.3 5 0"/></svg></span>
           <span><strong>Huawei AppGallery</strong><span class="plat-tag gold" data-i18n="st_qa">● En Revisión QA</span></span>
         </a>
-        <a class="plat-chip marquee-dup" href="remote/" aria-hidden="true" tabindex="-1">
-          <span class="plat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
-          <span><strong>CJ XRemote Web</strong><span class="plat-tag" data-i18n="st_web">● Sin Instalar</span></span>
+        <a class="plat-chip marquee-dup" href="descargas/" data-live-plat="ios" aria-hidden="true" tabindex="-1">
+          <span class="plat-ico ios"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M12 7l4.2 8.5M12 7L7.8 15.5M8.5 13.2h7"/></svg></span>
+          <span><strong>iPhone / iPad (iOS)</strong><span class="plat-tag gold" data-i18n="st_ios">● Próximamente App Store</span></span>
         </a>
       </div>
     </div>
@@ -761,8 +768,8 @@
           </div>
           <div class="vis-body">
             <h3 data-i18n="vis2_t">CJ XRemote: tu celular es el control perfecto</h3>
-            <p data-i18n="vis2_p">Mueve un puntero fluido 1:1 en tu TV, escribe con el teclado de tu teléfono, dicta búsquedas por voz o cambia de canal sin perder el control físico — desde la app o directo en el navegador.</p>
-            <div><a class="btn sm" href="remote/" data-i18n="vis2_btn">📱 Abrir Control Remoto Web</a></div>
+            <p data-i18n="vis2_p">Mueve un puntero fluido 1:1 en tu TV, escribe con el teclado de tu teléfono o dicta búsquedas por voz. Se abre de forma privada al instante solo al escanear el código QR dentro de CJ XPlayer en tu TV.</p>
+            <div><a class="btn sm" href="guia/#xremote" data-i18n="vis2_btn">📖 Cómo vincular con el QR de tu TV</a></div>
           </div>
         </article>
       </div>
@@ -847,18 +854,18 @@
 
         <div class="portal-card">
           <div>
-            <span class="eyebrow" data-i18n="p2_eye">📱 Control Remoto Web · Gratis</span>
-            <h3 data-i18n="p2_t">CJ XRemote desde cualquier navegador</h3>
-            <p data-i18n="p2_p">¿No tienes el control físico a mano? Vincula tu TV con el código en pantalla y contrólalo desde tu celular (Android o iPhone) sin instalar nada extra.</p>
+            <span class="eyebrow" data-i18n="p2_eye">📱 CJ XRemote · Acceso Exclusivo QR</span>
+            <h3 data-i18n="p2_t">Control remoto privado desde tu celular</h3>
+            <p data-i18n="p2_p">Tu control remoto se activa únicamente cuando escaneas el código QR cifrado que muestra CJ XPlayer v.1 en tu TV o PC — compatible con Android e iPhone sin instalar nada extra.</p>
             <ul class="check-list">
-              <li><span class="ok">✓</span><span data-i18n="p2_l1">Puntero táctil 1:1 en tiempo real súper fluido</span></li>
-              <li><span class="ok">✓</span><span data-i18n="p2_l2">Teclado completo para escribir búsquedas en tu TV</span></li>
-              <li><span class="ok">✓</span><span data-i18n="p2_l3">Funciona en cualquier celular o tablet sin descargas</span></li>
+              <li><span class="ok">✓</span><span data-i18n="p2_l1">Conexión privada y cifrada al escanear el QR de tu TV</span></li>
+              <li><span class="ok">✓</span><span data-i18n="p2_l2">Puntero táctil 1:1 en tiempo real + teclado móvil completo</span></li>
+              <li><span class="ok">✓</span><span data-i18n="p2_l3">Funciona en iPhone y Android sin descargas adicionales</span></li>
             </ul>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a class="btn gold" href="remote/" data-i18n="p2_b1">📱 Abrir Control Remoto</a>
-            <a class="btn" href="guia/" data-i18n="p2_b2">📖 Ver Guía de Uso</a>
+            <a class="btn gold" href="descargas/" data-i18n="p2_b1">⬇️ Descargar CJ XPlayer v.1</a>
+            <a class="btn" href="guia/#xremote" data-i18n="p2_b2">📖 Cómo escanear el QR</a>
           </div>
         </div>
       </div>
@@ -909,7 +916,6 @@
       <div class="foot-col">
         <h4 data-i18n="fcol1">Ecosistema</h4>
         <a href="descargas/" data-i18n="nav_dl">Descargas Oficiales</a>
-        <a href="remote/" data-i18n="nav_remote">Control Remoto Web</a>
         <a href="mi-cuenta/" data-i18n="nav_acct">Mis Licencias y Compras</a>
         <a href="activar/" data-i18n="nav_act">Activar Licencia</a>
         <a href="guia/" data-i18n="nav_guide">Guía de Uso</a>
@@ -976,7 +982,7 @@
       hero_sub: 'Enjoy your own authorized media and playlists across Smart TV, Android TV, Amazon Fire TV, Vega OS, LG, Samsung, Windows, macOS, and free Android Mobile — with a cinema-grade 4K interface and smooth smartphone touchpad control.',
       cta_download: '⬇️ Download CJ XPlayer v.1',
       cta_account: '👤 My Licenses & Purchases',
-      cta_remote: '📱 Open Web Remote',
+      cta_activate: '⚡ Activate Device',
       dl_label: '📺 Downloader Code (Android TV / Fire TV):',
       copy_btn: '📋 Copy',
       marquee_title: 'Built for every screen · One consistent cinema experience across platforms',
@@ -995,8 +1001,8 @@
       vis1_p: 'Clean cinema controls, 1-click audio and subtitle tracks, simultaneous Multi-Screen playback, and built-in free worldwide CJ Radio.',
       vis1_btn: '⬇️ View TV downloads',
       vis2_t: 'CJ XRemote: your phone is the ultimate remote',
-      vis2_p: 'Glide a fluid 1:1 pointer on your TV, type with your phone keyboard, or use voice search — right from the app or directly in your browser.',
-      vis2_btn: '📱 Open Web Remote',
+      vis2_p: 'Glide a fluid 1:1 pointer on your TV, type with your phone keyboard, or use voice search. Opens privately only when scanning the encrypted QR code inside CJ XPlayer on your TV.',
+      vis2_btn: '📖 How to pair via TV QR code',
       feat_eye: '⚡ CJ Suite Technology',
       feat_title: 'Everything a modern media player should deliver',
       feat_sub: 'Fast, lightweight, secure, and actively maintained across every supported platform.',
@@ -1023,14 +1029,14 @@
       p1_l3: 'Activate a new TV online with its short code in seconds',
       p1_b1: '👤 Open My Licenses',
       p1_b2: '⚡ Activate a TV',
-      p2_eye: '📱 Free Web Remote Control',
-      p2_t: 'CJ XRemote from any browser',
-      p2_p: 'Don\'t have your physical TV remote nearby? Pair with your TV\'s on-screen code and control it from Android or iPhone with zero installs.',
-      p2_l1: 'Smooth 1:1 real-time touchpad pointer on your TV',
-      p2_l2: 'Full mobile keyboard for fast TV search and typing',
-      p2_l3: 'Works on any phone or tablet directly in the browser',
-      p2_b1: '📱 Open Web Remote',
-      p2_b2: '📖 View User Guide',
+      p2_eye: '📱 CJ XRemote · Exclusive QR Access',
+      p2_t: 'Private remote control from your phone',
+      p2_p: 'Your remote activates exclusively when you scan the encrypted QR code displayed inside CJ XPlayer v.1 on your TV or PC — works on Android and iPhone with zero extra installs.',
+      p2_l1: 'Private encrypted pairing by scanning your TV QR code',
+      p2_l2: 'Smooth 1:1 real-time touchpad pointer + mobile keyboard',
+      p2_l3: 'Works on iPhone and Android directly via your camera QR scan',
+      p2_b1: '⬇️ Download CJ XPlayer v.1',
+      p2_b2: '📖 How to scan the QR',
       leg_eye: '🛡️ Official Transparency',
       leg_t: 'CJ XPlayer v.1 is strictly a standalone media player',
       leg_p: 'We build neutral media player software for playing your own files, authorized streams, or personal playlists. Users are solely responsible for ensuring the content they play complies with applicable laws.',
@@ -1066,6 +1072,16 @@
   }
   $('langBtn').onclick = () => applyLang(lang === 'es' ? 'en' : 'es');
   if (new URLSearchParams(location.search).get('lang') === 'en') applyLang('en');
+
+  // Never stay paused on mobile bfcache return
+  window.addEventListener('pageshow', () => {
+    const tr = $('marqueeTrack');
+    if (tr) {
+      tr.style.animation = 'none';
+      void tr.offsetWidth;
+      tr.style.animation = '';
+    }
+  });
 
   // Sync live marquee badges with CJ XAdmin 1-click platform switches
   fetch('https://ggivzmpgefkqvpkezsjo.supabase.co/rest/v1/rpc/get_active_pricing', {

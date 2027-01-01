@@ -124,8 +124,26 @@
     <span id="connPill" class="pill warn">● Sin vincular</span>
   </header>
 
+  <!-- PANTALLA PROMOCIONAL CUANDO SE ABRE DIRECTO SIN QR -->
+  <section id="promoGateSec" class="card hidden" style="text-align:center;border-color:rgba(240,196,107,.45)">
+    <div style="font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">🔒 Acceso exclusivo mediante código QR</div>
+    <h2 style="margin:0 0 8px;font-size:19px;color:#fff">Controla tu TV con CJ XRemote</h2>
+    <p style="margin:0 0 12px;font-size:13px;color:#cfe0f5;line-height:1.5">
+      Por seguridad, el control remoto web se activa <b>única y exclusivamente</b> cuando escaneas el código QR cifrado que muestra <b>CJ XPlayer v.1</b> en tu televisor o PC.
+    </p>
+    <img src="../assets/cj-xremote.jpg" alt="CJ XRemote control táctil en celular" style="width:100%;border-radius:14px;border:1px solid rgba(240,196,107,.35);margin-bottom:13px">
+    <div style="text-align:left;background:#081220;border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:12.8px;color:#dce8f7;line-height:1.6;margin-bottom:14px">
+      <b>Cómo abrir tu control remoto en 3 segundos:</b><br>
+      1️⃣ Abre <b>CJ XPlayer v.1</b> en tu Smart TV, Fire TV, Android TV o Windows PC.<br>
+      2️⃣ Entra a <b>Control remoto (CJ XRemote)</b>.<br>
+      3️⃣ Escanea el <b>código QR</b> con la cámara de tu celular (Android o iPhone).
+    </div>
+    <a class="btn gold" href="https://cj-suite.pages.dev/descargas/" style="display:block;text-decoration:none;margin-bottom:8px">⬇️ Descargar CJ XPlayer v.1</a>
+    <a class="btn sm" href="https://cj-suite.pages.dev/" style="display:block;text-decoration:none">🏠 Ir al Sitio Oficial CJ Suite</a>
+  </section>
+
   <!-- CONEXION / VINCULACION -->
-  <section id="pairSec" class="card">
+  <section id="pairSec" class="card hidden">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
       <strong style="font-size:15px;color:#ffe29b">📱 Vincular con tu TV / PC</strong>
       <button type="button" id="backToPadBtn" class="btn sm hidden" style="width:auto;padding:6px 11px">◀ Volver al mando</button>
@@ -1617,11 +1635,22 @@
     }
   };
 
-  // Boot: check URL hash (#CJREM1|...) first, else render saved TVs
+  // Boot: ONLY open remote when opened via valid TV QR (#CJREM1|...) OR returning user with saved TV
   renderSaved();
   const hashParsed=parseQrPayload(location.hash||'');
+  const savedTvs=loadSaved();
   if(hashParsed){
+    $('promoGateSec')?.classList.add('hidden');
+    $('pairSec')?.classList.remove('hidden');
     connectFromParsed(hashParsed);
+  }else if(savedTvs.length>0){
+    $('promoGateSec')?.classList.add('hidden');
+    $('pairSec')?.classList.remove('hidden');
+  }else{
+    $('promoGateSec')?.classList.remove('hidden');
+    $('pairSec')?.classList.add('hidden');
+    $('padSec')?.classList.add('hidden');
+    setConnPill('Solo con QR del TV','warn');
   }
 })();
 </script>
