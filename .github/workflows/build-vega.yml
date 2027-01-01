@@ -102,7 +102,7 @@ jobs:
             cp "$GITHUB_WORKSPACE/vega-build/assets/image/app_icon.png" assets/raw/app_icon.png || true
           fi
 
-          # Patch official vegaWebview template with BackHandler, EXIT_APP, Vega IAP bridge & manifest v1.0.2
+          # Patch official vegaWebview template with BackHandler, EXIT_APP, Vega IAP bridge & manifest v1.0.3
           node "$GITHUB_WORKSPACE/vega-build/scripts/patch-vega-ci.cjs"
 
           echo "=== Installing dependencies & verifying Vega Project Doctor ==="
@@ -110,8 +110,8 @@ jobs:
           npm install || (node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.dependencies['@amazon-devices/keplerscript-appstore-iap-lib'];fs.writeFileSync('package.json',JSON.stringify(p,null,2));" && npm install)
           vega project doctor
 
-          echo "=== Building Release .vpkg (build 2, v1.0.2) ==="
-          npx react-native build-vega --build-type Release --build-version 1.0.2 --build-number 2 || vega build --build-type Release --build-version 1.0.2 --build-number 2 || npm run build:release || vega build --build-type Release
+          echo "=== Building Release .vpkg (build 3, v1.0.3) ==="
+          npx react-native build-vega --build-type Release --build-version 1.0.3 --build-number 3 || vega build --build-type Release --build-version 1.0.3 --build-number 3 || npm run build:release || vega build --build-type Release
 
           echo "=== Collecting generated .vpkg files ==="
           mkdir -p "$GITHUB_WORKSPACE/vega-out"

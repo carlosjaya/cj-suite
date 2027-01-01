@@ -63,10 +63,10 @@ const __cjHandleMsg = async (ev: any, webRef: any) => {
 fs.writeFileSync(appFile, src, 'utf8');
 console.log('=== Patched ' + appFile + ' ===');
 
-// 2. Patch manifest.toml (version 1.0.2, title CJ XPlayer v.1, icon, media/network/IAP privileges)
+// 2. Patch manifest.toml (version 1.0.3, title CJ XPlayer v.1, icon, media/network/IAP privileges)
 let m = fs.readFileSync('manifest.toml', 'utf8');
 m = m.replace(/title\s*=\s*"[^"]*"/, 'title = "CJ XPlayer v.1"');
-m = m.replace(/version\s*=\s*"[^"]*"/, 'version = "1.0.2"');
+m = m.replace(/version\s*=\s*"[^"]*"/, 'version = "1.0.3"');
 if (/icon\s*=/.test(m)) {
   m = m.replace(/icon\s*=\s*"[^"]*"/, 'icon = "@image/app_icon.png"');
 } else {
@@ -92,10 +92,10 @@ if (!m.includes('IAppstoreIAPPurchaseCoreService')) {
 }
 fs.writeFileSync('manifest.toml', m, 'utf8');
 
-// 3. Patch package.json (version 1.0.2 + Vega IAP package)
+// 3. Patch package.json (version 1.0.3 + Vega IAP package)
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-pkg.version = '1.0.2';
+pkg.version = '1.0.3';
 pkg.dependencies = pkg.dependencies || {};
 pkg.dependencies['@amazon-devices/keplerscript-appstore-iap-lib'] = '~2.13.0';
 fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
-console.log('=== Patched manifest.toml & package.json (v1.0.2) ===');
+console.log('=== Patched manifest.toml & package.json (v1.0.3) ===');

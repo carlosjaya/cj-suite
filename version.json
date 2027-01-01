@@ -1,7 +1,7 @@
 ﻿{
     "version":  "v.1",
-    "updated_at":  "2027-01-01T15:52:00-05:00",
-    "android_version_code":  276,
+    "updated_at":  "2027-01-01T18:47:00-05:00",
+    "android_version_code":  277,
     "desktop_build_code":  247,
     "tv_build_code":  1078,
     "relay_ws_url":  "",
@@ -11,5 +11,5 @@
     "mac_arm_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg",
     "mac_intel_url":  "https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg",
     "descargas_url":  "https://cj-suite.pages.dev/descargas/",
-    "changelog":  "CJ XPlayer v.1 (Android 276 / Windows 247 / TV 1078): controles estilo cine unificados en vertical y horizontal (fin a botones antiguos en horizontal), botones nitidos sin recortes, y boton dorado Reproducir arriba de la sinopsis en Peliculas y Series."
+    "changelog":  "CJ XPlayer v.1 (Android 277 / Windows 247 / TV 1078): reproductor estilo cine unificado sin layouts duplicados, boton dorado Reproducir arriba de la sinopsis en Peliculas y Series, control remoto fluido y verificacion completa de tiendas."
 }
