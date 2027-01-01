@@ -395,6 +395,7 @@
 <script>
 (function(){
   const SUPABASE_URL='https://ggivzmpgefkqvpkezsjo.supabase.co';
+  const SUPABASE_WS='wss://ggivzmpgefkqvpkezsjo.supabase.co/realtime/v1/websocket';
   const SUPABASE_KEY='sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
   const STORE_KEY='cj_xremote_web_devices_v1';
   const $=id=>document.getElementById(id);
@@ -403,6 +404,8 @@
   let camStream=null, camTrack=null, hwZoomCaps=null, curZoom=1, scanRaf=0, scanning=false;
   let touchMode='swipe';
   let ptrX=5000, ptrY=5000, ptrLastSent=0, ptrTimer=0, ptrInFlight=false, ptrPending=null, ptrDragging=false;
+  let ws=null, wsChannel='', wsJoined=false, wsTvReady=false, wsRefSeq=1, wsHbTimer=0, wsReconnTimer=0;
+  const wsWaiters=new Map();
   let tvCtxId='', tvMultiView=false, tvCatStart=false;
   let tvState={playing:false,seekable:false,posMs:0,durMs:0,sec:'catalog',title:'',muted:false,fav:-1,audioTracks:[],subTracks:[],activePaneMask:0,selectedPane:0,paneTitles:{},updatedAt:0};
   let statusPollTimer=0, clockTickTimer=0, statusInFlight=false, userSeeking=false, aspectCover=false;
@@ -458,9 +461,115 @@
     return await r.json().catch(()=>null);
   }
 
+  function updateSubBadge(){
+    if(!activeDev)return;
+    const sub=$('activeTvSub');
+    if(!sub)return;
+    const modeTxt=(wsJoined&&wsTvReady)?'⚡ Tiempo real WebSocket':'Canal cifrado HMAC';
+    sub.textContent='Canal: '+activeDev.channel+(activeDev.ip?' · LAN '+activeDev.ip:'')+' · '+modeTxt;
+  }
+
+  function closeRealtimeWs(){
+    if(wsHbTimer){clearInterval(wsHbTimer);wsHbTimer=0;}
+    if(wsReconnTimer){clearTimeout(wsReconnTimer);wsReconnTimer=0;}
+    wsJoined=false;wsTvReady=false;wsChannel='';
+    if(ws){try{ws.onclose=null;ws.onerror=null;ws.onmessage=null;ws.close();}catch(_){}ws=null;}
+    wsWaiters.forEach(fn=>{try{fn(null);}catch(_){}});
+    wsWaiters.clear();
+  }
+
+  function ensureRealtimeWs(channel){
+    const ch=String(channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+    if(ch.length<4)return;
+    if(ws&&wsChannel===ch&&(ws.readyState===0||ws.readyState===1))return;
+    closeRealtimeWs();
+    wsChannel=ch;
+    const topic='realtime:cjrem:'+ch;
+    try{
+      const sock=new WebSocket(SUPABASE_WS+'?apikey='+encodeURIComponent(SUPABASE_KEY)+'&vsn=1.0.0');
+      ws=sock;
+      let joinRef='';
+      sock.onopen=()=>{
+        if(ws!==sock)return;
+        joinRef=String(wsRefSeq++);
+        sock.send(JSON.stringify({topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false}}},ref:joinRef}));
+        if(wsHbTimer)clearInterval(wsHbTimer);
+        wsHbTimer=setInterval(()=>{
+          if(ws===sock&&sock.readyState===1){
+            try{sock.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(wsRefSeq++)}));}catch(_){}
+          }
+        },22000);
+      };
+      sock.onmessage=ev=>{
+        if(ws!==sock)return;
+        let m=null;
+        try{m=JSON.parse(ev.data);}catch(_){return;}
+        if(!m)return;
+        if(m.event==='phx_reply'&&m.ref===joinRef){
+          if(m.payload&&m.payload.status==='ok'){
+            wsJoined=true;
+            updateSubBadge();
+          }
+        }else if(m.event==='broadcast'&&m.payload&&m.payload.event==='res'&&m.payload.payload){
+          const d=m.payload.payload;
+          if(!wsTvReady){wsTvReady=true;updateSubBadge();}
+          const id=String(d.id||'');
+          if(id&&wsWaiters.has(id)){
+            const resolve=wsWaiters.get(id);
+            wsWaiters.delete(id);
+            resolve(String(d.r||''));
+          }
+        }
+      };
+      const onDrop=()=>{
+        if(ws!==sock)return;
+        wsJoined=false;wsTvReady=false;
+        if(wsHbTimer){clearInterval(wsHbTimer);wsHbTimer=0;}
+        ws=null;
+        updateSubBadge();
+        if(activeDev&&activeDev.channel===ch&&!document.hidden){
+          if(wsReconnTimer)clearTimeout(wsReconnTimer);
+          wsReconnTimer=setTimeout(()=>ensureRealtimeWs(ch),1800);
+        }
+      };
+      sock.onerror=onDrop;
+      sock.onclose=onDrop;
+    }catch(_){}
+  }
+
+  function wsSendBroadcast(ch,id,kind,payload){
+    if(!ws||ws.readyState!==1||!wsJoined||wsChannel!==ch)return false;
+    try{
+      ws.send(JSON.stringify({
+        topic:'realtime:cjrem:'+ch,
+        event:'broadcast',
+        payload:{type:'broadcast',event:'req',payload:{id,k:kind,p:payload}},
+        ref:String(wsRefSeq++)
+      }));
+      return true;
+    }catch(_){return false;}
+  }
+
+  function wsRoundTrip(ch,kind,payload,timeoutMs){
+    return new Promise(resolve=>{
+      const id=randomHex(6);
+      if(!wsSendBroadcast(ch,id,kind,payload)){resolve(null);return;}
+      const t=setTimeout(()=>{
+        if(wsWaiters.has(id)){wsWaiters.delete(id);resolve(null);}
+      },timeoutMs||1800);
+      wsWaiters.set(id,val=>{clearTimeout(t);resolve(val);});
+    });
+  }
+
   async function relayRoundTrip(channel,kind,payload,maxWaitMs){
     const ch=String(channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
     if(ch.length<4)return null;
+    ensureRealtimeWs(ch);
+    if(ws&&ws.readyState===1&&wsJoined&&wsChannel===ch){
+      const wsWait=wsTvReady?Math.min(maxWaitMs||4500,4500):800;
+      const wr=await wsRoundTrip(ch,kind,payload,wsWait);
+      if(wr!==null)return wr;
+    }
     const enq=await rpc('cj_relay_enqueue',{p_channel:ch,p_kind:kind,p_payload:payload});
     if(!enq||!enq.ok||!enq.req_id)return null;
     const reqId=String(enq.req_id).trim();
@@ -577,7 +686,8 @@
     $('padSec').classList.remove('hidden');
     $('backToPadBtn').classList.remove('hidden');
     $('activeTvTitle').textContent=dev.label||('TV '+dev.channel);
-    $('activeTvSub').textContent='Canal: '+dev.channel+(dev.ip?' · LAN '+dev.ip:'')+' · Cifrado HMAC';
+    ensureRealtimeWs(dev.channel);
+    updateSubBadge();
     setPill(true,confirmed?'Conectado':'Listo');
     setMsg('ctrlMsg',confirmed?'✅ Conectado a tu TV. Ya puedes controlar CJ XPlayer desde aquí.':'','ok');
     startStatusSync();
@@ -689,6 +799,7 @@
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&activeDev&&!$('padSec').classList.contains('hidden')){
       statusInFlight=false;
+      ensureRealtimeWs(activeDev.channel);
       refreshTvStatus();
     }
   });
@@ -735,7 +846,17 @@
 
   async function sendCmdFire(dev,cmd){
     if(!dev||!dev.channel||!dev.secret)return;
-    // Cola single-flight para PTR:: evita que peticiones HTTP paralelas lleguen desordenadas y provoquen saltos hacia atrás
+    const ch=String(dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+    if(ch.length<4)return;
+    // Fast-path 50 FPS por WebSocket Broadcast (0 llamadas HTTP, 0 Postgres, círculos fluidos reales)
+    if(ws&&ws.readyState===1&&wsJoined&&wsTvReady&&wsChannel===ch){
+      try{
+        const nonce=randomHex(16);
+        const sig=await hmacSign(dev.secret,nonce,cmd);
+        if(wsSendBroadcast(ch,'','CMD',nonce+'|'+sig+'|'+cmd))return;
+      }catch(_){}
+    }
+    // Respaldo HTTP single-flight para TVs con versiones anteriores sin WebSocket
     if(cmd.startsWith('PTR:')){
       ptrPending={dev,cmd};
       if(ptrInFlight)return;
@@ -747,9 +868,9 @@
           try{
             const nonce=randomHex(16);
             const sig=await hmacSign(job.dev.secret,nonce,job.cmd);
-            const ch=String(job.dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
-            if(ch.length>=4){
-              await rpc('cj_relay_enqueue',{p_channel:ch,p_kind:'CMD',p_payload:nonce+'|'+sig+'|'+job.cmd});
+            const jch=String(job.dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
+            if(jch.length>=4){
+              await rpc('cj_relay_enqueue',{p_channel:jch,p_kind:'CMD',p_payload:nonce+'|'+sig+'|'+job.cmd});
             }
           }catch(_){}
         }
@@ -761,8 +882,6 @@
     try{
       const nonce=randomHex(16);
       const sig=await hmacSign(dev.secret,nonce,cmd);
-      const ch=String(dev.channel||'').trim().toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,64);
-      if(ch.length<4)return;
       rpc('cj_relay_enqueue',{p_channel:ch,p_kind:'CMD',p_payload:nonce+'|'+sig+'|'+cmd}).catch(()=>{});
     }catch(_){}
   }
@@ -1060,11 +1179,12 @@
         dot.style.display='block';
         dot.style.left=(ptrX/100)+'%';
         dot.style.top=(ptrY/100)+'%';
-        if(Date.now()-ptrLastSent>=75){
+        const minGap=(ws&&ws.readyState===1&&wsJoined&&wsTvReady)?20:75;
+        if(Date.now()-ptrLastSent>=minGap){
           if(ptrTimer){clearTimeout(ptrTimer);ptrTimer=0;}
           sendPtrNow(false);
         }else if(!ptrTimer){
-          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},80);
+          ptrTimer=setTimeout(()=>{ptrTimer=0;sendPtrNow(false);},minGap+4);
         }
       }else if(totalDist>=38&&Date.now()-lastSwipeAt>=240){
         e.preventDefault();
