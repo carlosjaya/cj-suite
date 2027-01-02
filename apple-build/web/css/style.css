@@ -277,11 +277,10 @@ aside h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:va
 }
 .cj-topbar{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:14px 152px 14px 28px;
+  padding:14px 24px 14px 28px;
   background:rgba(7,11,20,.72);
   backdrop-filter:blur(20px);
   border-bottom:1px solid rgba(255,255,255,.07);
-  -webkit-app-region:drag;
   flex-shrink:0;
 }
 .cj-topbar-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.02em;color:#fff}
@@ -369,8 +368,9 @@ aside h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:va
 }
 .cj-form-card #submit{min-height:48px!important;font-size:.98rem!important;border-radius:12px!important;margin-top:6px!important}
 
-header{padding-right:152px!important;-webkit-app-region:drag}
+header{padding-right:16px!important}
 header button{-webkit-app-region:no-drag}
+#pinWindowBtn.active{background:rgba(0,212,255,.22)!important;border-color:#00d4ff!important;color:#e0f2fe!important}
 
 @media(max-width:960px){
   .cj-topbar{padding:12px 16px!important}
@@ -695,3 +695,194 @@ main{padding:14px 20px 10px!important}
 #channels.cj-live-grid button img{height:68px!important;width:100%!important;object-fit:contain!important;padding:6px!important;margin-bottom:7px!important;background:rgba(8,14,26,.78)!important;border-radius:9px!important;}
 #cjHeroSpotlight{min-height:112px!important;padding:14px 20px!important;margin-bottom:10px!important;}
 #cjHeroTitle{font-size:1.38rem!important;line-height:1.2!important;margin:4px 0 10px!important;}
+
+/* Mobile portrait fix (Android Chrome / iPhone Safari): 100% visible nav tabs, full-screen content, zero clipping */
+@media(max-width:760px){
+  .cj-pca-header{
+    flex-wrap:wrap!important;height:auto!important;min-height:0!important;
+    padding:8px 10px!important;gap:6px!important;overflow:visible!important;
+  }
+  .cj-pca-brand{gap:6px!important}
+  .cj-pca-brand img{width:30px!important;height:30px!important}
+  .cj-pca-search{flex:1 1 160px!important;min-width:120px!important}
+  .cj-pca-search input{height:34px!important;min-height:34px!important;font-size:.8rem!important}
+  .cj-pca-nav{
+    width:100%!important;flex:1 1 100%!important;flex-wrap:wrap!important;
+    justify-content:flex-start!important;gap:5px!important;
+  }
+  .cj-pca-nav button{
+    flex:0 1 auto!important;min-height:31px!important;height:31px!important;
+    padding:0 9px!important;font-size:.74rem!important;
+  }
+  .cj-pca-utils{
+    width:100%!important;flex:1 1 100%!important;flex-wrap:wrap!important;
+    justify-content:flex-start!important;gap:5px!important;
+  }
+  .cj-pca-ico{width:32px!important;height:32px!important;min-height:32px!important;min-width:32px!important}
+  .cj-conn-pill{height:32px!important;min-height:32px!important;font-size:.72rem!important;padding:0 9px!important}
+  .catalog{flex-direction:column!important;overflow-y:auto!important;padding:0!important}
+  aside{display:none!important}
+  main{width:100%!important;padding:8px 10px 14px!important;overflow:visible!important}
+  #channels.cj-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #channels:not(.cj-home-grid):not(.cj-live-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #cjHeroSpotlight{min-height:84px!important;padding:10px 12px!important;margin-bottom:8px!important}
+  #cjHeroTitle{font-size:1rem!important;margin:2px 0 8px!important}
+}
+
+/* Obsidian Gold premium frames across modals, profile dialogs, and cards */
+.dialog,.panel{
+  border:1.5px solid rgba(240,196,105,.62)!important;
+  box-shadow:0 24px 68px rgba(0,0,0,.78),0 0 0 1px rgba(240,196,105,.18),inset 0 1px 0 rgba(255,232,175,.18)!important;
+}
+#modalBody button,#modalCancel{
+  border:1.5px solid rgba(240,196,105,.42)!important;
+  background:linear-gradient(145deg,rgba(20,30,49,.94),rgba(12,19,34,.96))!important;
+  color:#f8fafc!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(240,196,105,.14)!important;
+  transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+#modalBody button:hover,#modalBody button:focus,#modalBody button.active,#modalCancel:hover,#modalCancel:focus{
+  border-color:#f4cf7a!important;
+  background:linear-gradient(135deg,rgba(244,207,122,.26),rgba(181,134,46,.34))!important;
+  color:#fff8e1!important;
+  box-shadow:0 0 0 2px rgba(244,207,122,.48),0 8px 22px rgba(0,0,0,.45)!important;
+}
+#channels button:not(.cj-folder-card){
+  border:1.5px solid rgba(240,196,105,.32)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 1px 0 rgba(240,196,105,.12)!important;
+}
+#channels button:not(.cj-folder-card):hover,#channels button:not(.cj-folder-card):focus{
+  border-color:#f4cf7a!important;
+  box-shadow:0 0 0 2px rgba(244,207,122,.45),0 12px 28px rgba(0,0,0,.55)!important;
+}
+.cj-pca-nav button{
+  border:1px solid rgba(240,196,105,.28)!important;
+}
+.cj-pca-ico{
+  border:1px solid rgba(240,196,105,.32)!important;
+}
+
+/* Simplified Web UX: clean 1-step login + collapsible advanced options + mobile 1-tap folder picker */
+.cj-form-card{
+  border:1.5px solid rgba(240,196,105,.58)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,232,175,.16)!important;
+}
+.cj-adv-login{
+  margin-top:6px;border:1px solid rgba(240,196,105,.3);border-radius:12px;
+  background:rgba(8,14,26,.55);padding:8px 12px;text-align:left;
+}
+.cj-adv-login summary{
+  cursor:pointer;font-size:.8rem;font-weight:700;color:#efc46e;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;padding:2px 0;
+}
+.cj-adv-login summary::-webkit-details-marker{display:none}
+.cj-adv-body{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.cj-mob-folder-btn{
+  background:linear-gradient(135deg,rgba(244,207,122,.22),rgba(181,134,46,.32))!important;
+  border:1.5px solid #f4cf7a!important;color:#fff8e1!important;
+  border-radius:12px!important;padding:7px 13px!important;min-height:38px!important;
+  font-size:.82rem!important;font-weight:800!important;max-width:74%!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)!important;
+}
+@media(max-width:760px){
+  /* Put login card FIRST on phone screens & hide verbose desktop marketing copy */
+  .cj-topbar{padding:8px 10px!important;gap:6px!important}
+  .cj-topbar-actions #remoteLogin,.cj-topbar-actions #settingsLogin{display:none!important}
+  .cj-hero-stage{display:flex!important;flex-direction:column-reverse!important;gap:14px!important;padding:10px 10px 24px!important}
+  .cj-hero-badge,.cj-hero-sub,.cj-feature-chips,.cj-hero-logo{display:none!important}
+  .cj-hero-left h1{font-size:1.08rem!important;margin-bottom:8px!important}
+  /* Minimalist mobile catalog header: Logo + Search + IPTV + Settings + 6 nav tabs */
+  #toggleSidebar,#remoteCatalog,#refresh,#updateCatalog,#language{display:none!important}
+  .cj-pca-header{gap:6px!important;padding:8px 10px!important}
+  .cj-pca-brand{order:1}
+  .cj-pca-search{order:2;flex:1 1 110px!important;min-width:90px!important}
+  .cj-pca-utils{order:3;width:auto!important;flex:0 0 auto!important;gap:5px!important}
+  .cj-pca-nav{order:4;width:100%!important;flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+  .cj-pca-nav button{width:100%!important;justify-content:center!important;padding:0 6px!important;font-size:.75rem!important;height:34px!important;min-height:34px!important}
+  .cj-slim-toolbar{justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;margin-bottom:10px!important}
+}
+
+/* Full Obsidian Gold Web UI & Mobile Player HUD polish (rc58) */
+.cj-conn-pill{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;line-height:1!important;flex-shrink:0!important;align-self:center!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:0 11px!important;white-space:nowrap!important;
+}
+.cj-form-card input,.cj-form-card select,.cj-pca-search input{
+  border:1.5px solid rgba(240,196,105,.32)!important;
+  background:rgba(7,12,22,.88)!important;
+  border-radius:12px!important;
+  color:#f8fafc!important;
+}
+.cj-form-card input:focus,.cj-form-card select:focus,.cj-pca-search input:focus{
+  border-color:#f4cf7a!important;
+  box-shadow:0 0 0 2px rgba(244,207,122,.35)!important;
+}
+.paging button{
+  border:1.5px solid rgba(240,196,105,.38)!important;
+  background:linear-gradient(145deg,rgba(19,29,48,.92),rgba(11,18,32,.95))!important;
+  border-radius:12px!important;
+  color:#f8fafc!important;
+}
+.paging button:hover:not(:disabled),.paging button:focus:not(:disabled){
+  border-color:#f4cf7a!important;
+  color:#fff8e1!important;
+}
+.controls{
+  background:linear-gradient(180deg,transparent 0%,rgba(6,10,18,.88) 18%,rgba(6,10,18,.97) 100%)!important;
+  border-top:1.5px solid rgba(240,196,105,.42)!important;
+  box-shadow:0 -18px 46px rgba(0,0,0,.78)!important;
+}
+.controls button:not(.cj-play-main){
+  border:1.5px solid rgba(240,196,105,.36)!important;
+  background:linear-gradient(145deg,rgba(19,29,48,.9),rgba(10,16,29,.94))!important;
+  color:#f8fafc!important;
+  box-shadow:inset 0 1px 0 rgba(240,196,105,.12)!important;
+}
+.controls button:not(.cj-play-main):hover,.controls button:not(.cj-play-main):focus{
+  border-color:#f4cf7a!important;
+  background:linear-gradient(135deg,rgba(244,207,122,.24),rgba(181,134,46,.34))!important;
+  color:#fff8e1!important;
+}
+.cj-play-main{
+  border:1.5px solid #ffe7a8!important;
+  box-shadow:0 6px 20px rgba(213,157,56,.42)!important;
+}
+@media(max-width:760px){
+  .controls{
+    padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px))!important;
+    border-top-left-radius:18px!important;border-top-right-radius:18px!important;
+  }
+  .cj-player-top{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:6px 10px!important;margin-bottom:10px!important;
+  }
+  .cj-player-top h2{
+    flex:1 1 55%!important;min-width:0!important;font-size:.96rem!important;line-height:1.25!important;
+    margin:0!important;text-align:left!important;
+  }
+  .cj-player-top .cj-conn-pill{
+    flex:0 0 auto!important;height:28px!important;min-height:28px!important;max-height:28px!important;
+    font-size:.72rem!important;padding:0 10px!important;
+  }
+  .cj-player-top .status{
+    flex:1 1 100%!important;width:100%!important;margin:2px 0 0!important;
+    font-size:.8rem!important;line-height:1.35!important;text-align:left!important;
+    color:#f4cf7a!important;min-height:0!important;
+  }
+  #player .cj-ctrl-row{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:7px!important;width:100%!important;
+  }
+  #player .cj-ctrl-row button:not(.hidden){
+    width:100%!important;margin:0!important;min-height:38px!important;height:38px!important;
+    padding:0 6px!important;font-size:.76rem!important;font-weight:700!important;
+    border-radius:11px!important;display:inline-flex!important;align-items:center!important;
+    justify-content:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #player .cj-ctrl-row button.hidden,#player .controls .hidden{display:none!important}
+  #player .controls{max-height:42vh!important;overflow-y:auto!important}
+}

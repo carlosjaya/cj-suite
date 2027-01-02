@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
 
 const PAUSED_CODE = 149;
-const RELEASE_VERSIONS = { android: 278, windows: 247, macos: 244, tv: 1078 };
+const RELEASE_VERSIONS = { android: 278, windows: 248, macos: 244, tv: 1078 };
 
 export async function onRequestGet(context) {
   let androidCode = PAUSED_CODE;
@@ -74,7 +74,7 @@ export async function onRequestGet(context) {
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
     descargas_url: 'https://cj-suite.pages.dev/descargas/',
-    changelog: 'CJ XPlayer (Android 278 / Windows 247 / TV 1078): reproductor estilo cine unificado sin layouts duplicados, boton dorado Reproducir arriba de la sinopsis en Peliculas y Series y control remoto fluido.',
+    changelog: 'CJ XPlayer (Android 278 / Windows 248 / TV 1078): reproductor estilo cine unificado sin layouts duplicados, boton dorado Reproducir arriba de la sinopsis en Peliculas y Series y control remoto fluido.',
   };
 
   return new Response(JSON.stringify(payload, null, 2), {
