@@ -1,4 +1,4 @@
-/* CJ XPlayer v.1 · Crisp Vector SVG Icon System for LG webOS (zero broken/monochrome emojis) */
+/* CJ XPlayer · Crisp Vector SVG Icon System for LG webOS (zero broken/monochrome emojis) */
 (function(g){'use strict';
 var P={
   home:'<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>',

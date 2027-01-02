@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#050b14">
-<title>CJ XPlayer v.1 · Portal de Resellers y Distribuidores</title>
+<title>CJ XPlayer · Portal de Resellers y Distribuidores</title>
 <style>
   :root{color-scheme:dark;--bg:#050b14;--card:#0e1b2e;--card2:#0a1424;--line:#243a57;--gold:#f2c66e;--cyan:#67d8f5;--txt:#f4f8fd;--muted:#9cb1c9;--ok:#4ade80;--err:#f87171}
   *{box-sizing:border-box}
@@ -52,7 +52,7 @@
     <div class="brand">
       <div class="badge">CJ</div>
       <div>
-        <h1>Portal de Resellers · CJ XPlayer v.1</h1>
+        <h1>Portal de Resellers · CJ XPlayer</h1>
         <small>Activaciones 24/7 por meses y anual · Reproductor 100% neutral</small>
       </div>
     </div>
@@ -93,7 +93,7 @@
     <!-- TAB 1: ACTIVAR TV DIRECTO -->
     <div id="pane_act" class="card">
       <strong style="font-size:15.5px;color:#ffe6a8">⚡ Activar TV al instante (2 segundos)</strong>
-      <p style="margin:5px 0 10px;font-size:12.8px;color:var(--muted)">Escribe el código numérico de 6 u 8 dígitos que aparece en <b>CJ XPlayer v.1</b> del televisor del cliente (Fire TV, Vega OS, Android TV, LG, Samsung o Windows):</p>
+      <p style="margin:5px 0 10px;font-size:12.8px;color:var(--muted)">Escribe el código numérico de 6 u 8 dígitos que aparece en <b>CJ XPlayer</b> del televisor del cliente (Fire TV, Vega OS, Android TV, LG, Samsung o Windows):</p>
       <div class="row2">
         <div>
           <label for="actCode">Código del TV (6 u 8 dígitos)</label>
@@ -169,7 +169,7 @@
   </section>
 
   <footer class="foot">
-    CJ XPlayer v.1 es un reproductor multimedia 100% neutral (no incluye ni vende listas ni contenido).<br>
+    CJ XPlayer es un reproductor multimedia 100% neutral (no incluye ni vende listas ni contenido).<br>
     Soporte distribuidores: <a href="https://wa.me/593985797412" style="color:var(--gold);text-decoration:none;font-weight:700">WhatsApp +593 98 579 7412</a>
   </footer>
 </div>
@@ -227,7 +227,7 @@ fetch('${SB}/rest/v1/rpc/cj_reseller_generate_vouchers', {
         const bc=document.createElement('button');bc.className='btn sm gold';bc.textContent='📋 Copiar link';
         bc.onclick=()=>{navigator.clipboard.writeText(url);msg('vMsg','✅ Link copiado: '+url,'ok');};
         const bw=document.createElement('button');bw.className='btn sm ok';bw.textContent='💬 WhatsApp';
-        bw.onclick=()=>{const txt='✅ Activa tu reproductor CJ XPlayer v.1 ('+v.months+' mes/es) aquí solo escribiendo el código de tu TV:\n'+url;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
+        bw.onclick=()=>{const txt='✅ Activa tu reproductor CJ XPlayer ('+v.months+' mes/es) aquí solo escribiendo el código de tu TV:\n'+url;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
         act.append(bc,bw);div.appendChild(act);
       }
       vl.appendChild(div);

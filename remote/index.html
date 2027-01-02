@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050b14">
-<title>CJ XRemote Web · Control Remoto para CJ XPlayer v.1</title>
-<meta name="description" content="Control remoto web oficial de CJ XPlayer v.1 para iPhone y Android sin instalar aplicaciones. Controla tu Fire TV, Android TV, LG, Samsung o PC desde tu navegador.">
+<title>CJ XRemote Web · Control Remoto para CJ XPlayer</title>
+<meta name="description" content="Control remoto web oficial de CJ XPlayer para iPhone y Android sin instalar aplicaciones. Controla tu Fire TV, Android TV, LG, Samsung o PC desde tu navegador.">
 <style>
   :root{
     color-scheme:dark;
@@ -129,16 +129,16 @@
     <div style="font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">🔒 Acceso exclusivo mediante código QR</div>
     <h2 style="margin:0 0 8px;font-size:19px;color:#fff">Controla tu TV con CJ XRemote</h2>
     <p style="margin:0 0 12px;font-size:13px;color:#cfe0f5;line-height:1.5">
-      Por seguridad, el control remoto web se activa <b>única y exclusivamente</b> cuando escaneas el código QR cifrado que muestra <b>CJ XPlayer v.1</b> en tu televisor o PC.
+      Por seguridad, el control remoto web se activa <b>única y exclusivamente</b> cuando escaneas el código QR cifrado que muestra <b>CJ XPlayer</b> en tu televisor o PC.
     </p>
     <img src="../assets/cj-xremote.jpg" alt="CJ XRemote control táctil en celular" style="width:100%;border-radius:14px;border:1px solid rgba(240,196,107,.35);margin-bottom:13px">
     <div style="text-align:left;background:#081220;border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:12.8px;color:#dce8f7;line-height:1.6;margin-bottom:14px">
       <b>Cómo abrir tu control remoto en 3 segundos:</b><br>
-      1️⃣ Abre <b>CJ XPlayer v.1</b> en tu Smart TV, Fire TV, Android TV o Windows PC.<br>
+      1️⃣ Abre <b>CJ XPlayer</b> en tu Smart TV, Fire TV, Android TV o Windows PC.<br>
       2️⃣ Entra a <b>Control remoto (CJ XRemote)</b>.<br>
       3️⃣ Escanea el <b>código QR</b> con la cámara de tu celular (Android o iPhone).
     </div>
-    <a class="btn gold" href="https://cj-suite.pages.dev/descargas/" style="display:block;text-decoration:none;margin-bottom:8px">⬇️ Descargar CJ XPlayer v.1</a>
+    <a class="btn gold" href="https://cj-suite.pages.dev/descargas/" style="display:block;text-decoration:none;margin-bottom:8px">⬇️ Descargar CJ XPlayer</a>
     <a class="btn sm" href="https://cj-suite.pages.dev/" style="display:block;text-decoration:none">🏠 Ir al Sitio Oficial CJ Suite</a>
   </section>
 
@@ -149,7 +149,7 @@
       <button type="button" id="backToPadBtn" class="btn sm hidden" style="width:auto;padding:6px 11px">◀ Volver al mando</button>
     </div>
     <p style="margin:0 0 11px;font-size:12.8px;color:#cfe0f5">
-      En tu TV abre <b>CJ XPlayer v.1 → Control remoto (CJ XRemote)</b> y escanea el código QR con este botón (funciona en <b>iPhone y Android</b>):
+      En tu TV abre <b>CJ XPlayer → Control remoto (CJ XRemote)</b> y escanea el código QR con este botón (funciona en <b>iPhone y Android</b>):
     </p>
 
     <button type="button" id="scanQrBtn" class="btn gold">📷 Escanear QR del TV con la cámara</button>
@@ -678,7 +678,7 @@
   async function connectFromParsed(p){
     if(!p){setMsg('pairMsg','⚠️ Este QR no es de CJ XRemote. Abre Control remoto (CJ XRemote) en tu TV.','err');return;}
     if(!p.channel||p.channel.length<4){
-      setMsg('pairMsg','⚠️ Este TV no publicó canal en la nube. Actualiza CJ XPlayer v.1 en tu TV o vincula con PIN manual.','err');
+      setMsg('pairMsg','⚠️ Este TV no publicó canal en la nube. Actualiza CJ XPlayer en tu TV o vincula con PIN manual.','err');
       return;
     }
     setMsg('pairMsg','⏳ Conectando con tu televisor…','info');

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CJ XPlayer v.1 · Panel de Usuario (Mis Licencias)</title>
-<meta name="description" content="Consulta y gestiona tus licencias de CJ XPlayer v.1 (Plan Anual $3.99, Perpetua $8.99 y Familiar 3 dispositivos $19.99) con tu correo electrónico.">
+<title>CJ XPlayer · Panel de Usuario (Mis Licencias)</title>
+<meta name="description" content="Consulta y gestiona tus licencias de CJ XPlayer (Plan Anual $3.99, Perpetua $8.99 y Familiar 3 dispositivos $19.99) con tu correo electrónico.">
 <style>
   :root{color-scheme:dark;--bg:#060b16;--card:#0e1729;--card2:#0b1220;--line:#223451;--cyan:#00d4ff;--gold:#f4c86a;--ok:#10b981;--err:#f87171;--txt:#f8fafc;--muted:#94a3b8}
   *{box-sizing:border-box}
@@ -58,7 +58,7 @@
     <div class="brand">
       <div class="badge">CJ</div>
       <div>
-        <h1>CJ XPlayer v.1</h1>
+        <h1>CJ XPlayer</h1>
         <small>Panel de Usuario · Mis Licencias</small>
       </div>
     </div>
@@ -73,7 +73,7 @@
   <!-- Acceso por correo -->
   <section id="loginSec" class="card login-box">
     <h2>Accede a tus licencias</h2>
-    <p class="muted">Ingresa el correo electrónico con el que compraste o registraste tu licencia CJ XPlayer v.1 para ver tus planes, activar cupos de tu Plan Familiar (3 disp.) o transferir equipos.</p>
+    <p class="muted">Ingresa el correo electrónico con el que compraste o registraste tu licencia CJ XPlayer para ver tus planes, activar cupos de tu Plan Familiar (3 disp.) o transferir equipos.</p>
     <form id="loginForm">
       <label for="emailInp">Tu correo electrónico *</label>
       <input id="emailInp" type="email" required placeholder="tu-correo@gmail.com" autocomplete="email">
@@ -81,7 +81,7 @@
     </form>
     <div id="loginMsg" class="msg"></div>
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-      <div style="font-size:12.5px;font-weight:700;color:var(--gold);margin-bottom:8px">Planes oficiales CJ XPlayer v.1</div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--gold);margin-bottom:8px">Planes oficiales CJ XPlayer</div>
       <div class="plan-row"><span><b>Individual Anual</b> · 1 dispositivo</span><strong>$3.99 / año</strong></div>
       <div class="plan-row"><span><b>Individual Perpetua</b> · 1 dispositivo</span><strong>$8.99 único</strong></div>
       <div class="plan-row hl"><span><b>Plan Familiar Perpetuo</b> · 3 dispositivos <span class="tag cy">AHORRA 26%</span></span><strong style="color:var(--cyan)">$19.99 único</strong></div>
@@ -198,7 +198,7 @@
     }else{
       $('dashBadge').className='tag ok';
       $('dashBadge').textContent='ACTIVO · '+activeGrants.length+(activeGrants.length===1?' PLAN':' PLANES');
-      $('dashPlanTitle').textContent=activeGrants[0].plan_label||'Plan CJ XPlayer v.1';
+      $('dashPlanTitle').textContent=activeGrants[0].plan_label||'Plan CJ XPlayer';
       $('dashMsg').className='msg';
     }
 

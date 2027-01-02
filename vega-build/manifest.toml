@@ -5,8 +5,8 @@ target = "2.0"
 min = "1.2"
 
 [package]
-title = "CJ XPlayer v.1"
-version = "1.0.3"
+title = "CJ XPlayer"
+version = "1.0.4"
 id = "com.cjxtream.player"
 icon = "@image/app_icon.png"
 

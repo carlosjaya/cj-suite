@@ -163,7 +163,7 @@ export async function onRequestPost(context) {
           service: 0,
           tip: 0,
           currency: 'USD',
-          reference: `Pago de reproductor multimedia CJ XPlayer v.1 (${plan.label}) · ${d.shortCode}`,
+          reference: `Pago de reproductor multimedia CJ XPlayer (${plan.label}) · ${d.shortCode}`,
           email: d.email,
           phoneNumber: d.phone,
           documentId: d.doc,
@@ -173,7 +173,7 @@ export async function onRequestPost(context) {
           sandbox: true,
           clientTransactionId,
           amount: activeCents,
-          reference: `PRUEBA SANDBOX · CJ XPlayer v.1 (${plan.label}) · ${d.shortCode}`
+          reference: `PRUEBA SANDBOX · CJ XPlayer (${plan.label}) · ${d.shortCode}`
         }
   });
 }

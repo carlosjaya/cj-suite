@@ -135,8 +135,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 var v = yield verify(token, d, n, g.CJ_LICENSE_PUBLIC);
                 return { allowed: true, hasPaid: v.plan !== 'CORTESIA', message: 'Licencia oficial · ' + v.plan + ' · ' + (v.expires ? new Date(v.expires * 1000).toLocaleString() + ' · ' + left(v.expires - n) : 'Sin vencimiento') };
             }
-            var rem = store.getItem(prefix + 'transferred') ? 0 : Math.max(0, Number(store.getItem(prefix + 'start')) + 30 * 86400 - n);
-            return { allowed: rem > 0, message: rem ? 'Prueba local (30 días) · ' + left(rem) : 'Licencia pendiente o finalizada.' };
+            var rem = store.getItem(prefix + 'transferred') ? 0 : Math.max(0, Number(store.getItem(prefix + 'start')) + 15 * 86400 - n);
+            return { allowed: rem > 0, message: rem ? 'Prueba local (15 días) · ' + left(rem) : 'Licencia pendiente o finalizada.' };
         }
         catch (e) {
             return { allowed: false, message: e.message || 'Licencia no válida.' };
@@ -148,7 +148,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     function revokeRemote() { if (Number(store.getItem(prefix + 'founder_slot') || 0) > 0) return false; var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'remoteRevoked')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'remoteRevoked', '1'); return had; }
     function markTransferredLocal() { var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'transferred')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'transferred', '1'); store.removeItem(prefix + 'remoteRevoked'); return had; }
     function syncFirstSeen(epoch) { var e = Number(epoch || 0); if (e > 0) { var cur = Number(store.getItem(prefix + 'start') || 0); if (!cur || e < cur) store.setItem(prefix + 'start', String(e)); } }
-    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 277;
+    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 278;
     function rpc(name, body) {
         return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
             .then(function (res) { return res.text().then(function (txt) { if (!res.ok) return { ok: false, status: 'offline', code: res.status }; try { var j = JSON.parse(txt); return { ok: true, raw: j, status: j.status || 'pending', token: (j.license_token || '').trim(), shortCode: j.short_code || '' }; } catch (e) { return { ok: false, status: 'offline' }; } }); })

@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CJ XPlayer v.1 · Activación / Activation</title>
+<title>CJ XPlayer · Activación / Activation</title>
 <link rel="stylesheet" href="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.css">
 <script src="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.js" defer></script>
 <style>
@@ -60,7 +60,7 @@
     <div class="brand">
       <div class="badge">CJ</div>
       <div>
-        <h1>CJ XPlayer v.1</h1>
+        <h1>CJ XPlayer</h1>
         <small id="subBrand">Activación Oficial de Licencias</small>
       </div>
     </div>
@@ -74,14 +74,14 @@
     <div style="font-size:11.5px;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.9px">⚡ Código de Activación Oficial (Link Mágico)</div>
     <div style="font-size:22px;font-weight:900;color:#ffe49e;letter-spacing:1.5px;margin:4px 0 8px" id="vBadgeCode">CJ-XXXX-XXXX</div>
     <div style="font-size:13px;color:#dce8f7;line-height:1.45;margin-bottom:10px">
-      Ingresa el <b>código de 6 u 8 dígitos</b> que aparece en tu TV al abrir <b>CJ XPlayer v.1</b> y pulsa Activar. Tu TV quedará habilitado al instante sin pagos adicionales.
+      Ingresa el <b>código de 6 u 8 dígitos</b> que aparece en tu TV al abrir <b>CJ XPlayer</b> y pulsa Activar. Tu TV quedará habilitado al instante sin pagos adicionales.
     </div>
     <label for="vShortCode" style="margin-top:6px">Código de tu TV (6 u 8 dígitos) *</label>
     <input id="vShortCode" inputmode="numeric" maxlength="8" placeholder="Ej: 577011" style="font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">
     <button type="button" class="btn" id="vRedeemBtn">⚡ Activar mi TV ahora</button>
     <div class="msg" id="vMsgBox"></div>
     <div style="margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center">
-      Licencia exclusiva del reproductor multimedia CJ XPlayer v.1 (no incluye listas ni contenido).
+      Licencia exclusiva del reproductor multimedia CJ XPlayer (no incluye listas ni contenido).
     </div>
   </div>
 
@@ -118,7 +118,7 @@
     </div>
 
     <div id="planSelectorWrap" style="display:none;margin-bottom:12px;">
-      <label id="planSelLbl" style="margin-top:4px;">Elige tu plan CJ XPlayer v.1 *</label>
+      <label id="planSelLbl" style="margin-top:4px;">Elige tu plan CJ XPlayer *</label>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
         <button type="button" class="tab" id="planAnnual" data-plan="annual_1" style="padding:10px 6px;font-size:12px;line-height:1.25;">
           <div style="font-weight:800;">Anual</div>
@@ -614,7 +614,7 @@
       $('founderTitle').textContent=lang==='en'?'🏁 100 FOUNDERS CAMPAIGN COMPLETED':'🏁 CAMPAÑA 100 FUNDADORES COMPLETADA';
       $('founderCount').textContent=lang==='en'?('All '+maxSlots+' free Founder licenses have been claimed.'):('Los '+maxSlots+' cupos gratuitos de Fundadores ya se completaron.');
       renderBucketsPills('');
-      $('founderDesc').innerHTML=(lang==='en'?'Choose your plan below to activate CJ XPlayer v.1 immediately. ':'Elige tu plan abajo para activar CJ XPlayer v.1 al instante. ')
+      $('founderDesc').innerHTML=(lang==='en'?'Choose your plan below to activate CJ XPlayer immediately. ':'Elige tu plan abajo para activar CJ XPlayer al instante. ')
         +'<button type="button" onclick="try{localStorage.setItem(\''+campKey+'\',\'1\');document.getElementById(\'founderBanner\').style.display=\'none\';}catch(_){}" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:1px solid #f2c66e;background:#1e293b;color:#ffe29b;font-weight:700;cursor:pointer">'+(lang==='en'?'✓ Got it':'✓ Entendido')+'</button>';
     }else{
       $('founderBanner').style.display='none';
@@ -892,7 +892,7 @@
               tip:0,
               currency:'USD',
               storeId:ppCfg.storeId,
-              reference:ppCfg.reference||('CJ XPlayer v.1 '+code),
+              reference:ppCfg.reference||('CJ XPlayer '+code),
               lang:lang==='en'?'en':'es',
               defaultMethod:'card',
               timeZone:-5,
@@ -973,27 +973,27 @@
           await loadFounderStatus();
           const ms=(fj.max_slots||founderInfo.max_slots||100);
           const clientReceipt=lang==='en'
-            ?('✅ CJ XPlayer v.1 IS NOW ACTIVE!\n'+
+            ?('✅ CJ XPlayer IS NOW ACTIVE!\n'+
               '🏆 Founder #'+fj.founder_slot+'/'+ms+' · Permanent (Lifetime)\n'+
               '👤 Owner: '+name+'\n'+
               '🔑 Your device code: '+code+'\n\n'+
               '📥 How to download or reinstall:\n'+
               '• Official website: https://cj-suite.pages.dev/descargas/\n'+
               '• Downloader code (Android TV / Fire TV): 9289580\n\n'+
-              '✨ Included with CJ XPlayer v.1:\n'+
+              '✨ Included with CJ XPlayer:\n'+
               '• Live TV, Movies, Series (4K/HD) & MultiView\n'+
               '• CJ XRemote: control your TV from your phone (touchpad & voice)\n'+
               '• CJ Radio: free live stations always\n'+
               '• Automatic online activation (media player software only; no IPTV playlists included)\n\n'+
               '💬 Official support: Carlos Jaya C. · +593 98 579 7412')
-            :('✅ ¡Tu CJ XPlayer v.1 ya está ACTIVADO!\n'+
+            :('✅ ¡Tu CJ XPlayer ya está ACTIVADO!\n'+
               '🏆 Fundador #'+fj.founder_slot+'/'+ms+' · Licencia Permanente (de por vida)\n'+
               '👤 Titular: '+name+'\n'+
               '🔑 Código de tu dispositivo: '+code+'\n\n'+
               '📥 Cómo descargar o reinstalar:\n'+
               '• Web oficial: https://cj-suite.pages.dev/descargas/\n'+
               '• Código Downloader (Android TV / Fire TV): 9289580\n\n'+
-              '✨ Qué incluye tu reproductor CJ XPlayer v.1:\n'+
+              '✨ Qué incluye tu reproductor CJ XPlayer:\n'+
               '• TV en vivo, Películas, Series (4K/HD) y Multipantalla\n'+
               '• CJ XRemote: controla tu TV desde el celular (panel táctil y voz)\n'+
               '• CJ Radio: emisoras gratis siempre\n'+
@@ -1062,8 +1062,8 @@
     // Mensaje a Carlos Jaya C. SIEMPRE EN ESPAÑOL
     const adminLink='https://cj-suite.pages.dev/activar/abrir.html?c='+encodeURIComponent(code);
     const header=kind==='courtesy'
-      ?'Hola Carlos Jaya C., solicito una CORTESÍA del reproductor CJ XPlayer v.1.'
-      :'Hola Carlos Jaya C., solicito ACTIVACIÓN · '+pl.es+' (USD '+priceComma()+') del reproductor CJ XPlayer v.1.\n🔢 Código transferencia: '+transferCode+'\n📝 Motivo / concepto en banco: '+transferReason+' (licencia exclusiva del reproductor; no incluye contenido multimedia).';
+      ?'Hola Carlos Jaya C., solicito una CORTESÍA del reproductor CJ XPlayer.'
+      :'Hola Carlos Jaya C., solicito ACTIVACIÓN · '+pl.es+' (USD '+priceComma()+') del reproductor CJ XPlayer.\n🔢 Código transferencia: '+transferCode+'\n📝 Motivo / concepto en banco: '+transferReason+' (licencia exclusiva del reproductor; no incluye contenido multimedia).';
     const extra=selectedFile
       ?'📎 Comprobante adjunto: '+selectedFile.name
       :(kind==='courtesy'?'Quedo atento a tu aprobación de cortesía.':'Adjunto mi comprobante de pago.');
@@ -1088,7 +1088,7 @@
     if(selectedFile&&navigator.canShare&&navigator.canShare({files:[selectedFile]})){
       try{
         showMsg(L.shareOk,'ok');
-        await navigator.share({files:[selectedFile],title:'Solicitud CJ XPlayer v.1 · '+code,text:waText});
+        await navigator.share({files:[selectedFile],title:'Solicitud CJ XPlayer · '+code,text:waText});
         btn.disabled=false;
         btn.textContent=L.submit;
         return;
@@ -1180,9 +1180,9 @@
         'Importe pagado: USD '+(resp.settlement?resp.settlement.grossUsd:priceDot())+'\n'+
         'Factura SRI · N.º '+(resp.sri?resp.sri.sequential:'')+'\n'+
         'Clave de Acceso SRI (49 dígitos):\n'+(resp.sri?resp.sri.accessKey:'')+mailLine+'\n'+
-        '📺 Tu equipo '+sc+' ya quedó ACTIVADO automáticamente por Internet (solo abre CJ XPlayer v.1).';
+        '📺 Tu equipo '+sc+' ya quedó ACTIVADO automáticamente por Internet (solo abre CJ XPlayer).';
       rb.scrollIntoView({behavior:'smooth',block:'center'});
-      showMsg(resp.email&&resp.email.ok?'✅ ¡Pago aprobado! Equipo activado y factura PDF + XML enviada a '+resp.email.to:'✅ ¡Pago aprobado! Tu equipo CJ XPlayer v.1 ya quedó activado.','ok');
+      showMsg(resp.email&&resp.email.ok?'✅ ¡Pago aprobado! Equipo activado y factura PDF + XML enviada a '+resp.email.to:'✅ ¡Pago aprobado! Tu equipo CJ XPlayer ya quedó activado.','ok');
       try{history.replaceState(null,'',location.pathname+'?c='+encodeURIComponent(sc));}catch(_){}
     }catch(e){
       showMsg('⚠️ Error de conexión al confirmar tu pago ('+cTxId+'). Escríbenos por WhatsApp +593 98 579 7412.','err');

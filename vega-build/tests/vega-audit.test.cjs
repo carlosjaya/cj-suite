@@ -21,7 +21,7 @@ test('1. manifest.toml valid with com.amazon.category.main & Vega services', () 
   const m = fs.readFileSync(path.join(root, 'manifest.toml'), 'utf8');
   assert.match(m, /schema-version\s*=\s*1/);
   assert.match(m, /id\s*=\s*"com\.cjxtream\.player"/);
-  assert.match(m, /title\s*=\s*"CJ XPlayer v\.1"/);
+  assert.match(m, /title\s*=\s*"CJ XPlayer"/);
   assert.match(m, /com\.amazon\.category\.main/);
   assert.match(m, /com\.amazon\.webview\.renderer_service/);
   assert.match(m, /com\.amazon\.media\.server/);
@@ -118,7 +118,7 @@ test('8. Player (player.js) uses bundled hls.js and auto-hides Audio (<2) and Su
   assert.match(pl, /sb\.style\.display\s*=\s*sList\.length\s*>=\s*1\s*\?\s*''\s*:\s*'none'/);
 });
 
-test('9. Runtime simulation: vega-bridge.js + license.js platform, 30-day trial & zero unsolicited requestActivation', async () => {
+test('9. Runtime simulation: vega-bridge.js + license.js platform, 15-day trial & zero unsolicited requestActivation', async () => {
   const store = new Map();
   const posted = [];
   const dispatched = [];

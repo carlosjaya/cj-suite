@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: POST /api/customer/portal
-// Panel de Usuario CJ XPlayer v.1 — consulta de licencias por correo, activación de cupos (Familiar 3 disp.)
+// Panel de Usuario CJ XPlayer — consulta de licencias por correo, activación de cupos (Familiar 3 disp.)
 // y transferencia de dispositivo con verificación OTP o código de dispositivo vinculado.
 
 function json(data, status = 200) {
