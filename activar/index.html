@@ -93,22 +93,25 @@
     </div>
 
     <div id="manualCodeWrap" style="display:none">
-      <label for="manualCode" id="manualCodeLbl">Código corto de 6 dígitos del TV *</label>
-      <input id="manualCode" inputmode="numeric" maxlength="6" placeholder="Ej: 182683">
+      <label for="manualCode" id="manualCodeLbl">Código del equipo (6 u 8 dígitos) *</label>
+      <input id="manualCode" inputmode="numeric" maxlength="8" placeholder="Ej: 42875937">
       <label for="manualPlatform" id="manualPlatformLbl">Plataforma de tu dispositivo *</label>
       <select id="manualPlatform" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #2e4866;background:#08121f;color:#f4f8fd;font-size:14.5px;margin-bottom:4px">
-        <option value="android_tv" selected>📺 Android TV / Fire TV / Google TV / Vega</option>
+        <option value="android_play" selected>📺 Android TV / Google Play</option>
+        <option value="amazon_fireos">🔥 Amazon Fire OS (Fire TV)</option>
+        <option value="amazon_vega">🔥 Amazon Vega OS</option>
         <option value="lg_webos">📺 LG webOS Smart TV</option>
         <option value="samsung_tizen">📺 Samsung Tizen Smart TV</option>
-        <option value="windows">💻 Windows PC / macOS</option>
+        <option value="windows">💻 Windows PC</option>
+        <option value="macos">🖥️ macOS (Apple Silicon / Intel)</option>
       </select>
     </div>
 
     <div id="founderBanner" style="display:none;background:linear-gradient(145deg,#2a210c,#13233b);border:2px solid #f2c66e;border-radius:16px;padding:14px 14px;margin-bottom:14px;text-align:center;">
-      <div id="founderTitle" style="font-size:15px;font-weight:900;color:#ffe29b;letter-spacing:.3px;">🏆 CAMPAÑA 100 FUNDADORES · GRATIS</div>
-      <div id="founderCount" style="font-size:19px;font-weight:900;color:#7ddcf5;margin:5px 0;">Quedan -- de 100 licencias permanentes GRATIS</div>
+      <div id="founderTitle" style="font-size:15px;font-weight:900;color:#ffe29b;letter-spacing:.3px;">🏆 CORTESÍA FUNDADOR · GRATIS</div>
+      <div id="founderCount" style="font-size:19px;font-weight:900;color:#7ddcf5;margin:5px 0;">Cargando cupos por plataforma…</div>
       <div id="founderBucketsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 8px;text-align:left;"></div>
-      <div id="founderDesc" style="font-size:12.2px;color:#dce8f7;line-height:1.45;">Completa tus datos (sin pago ni tarjeta) para activar este equipo de por vida al instante.</div>
+      <div id="founderDesc" style="font-size:12.2px;color:#dce8f7;line-height:1.45;">Actívala en 1 clic directo dentro de la app o registra aquí tu equipo (sin pago ni tarjeta).</div>
     </div>
 
     <label id="kindLbl" style="display:none">¿Qué deseas solicitar? *</label>
@@ -273,9 +276,9 @@
   const SUPABASE_KEY='sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu';
   const OWNER_WA='593985797412';
   const qp=new URLSearchParams(location.search);
-  let shortCode=(qp.get('c')||'').replace(/[^0-9]/g,'').slice(0,6);
+  let shortCode=(qp.get('c')||'').replace(/[^0-9]/g,'').slice(0,8);
   const deviceId=(qp.get('d')||'').trim().toUpperCase().slice(0,120);
-  let platform=(qp.get('p')||'android_tv').trim().slice(0,40);
+  let platform=(qp.get('p')||'android_play').trim().slice(0,40);
   const model=(qp.get('m')||'Smart TV / Dispositivo').trim().slice(0,80);
   let kind=(qp.get('k')||'activation').toLowerCase()==='courtesy'?'courtesy':'activation';
   const fromCampaign=(qp.get('k')||'').toLowerCase()==='campaign';
@@ -298,12 +301,16 @@
   }
 
   const $=id=>document.getElementById(id);
-  const platLabels={android_tv:'Android TV / TV Box',fire_tv:'Fire TV',amazon_vega:'Fire TV Vega',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',android:'Android'};
+  const platLabels={android_play:'Android TV / Google Play',android_tv:'Android TV / Google Play',amazon_fireos:'Amazon Fire OS',fire_tv:'Amazon Fire OS',amazon_vega:'Amazon Vega OS',windows:'Windows PC',macos:'macOS',lg_webos:'LG webOS',samsung_tizen:'Samsung Tizen',apple_ios_tvos:'iPhone / Apple TV',android:'Android'};
   const bucketLabels={
-    android_fire:{es:'Android / Fire TV',en:'Android / Fire TV'},
+    android_play:{es:'Android TV / Google Play',en:'Android TV / Google Play'},
+    amazon_fireos:{es:'Amazon Fire OS',en:'Amazon Fire OS'},
+    amazon_vega:{es:'Amazon Vega OS',en:'Amazon Vega OS'},
     lg_webos:{es:'LG webOS',en:'LG webOS'},
     samsung_tizen:{es:'Samsung Tizen',en:'Samsung Tizen'},
-    desktop_other:{es:'Windows / macOS',en:'Windows / macOS'}
+    windows:{es:'Windows PC',en:'Windows PC'},
+    macos:{es:'macOS',en:'macOS'},
+    apple_ios_tvos:{es:'iPhone / Apple TV',en:'iPhone / Apple TV'}
   };
   let livePricing={price_usd:8.99,price_cents:899,regular_price_usd:null,promo_label:'Precio Regular Lifetime',post_campaign_courtesy_enabled:false};
   const OFFICIAL_PLANS={
@@ -355,7 +362,7 @@
   const T={
     es:{
       subBrand:'Registro de Activación y Cortesías',langBtn:'EN',autoTitle:'Dispositivo detectado automáticamente',
-      manualCodeLbl:'Código corto de 6 dígitos del TV *',kindLbl:'¿Qué deseas solicitar? *',
+      manualCodeLbl:'Código del equipo (6 u 8 dígitos) *',kindLbl:'¿Qué deseas solicitar? *',
       tabAct:'💳 Activación ($6.99)',tabCort:'🎁 Pedir cortesía',
       bankTitle:'🏦 Cuenta para depósito / transferencia',bankPrice:'USD 6,99 · Pago único',
       bBank:'Banco',bHolder:'Titular',bAcct:'Cuenta de Ahorros',bId:'Cédula',bSwift:'SWIFT (Exterior)',bAmt:'Valor (USD)',
@@ -367,7 +374,7 @@
       attTitle:'Toca aquí para adjuntar comprobante',attSub:'Foto, captura de pantalla o archivo PDF',
       submit:'📲 Registrar y enviar por WhatsApp',directWa:'💬 Abrir chat directo de WhatsApp (+593 98 579 7412)',
       foot:'Al enviarlo, tus datos llegan directo al panel de <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>Cuando se apruebe, tu TV se activará automáticamente por Internet.',
-      errCode:'Ingresa el código de 6 dígitos que aparece en tu TV.',
+      errCode:'Ingresa el código de 6 u 8 dígitos que aparece en tu TV.',
       errName:'Por favor ingresa tus nombres y apellidos completos.',
       errPhone:'Por favor ingresa un número de WhatsApp válido (incluye código de país, ej. +593...).',
       errRec:'Adjunta primero la foto o PDF de tu comprobante de pago (botón 📎).',
@@ -378,7 +385,7 @@
     },
     en:{
       subBrand:'Activation & Courtesy Registration',langBtn:'ES',autoTitle:'Device detected automatically',
-      manualCodeLbl:'6-digit TV short code *',kindLbl:'What would you like to request? *',
+      manualCodeLbl:'Device code (6 or 8 digits) *',kindLbl:'What would you like to request? *',
       tabAct:'💳 Activation ($6.99)',tabCort:'🎁 Request Courtesy',
       bankTitle:'🏦 Bank Deposit / Wire Details',bankPrice:'USD $6.99 · One-time',
       bBank:'Bank',bHolder:'Account Holder',bAcct:'Savings Account',bId:'National ID',bSwift:'SWIFT (International)',bAmt:'Amount (USD)',
@@ -390,7 +397,7 @@
       attTitle:'Tap here to attach payment receipt',attSub:'Photo, screenshot, or PDF file',
       submit:'📲 Register & send via WhatsApp',directWa:'💬 Open direct WhatsApp chat (+593 98 579 7412)',
       foot:'Your request goes directly to <b>Carlos Jaya C.</b> (+593 98 579 7412).<br>Once approved, your TV activates automatically over the Internet.',
-      errCode:'Please enter the 6-digit code shown on your TV.',
+      errCode:'Please enter the 6- or 8-digit code shown on your TV.',
       errName:'Please enter your full name.',
       errPhone:'Please enter a valid WhatsApp number with country code (e.g. +1... or +593...).',
       errRec:'Please attach your payment receipt photo or PDF first (📎 button).',
@@ -491,7 +498,7 @@
     $('footTxt').innerHTML=L.foot;
   }
 
-  if(shortCode.length===6){
+  if(shortCode.length===6||shortCode.length===8){
     $('showCode').textContent=shortCode;
     $('showMeta').textContent=(platLabels[platform]||platform)+' · '+model+(deviceId?'\nID: '+deviceId:'');
   }else{
@@ -499,21 +506,20 @@
     $('manualCodeWrap').style.display='block';
     const mp=$('manualPlatform');
     if(mp){
-      if(['android_tv','lg_webos','samsung_tizen','windows'].includes(platform))mp.value=platform;
-      else if(platform==='fire_tv'||platform==='amazon_vega'||platform==='android')mp.value='android_tv';
-      else if(platform==='macos')mp.value='windows';
-      mp.onchange=()=>{platform=mp.value||'android_tv';loadFounderStatus();};
+      if(['android_play','amazon_fireos','amazon_vega','lg_webos','samsung_tizen','windows','macos'].includes(platform))mp.value=platform;
+      else if(platform==='fire_tv'||platform==='amazon_fire')mp.value='amazon_fireos';
+      else if(platform==='android_tv'||platform==='android')mp.value='android_play';
+      mp.onchange=()=>{platform=mp.value||'android_play';loadFounderStatus();};
     }
   }
 
-  let founderInfo={active:false,eligible:false,remaining:0,max_slots:100,bucket_key:'android_fire',bucket_max:40,bucket_used:0,bucket_remaining:0,buckets:null};
+  let founderInfo={active:false,eligible:false,remaining:0,max_slots:25,bucket_key:'android_play',bucket_max:25,bucket_used:0,bucket_remaining:0,systems:null,buckets:null};
   let founderLoaded=false;
   function isCampaignOpen(){
     if(testPayMode)return false;
     if(!founderInfo||!founderInfo.active)return false;
-    const totRem=Number(founderInfo.remaining||0);
-    const bRem=(typeof founderInfo.bucket_remaining==='number')?founderInfo.bucket_remaining:totRem;
-    return totRem>0&&bRem>0;
+    const bRem=(typeof founderInfo.bucket_remaining==='number')?founderInfo.bucket_remaining:Number(founderInfo.remaining||0);
+    return bRem>0;
   }
   async function loadFounderStatus(){
     try{
@@ -535,17 +541,15 @@
   function renderBucketsPills(activeKey){
     const grid=$('founderBucketsGrid');
     if(!grid)return;
-    const bs=founderInfo&&founderInfo.buckets;
-    if(!bs){grid.style.display='none';grid.innerHTML='';return;}
+    const sys=Array.isArray(founderInfo&&founderInfo.systems)?founderInfo.systems.filter(s=>s&&s.enabled):[];
+    if(!sys.length){grid.style.display='none';grid.innerHTML='';return;}
     grid.style.display='grid';
-    const order=['android_fire','lg_webos','samsung_tizen','desktop_other'];
-    grid.innerHTML=order.map(k=>{
-      const b=bs[k];
-      if(!b)return '';
+    grid.innerHTML=sys.map(s=>{
+      const k=s.system_key;
       const isCur=(k===activeKey);
-      const rem=Number(b.remaining||0);
-      const mx=Number(b.max||20);
-      const lbl=(bucketLabels[k]&&(bucketLabels[k][lang]||bucketLabels[k].es))||k;
+      const rem=Number(s.remaining||0);
+      const mx=Number(s.max_slots||0);
+      const lbl=s.display_name||((bucketLabels[k]&&(bucketLabels[k][lang]||bucketLabels[k].es))||k);
       const border=isCur?'1.5px solid #f2c66e':'1px solid rgba(125,211,252,.28)';
       const bg=isCur?'rgba(242,198,110,.16)':'rgba(8,18,31,.72)';
       const col=rem>0?(isCur?'#ffe29b':'#7ddcf5'):'#94a3b8';
@@ -558,13 +562,11 @@
   function renderFounderUi(){
     const campOpen=isCampaignOpen();
     const isFounderActive=campOpen;
-    const maxSlots=Number((founderInfo&&founderInfo.max_slots)||100)||100;
-    const totRem=Number((founderInfo&&founderInfo.remaining)||0);
-    const bKey=(founderInfo&&founderInfo.bucket_key)||'android_fire';
-    const bMax=Number((founderInfo&&founderInfo.bucket_max)||40);
-    const bRem=Number((founderInfo&&founderInfo.bucket_remaining)||0);
-    const bLbl=(bucketLabels[bKey]&&(bucketLabels[bKey][lang]||bucketLabels[bKey].es))||bKey;
-    const campKey='cj_camp_end_ack_'+(deviceId||'web')+'_'+(founderInfo&&founderInfo.campaign_id||'launch_android_win_50');
+    const bKey=(founderInfo&&founderInfo.system_key)||(founderInfo&&founderInfo.bucket_key)||'android_play';
+    const bMax=Number((founderInfo&&founderInfo.max_slots)||20);
+    const bRem=Number((founderInfo&&founderInfo.remaining)||0);
+    const bLbl=(founderInfo&&founderInfo.system_label)||((bucketLabels[bKey]&&(bucketLabels[bKey][lang]||bucketLabels[bKey].es))||bKey);
+    const campKey='cj_camp_end_ack_'+(deviceId||'web')+'_'+(founderInfo&&founderInfo.campaign_id||('founder_'+bKey));
     let endAcked=false;
     try{endAcked=localStorage.getItem(campKey)==='1';}catch(_){}
     const tabAct=$('tabAct'), tabCort=$('tabCort');
@@ -590,30 +592,22 @@
     if(campOpen){
       $('founderBanner').style.display='block';
       $('founderTitle').textContent=lang==='en'
-        ?('🏆 '+maxSlots+' FOUNDERS CAMPAIGN · FREE LIFETIME')
-        :('🏆 CAMPAÑA '+maxSlots+' FUNDADORES · GRATIS');
+        ?('🏆 FOUNDER COURTESY · '+bLbl.toUpperCase())
+        :('🏆 CORTESÍA FUNDADOR · '+bLbl.toUpperCase());
       $('founderCount').textContent=lang==='en'
-        ?(bRem+' of '+bMax+' FREE left on '+bLbl+' · ('+totRem+'/'+maxSlots+' total)')
-        :('Quedan '+bRem+' de '+bMax+' GRATIS en '+bLbl+' · ('+totRem+'/'+maxSlots+' totales)');
+        ?(bRem+' of '+bMax+' FREE left on '+bLbl)
+        :('Quedan '+bRem+' de '+bMax+' GRATIS en '+bLbl);
       renderBucketsPills(bKey);
       $('founderDesc').textContent=lang==='en'
-        ?'Instant FREE Lifetime activation — no card or payment needed while Founder slots remain. Paid plans unlock automatically once slots fill. Max 3 devices per person · Media player license ONLY (no IPTV content).'
-        :'Activación permanente GRATIS al instante — sin pagos ni tarjetas mientras queden cupos de Fundadores. Los medios de pago se habilitarán automáticamente al completarse los cupos. Máx. 3 equipos por persona · Licencia exclusiva del reproductor (NO incluye listas IPTV).';
-    }else if(founderLoaded&&!testPayMode&&founderInfo&&founderInfo.active&&totRem>0&&bRem<=0){
+        ?'Instant FREE Lifetime activation — also available in 1 click directly inside CJ XPlayer on your TV. Non-transferable · Media player license ONLY (no IPTV content).'
+        :'Activación permanente GRATIS al instante — también puedes activarla en 1 solo clic directo dentro de CJ XPlayer en tu TV. No transferible · Licencia exclusiva del reproductor (NO incluye listas IPTV).';
+    }else if(founderLoaded&&!testPayMode&&founderInfo&&founderInfo.enabled&&bRem<=0&&!endAcked){
       $('founderBanner').style.display='block';
-      $('founderTitle').textContent=lang==='en'?('🏁 FOUNDER SLOTS FULL ON '+bLbl.toUpperCase()):('🏁 CUPOS DE FUNDADORES AGOTADOS EN '+bLbl.toUpperCase());
+      $('founderTitle').textContent=lang==='en'?('🏁 FOUNDER SLOTS FULL ON '+bLbl.toUpperCase()):('🏁 CUPOS DE FUNDADORES COMPLETADOS EN '+bLbl.toUpperCase());
       $('founderCount').textContent=lang==='en'
-        ?('Paid plans are now open for '+bLbl+' ('+totRem+'/'+maxSlots+' slots left on other platforms)')
-        :('Planes de pago habilitados para '+bLbl+' (quedan '+totRem+'/'+maxSlots+' en otras plataformas)');
+        ?('All '+bMax+' free Founder courtesies for '+bLbl+' have been claimed.')
+        :('Las '+bMax+' cortesías gratuitas de Fundador para '+bLbl+' ya se completaron.');
       renderBucketsPills(bKey);
-      $('founderDesc').textContent=lang==='en'
-        ?'All free Founder slots for this platform have been claimed. Choose your plan below to activate immediately.'
-        :'Todos los cupos gratuitos de Fundadores para esta plataforma ya se completaron. Elige tu plan abajo para activar al instante.';
-    }else if(founderLoaded&&!testPayMode&&founderInfo&&!founderInfo.active&&!endAcked&&(fromCampaign||founderInfo.sold_out_recent)){
-      $('founderBanner').style.display='block';
-      $('founderTitle').textContent=lang==='en'?'🏁 100 FOUNDERS CAMPAIGN COMPLETED':'🏁 CAMPAÑA 100 FUNDADORES COMPLETADA';
-      $('founderCount').textContent=lang==='en'?('All '+maxSlots+' free Founder licenses have been claimed.'):('Los '+maxSlots+' cupos gratuitos de Fundadores ya se completaron.');
-      renderBucketsPills('');
       $('founderDesc').innerHTML=(lang==='en'?'Choose your plan below to activate CJ XPlayer immediately. ':'Elige tu plan abajo para activar CJ XPlayer al instante. ')
         +'<button type="button" onclick="try{localStorage.setItem(\''+campKey+'\',\'1\');document.getElementById(\'founderBanner\').style.display=\'none\';}catch(_){}" style="margin-top:6px;padding:4px 10px;border-radius:6px;border:1px solid #f2c66e;background:#1e293b;color:#ffe29b;font-weight:700;cursor:pointer">'+(lang==='en'?'✓ Got it':'✓ Entendido')+'</button>';
     }else{
@@ -640,7 +634,7 @@
     if($('phoneHint'))$('phoneHint').textContent=isFounderActive
       ?(lang==='en'?'Used to register your free Founder license and send your activation receipt.':'Se usa para registrar tu licencia GRATIS de Fundador y enviarte tu comprobante.')
       :T[lang].phoneHint;
-    if($('manualCode')&&!$('manualCode').value&&qp.get('code'))$('manualCode').value=String(qp.get('code')).replace(/\D+/g,'').slice(0,6);
+    if($('manualCode')&&!$('manualCode').value&&qp.get('code'))$('manualCode').value=String(qp.get('code')).replace(/\D+/g,'').slice(0,8);
     if($('planSelectorWrap'))$('planSelectorWrap').style.display=showPaidFlow?'block':'none';
     $('payMethodWrap').style.display=showPaidFlow?'block':'none';
     $('ppInfoCard').style.display=(showPaidFlow&&payMethod==='payphone')?'block':'none';
@@ -770,7 +764,7 @@
   $('reqForm').onsubmit=async function(e){
     e.preventDefault();
     const L=T[lang];
-    const code=shortCode.length===6?shortCode:($('manualCode').value||'').replace(/[^0-9]/g,'').slice(0,6);
+    const code=(shortCode.length===6||shortCode.length===8)?shortCode:($('manualCode').value||'').replace(/[^0-9]/g,'').slice(0,8);
     const name=($('clientName').value||'').trim().replace(/\s+/g,' ');
     const phoneRaw=($('clientPhone').value||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9]/g,'');
@@ -821,7 +815,7 @@
       return true;
     }
     if(!founderLoaded&&!testPayMode){showMsg(lang==='en'?'⏳ Checking Founder availability, please wait 1 second…':'⏳ Verificando disponibilidad de Fundadores, espera un segundo…','ok');return;}
-    if(code.length!==6){showMsg(L.errCode,'err');return;}
+    if(code.length!==6&&code.length!==8){showMsg(L.errCode,'err');return;}
     if(!validRealName(name)){showMsg(lang==='en'?'Please enter your real full name (First and Last name, letters only).':'Ingresa tu nombre y apellido reales (mínimo 2 palabras, sin números ni textos de prueba).','err');$('clientName').focus();return;}
     if(!validRealPhone(phoneDigits)){showMsg(lang==='en'?'Please enter a valid active WhatsApp / phone number.':'Ingresa un número de WhatsApp real y válido (ej. 098XXXXXXX o con código de país).','err');$('clientPhone').focus();return;}
     if(idType==='cedula'&&(!isFounderFlow&&country==='EC'||isFounderFlow)&&!validEcCedula(docClean)){showMsg(isFounderFlow?'Cédula ecuatoriana inválida (verifica los 10 dígitos o cambia el tipo a Pasaporte / Identificación extranjera).':'Cédula ecuatoriana inválida (verifica los 10 dígitos). Sin datos de facturación válidos no se procesa el pago.','err');$('clientDoc').focus();return;}

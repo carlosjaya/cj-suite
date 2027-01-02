@@ -65,7 +65,7 @@
 
   function reply(reqId, text) {
     if (!reqId) return;
-    rpc('cj_relay_reply', { p_req_id: reqId, p_reply: String(text || 'OK') });
+    rpc('cj_relay_reply', { p_req_id: reqId, p_channel: channel, p_response: String(text || 'OK') });
   }
 
   function handleCmd(reqId, rawPayload) {
@@ -101,9 +101,10 @@
 
   function poll() {
     if (!running) return;
-    rpc('cj_relay_pull', { p_channel: channel }).then(function (rows) {
+    rpc('cj_relay_poll', { p_channel: channel, p_limit: 10 }).then(function (res) {
+      var rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.items) ? res.items : []));
       var got = false;
-      if (Array.isArray(rows) && rows.length) {
+      if (rows.length) {
         got = true;
         activeUntil = Date.now() + 25000;
         for (var i = 0; i < rows.length; i++) {

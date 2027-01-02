@@ -118,7 +118,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         return __awaiter(this, void 0, void 0, function* () { try {
             var d = yield proveIdentity(), n = now(), fSlot = Number(store.getItem(prefix + 'founder_slot') || 0);
             if (fSlot > 0) {
-                return { allowed: true, hasPaid: true, founderSlot: fSlot, message: '🏆 Cortesía de Campaña · Fundador #' + fSlot + '/100 · Permanente del reproductor (NO incluye contenido multimedia) · Protegida' };
+                var fMax = Number(store.getItem(prefix + 'founder_max') || 0);
+                var fTag = fMax > 0 ? ('#' + fSlot + '/' + fMax) : ('#' + fSlot);
+                return { allowed: true, hasPaid: true, founderSlot: fSlot, founderMax: fMax, message: '🏆 Cortesía Fundador ' + fTag + ' · Amazon Vega OS · Permanente del reproductor (NO incluye contenido multimedia) · Protegida' };
             }
             var sSku = store.getItem(prefix + 'store_sku') || '';
             if (sSku) {
@@ -148,7 +150,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     function revokeRemote() { if (Number(store.getItem(prefix + 'founder_slot') || 0) > 0) return false; var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'remoteRevoked')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'remoteRevoked', '1'); return had; }
     function markTransferredLocal() { var had = !!(store.getItem(prefix + 'token') || !store.getItem(prefix + 'transferred')); store.removeItem(prefix + 'token'); store.setItem(prefix + 'transferred', '1'); store.removeItem(prefix + 'remoteRevoked'); return had; }
     function syncFirstSeen(epoch) { var e = Number(epoch || 0); if (e > 0) { var cur = Number(store.getItem(prefix + 'start') || 0); if (!cur || e < cur) store.setItem(prefix + 'start', String(e)); } }
-    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 278;
+    var SB_URL = 'https://ggivzmpgefkqvpkezsjo.supabase.co', SB_KEY = 'sb_publishable_jFISaiww7co23DZWfJZ2og_Tqv37OXu', lastRemotePoll = 0, APP_BUILD = 280;
     function rpc(name, body) {
         return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
             .then(function (res) { return res.text().then(function (txt) { if (!res.ok) return { ok: false, status: 'offline', code: res.status }; try { var j = JSON.parse(txt); return { ok: true, raw: j, status: j.status || 'pending', token: (j.license_token || '').trim(), shortCode: j.short_code || '' }; } catch (e) { return { ok: false, status: 'offline' }; } }); })
@@ -171,14 +173,51 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         return rpc('cj_device_founder_check', { p_device_id: d, p_product: 'cj_xplayer', p_platform: 'amazon_vega' })
             .then(function (fc) {
                 if (fc && fc.ok && fc.raw && fc.raw.is_founder && Number(fc.raw.founder_slot || 0) > 0) {
-                    var slot = Number(fc.raw.founder_slot), prevF = Number(store.getItem(prefix + 'founder_slot') || 0);
+                    var slot = Number(fc.raw.founder_slot), fMax = Number(fc.raw.founder_max || 0), prevF = Number(store.getItem(prefix + 'founder_slot') || 0);
                     store.setItem(prefix + 'founder_slot', String(slot));
+                    if (fMax > 0) store.setItem(prefix + 'founder_max', String(fMax));
                     store.removeItem(prefix + 'remoteRevoked');
                     store.removeItem(prefix + 'transferred');
-                    return { ok: true, status: 'founder_permanent', founderSlot: slot, outcome: prevF !== slot ? 'activated' : 'already_active' };
+                    return { ok: true, status: 'founder_permanent', founderSlot: slot, founderMax: fMax, outcome: prevF !== slot ? 'activated' : 'already_active' };
                 }
                 return null;
             }).catch(function () { return null; });
+    }
+    function fetchFounderStatus() {
+        return rpc('cj_founder_status', { p_platform: 'amazon_vega', p_source: 'app' })
+            .then(function (r) {
+                if (r && r.ok && r.raw) {
+                    return {
+                        online: true,
+                        active: !!r.raw.active,
+                        remaining: Number(r.raw.remaining || 0),
+                        maxSlots: Number(r.raw.max_slots || 10),
+                        systemLabel: String(r.raw.system_label || 'Amazon Vega OS')
+                    };
+                }
+                return { online: false, active: false, remaining: 0, maxSlots: 10, systemLabel: 'Amazon Vega OS' };
+            }).catch(function () { return { online: false, active: false, remaining: 0, maxSlots: 10, systemLabel: 'Amazon Vega OS' }; });
+    }
+    function claimFounderDirect() {
+        return proveIdentity().then(function (d) {
+            return rpc('cj_founder_claim_direct', {
+                p_device_id: d,
+                p_short_code: shortCode(),
+                p_product: 'cj_xplayer',
+                p_platform: 'amazon_vega',
+                p_model: 'Fire TV (Vega OS)',
+                p_app_version: 'v.1 (' + APP_BUILD + ')'
+            }).then(function (r) {
+                var raw = (r && r.raw) || { ok: false, error: 'Sin conexión.' };
+                if (raw.ok && Number(raw.founder_slot || 0) > 0) {
+                    store.setItem(prefix + 'founder_slot', String(raw.founder_slot));
+                    if (Number(raw.max_slots || 0) > 0) store.setItem(prefix + 'founder_max', String(raw.max_slots));
+                    store.removeItem(prefix + 'remoteRevoked');
+                    store.removeItem(prefix + 'transferred');
+                }
+                return raw;
+            });
+        }).catch(function () { return { ok: false, error: 'Sin conexión a Internet.' }; });
     }
     function requestActivation() {
         // Amazon Vega OS Store compliance: never send unsolicited pending activation requests automatically.
@@ -266,10 +305,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         return __awaiter(this, void 0, void 0, function* () { yield finishTransfer(); return store.getItem(prefix + 'receipt') || ''; });
     }
     function shortCode() { var d = id(); if (!d || d.indexOf('CJ-') !== 0)
-        return '------'; var h = 2166136261 >>> 0; for (var i = 0; i < d.length; i++) {
+        return '--------'; var h = 2166136261 >>> 0; for (var i = 0; i < d.length; i++) {
         h ^= d.charCodeAt(i);
         h = Math.imul(h, 16777619) >>> 0;
-    } return String(h % 1000000).padStart(6, '0'); }
+    } return String(h % 100000000).padStart(8, '0'); }
     function syncStorePurchase(sku, receiptId, userId) {
         return proveIdentity().then(function (d) {
             var sc = shortCode();
@@ -325,5 +364,5 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         }).catch(function () { return { ok: false, message: 'Sin conexión a Internet.' }; });
     }
     function whatsapp() { return ''; }
-    g.CJLicense = { id: id, shortCode: shortCode, ready: getIdentity, status: status, activate: activate, revokeRemote: revokeRemote, markTransferredLocal: markTransferredLocal, requestActivation: requestActivation, pollActivation: pollActivation, startGuidedTransfer: startGuidedTransfer, claimGuidedTransfer: claimGuidedTransfer, pollGuidedTransfer: pollGuidedTransfer, syncStorePurchase: syncStorePurchase, claimFamilyCode: claimFamilyCode, checkUpdate: checkUpdate, whatsappRequest: whatsappRequest, verify: verify, whatsapp: whatsapp, transfer: transfer, receipt: receipt, platform: 'amazon_vega', appBuild: APP_BUILD };
+    g.CJLicense = { id: id, shortCode: shortCode, ready: getIdentity, status: status, activate: activate, revokeRemote: revokeRemote, markTransferredLocal: markTransferredLocal, requestActivation: requestActivation, pollActivation: pollActivation, fetchFounderStatus: fetchFounderStatus, claimFounderDirect: claimFounderDirect, startGuidedTransfer: startGuidedTransfer, claimGuidedTransfer: claimGuidedTransfer, pollGuidedTransfer: pollGuidedTransfer, syncStorePurchase: syncStorePurchase, claimFamilyCode: claimFamilyCode, checkUpdate: checkUpdate, whatsappRequest: whatsappRequest, verify: verify, whatsapp: whatsapp, transfer: transfer, receipt: receipt, platform: 'amazon_vega', appBuild: APP_BUILD };
 })(typeof window !== 'undefined' ? window : globalThis);

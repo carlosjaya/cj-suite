@@ -69,7 +69,7 @@ export async function onRequestGet(context) {
     ota_test_device_matched: testDeviceMatched,
     relay_ws_url: '',
     relay_ws_proto: 'phoenix',
-    apk_url: 'https://cj-suite.pages.dev/apk',
+    apk_url: 'https://cj-suite.pages.dev/CJ_XPlayer_v1.apk',
     win_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_Windows_v1_Setup.exe',
     mac_arm_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_AppleSilicon_v1.dmg',
     mac_intel_url: 'https://github.com/carlosjaya/cj-suite/releases/download/v1.0.0/CJ_XPlayer_macOS_Intel_v1.dmg',
